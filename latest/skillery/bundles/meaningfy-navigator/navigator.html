@@ -354,6 +354,9 @@
     <a class="nav-link" href="../../development/architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/token-economy.html">The token economy</a>
@@ -1049,7 +1055,7 @@ that disagree on the mode, keep the repository strict: the safe side stays.</p>
 <p>A repository whose files live elsewhere changes a glob with <code>extends</code>. The merge is shallow: a field
 you give replaces the whole field of the default. To move the use-case glob, give the full <code>gates</code>
 object, not only the one glob (copy <code>gates</code> from the
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/assets/workflows/architecting.workflow.json">default file</a> and change the one glob):</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/assets/workflows/architecting.workflow.json">default file</a> and change the one glob):</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1314,7 +1320,7 @@ exists and is not empty; nobody reads what it says.</p>
 </div>
 <div class="paragraph">
 <p>Navigator does not read the repository&#8217;s merge policy, the <code>merge-on:</code> and <code>ci-lanes:</code> line in
-<code>AGENTS.md</code> or a rule (<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).
+<code>AGENTS.md</code> or a rule (<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).
 It sees a <code>gh pr merge</code> and moves the phase; it neither waits for CI nor checks the pasted gate
 result. Those checks belong to the merge command of the stage loop and its script,
 <code>merge-ready.sh</code>. One gap remains: the <code>apply</code> phase&#8217;s criterion still names green CI before the
@@ -1352,7 +1358,7 @@ to loose, or try strict in a loose one (the default). The next session follows t
 <div class="sectionbody">
 <div class="paragraph">
 <p>Four rules hold a session&#8217;s agents to their role. What a role is, and which agent plays it, is the
-inventory of <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/SKILL.md"><code>guardrails</code></a> (<code>assets/role-inventory.json</code>); Navigator
+inventory of <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/SKILL.md"><code>guardrails</code></a> (<code>assets/role-inventory.json</code>); Navigator
 only applies it. The rules run in this order on every tool call:</p>
 </div>
 <div class="olist arabic">

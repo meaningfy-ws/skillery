@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -694,11 +700,12 @@ what a dependency is, or to add a new dependency&#8217;s row.</p>
 </div>
 <div class="paragraph">
 <p>First-party artifacts (<code>skills/</code>, <code>agents/</code>, every bundle) ship from this repository, so they are
-<em>not</em> in this register. This page covers the <strong>external boundary</strong>: third-party plugins,
-skill-packs and MCP servers the catalogue references but cannot generate (DEC-11).</p>
+<em>not</em> in this register. This page covers the <strong>external boundary</strong>: plugins, skill-packs, MCP
+servers, tools, libraries and services from outside this repository, third-party or Meaningfy&#8217;s own,
+which the catalogue references but cannot generate (DEC-11).</p>
 </div>
 <div class="paragraph">
-<p>The two dependency tables below are generated from <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/dependencies.yaml"><code>dependencies.yaml</code></a>:
+<p>The two dependency tables below are generated from <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/dependencies.yaml"><code>dependencies.yaml</code></a>:
 to add or change a row, edit its entry there and run <code>make skill-inventory</code>.</p>
 </div>
 </div>
@@ -751,6 +758,11 @@ to add or change a row, edit its entry there and run <code>make skill-inventory<
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>/plugin marketplace add kepano/obsidian-skills</code> + <code>/plugin install obsidian@obsidian-skills</code></p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>vaultsmith</strong> (the later home of the nine <code>vault-*</code> skills, which cannot replace them yet; its repository is private; besides the plugin it needs its <code>vault</code> command and a source of note kinds)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">nothing yet; it is to replace the bundle <code>vault-assistant</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">not yet: keep the bundle <code>vault-assistant</code></p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>code-review</strong> (read-only PR-review <em>runner</em>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional pair for <code>meaningfy-code-review</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>/plugin install code-review@claude-plugins-official</code></p></td>
@@ -766,8 +778,8 @@ to add or change a row, edit its entry there and run <code>make skill-inventory<
 <td class="tableblock halign-left valign-top"><p class="tableblock">a system package per OS, as <a href="../bundles/meaningfy-architecture/index.html#reasoning-engines-for-formal-reasoning-optional" class="xref page">the architecture bundle page</a> says</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Langfuse</strong> (session traces, read by <code>rule-steward</code> for rule usage)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">rule-steward (<code>rules.py stats</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Langfuse</strong> (session traces, read by <code>rule-steward</code> for rule usage; scored runs, sent by <code>concept-classification</code> when asked)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">rule-steward (<code>rules.py stats</code>), concept-classification (<code>scripts/classify.py upload</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">set <code>LANGFUSE_BASE_URL</code>, <code>LANGFUSE_PUBLIC_KEY</code> and <code>LANGFUSE_SECRET_KEY</code> on the machine (see <code>docs/modules/ROOT/pages/environment/setup.adoc</code>)</p></td>
 </tr>
 <tr>
@@ -839,6 +851,31 @@ to add or change a row, edit its entry there and run <code>make skill-inventory<
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>wondel-ai-skills/meaningfy-core</strong> (technical-documentation from Meaningfy&#8217;s fork of wondelai/skills, routed by skill-orchestration with Meaningfy&#8217;s overrides)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">skill-orchestration; technical-writing points there (from stage 3)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>uv</strong> (runs the classification script and fetches the libraries its inline metadata lists)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">concept-classification (<code>scripts/classify.py</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the OS package or the installer of docs.astral.sh/uv</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Claude Code CLI</strong> (the <code>claude</code> command, through which a model answers the classification questions on a subscription)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">concept-classification (<code>scripts/classify.py run --answerer claude</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none to add; it is the CLI this catalogue is installed in</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>PyYAML</strong> (reads the YAML files of the classification script)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">concept-classification (<code>scripts/classify.py</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none to install; <code>uv run</code> fetches it from the script&#8217;s inline metadata</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>pydantic</strong> (the data models of the classification script)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">concept-classification (<code>scripts/classify.py</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none to install; <code>uv run</code> fetches it from the script&#8217;s inline metadata</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>linkml-runtime</strong> (reads the LinkML schema files the classification script is given)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">concept-classification (<code>scripts/classify.py</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none to install; <code>uv run</code> fetches it from the script&#8217;s inline metadata</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>skills-cli</strong> (the open Agent Skills CLI that installs the external skill sources)</p></td>

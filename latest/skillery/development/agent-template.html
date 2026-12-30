@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -703,7 +709,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <div class="sectionbody">
 <div class="paragraph">
 <p>A closed allowlist. Any other field fails the validator. The machine-readable contract is
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/assets/schemas/agent.schema.yaml"><code>agent.schema.yaml</code></a>; this table explains it.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/assets/schemas/agent.schema.yaml"><code>agent.schema.yaml</code></a>; this table explains it.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -737,7 +743,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>model</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">a family alias (<code>fable</code>, <code>opus</code>, <code>sonnet</code>, <code>haiku</code>); never a pinned model name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the family alias that the agent&#8217;s role has in the role inventory: copy it once, for a new agent; after that <code>make bundles</code> keeps it in step</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>skills</code></p></td>
@@ -767,7 +773,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>metadata</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">in practice yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the six catalogue facets, as for skills (vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/facets.yaml"><code>../facets.yaml</code></a>). A change to <code>metadata</code> only is not behavioural and needs no new Gherkin scenario</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the six catalogue facets, as for skills (vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/facets.yaml"><code>../facets.yaml</code></a>). A change to <code>metadata</code> only is not behavioural and needs no new Gherkin scenario</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">anything else (<code>bundle</code>, <code>primary</code>, <code>permissionMode</code>, <code>memory</code>, <code>maxTurns</code>, &#8230;&#8203;)</p></td>
@@ -868,7 +874,7 @@ else, so the session&#8217;s workflow is shown."</p>
 <li>
 <p><strong>Material lives outside.</strong> Material a worker works from (contracts, infrastructure definitions)
 stays in its own repository, with its own rules in that repository&#8217;s <code>AGENTS.md</code> and docs; how a
-worker operates such a repository is the <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>
+worker operates such a repository is the <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>
 skill. Neither the agent file nor its skills copy the repository&#8217;s rules. No configuration file
 names the repository: the agent&#8217;s <strong>Input</strong> does.</p>
 </li>
@@ -1138,7 +1144,7 @@ name: &lt;name&gt;
 description: &gt;
   &lt;Persona&gt; the &lt;role&gt; &lt;does one job, in one sentence&gt;. Use when &lt;trigger&gt;. Not for &lt;neighbouring job&gt; (&lt;other agent&gt;).
 type: delegated
-model: sonnet
+model: &lt;the alias of the agent's role in the role inventory&gt;
 color: blue
 tools: [Read, Grep, Glob]
 skills:

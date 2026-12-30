@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -684,6 +690,8 @@
 </aside>
 <article class="doc">
 <h1 class="page">Agent roles</h1>
+<div id="preamble">
+<div class="sectionbody">
 <div class="paragraph">
 <p>Each role of the agent runtime: its model, effort, spawn rule, rules activity, tools and the command families it may run without a warning. This table is rendered from <code>skills/guardrails/assets/role-inventory.json</code> by <code>make skill-inventory</code>; do not edit it by hand.</p>
 </div>
@@ -714,7 +722,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lead</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">conceptual-modeller, devops-engineer, lawyer, release-manager, system-architect, team-lead, technical-writer</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">named</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -724,7 +732,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>planner</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">epic-planner</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">fable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">named</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -754,7 +762,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>reviewer-single</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">code-reviewer, infra-reviewer</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">named</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">code-review</p></td>
@@ -774,7 +782,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>verifier</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">verifier</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">low</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">named</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">code-review</p></td>
@@ -784,7 +792,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cold-reader</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">adversarial-reader</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">named</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -824,7 +832,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>explorer</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Explore</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">haiku</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">model</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -834,7 +842,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>attacker</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">plan-attacker</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">named</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -844,7 +852,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>gate-reader</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">gate-runner</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">named</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -854,7 +862,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>gap-check</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">(general-purpose)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">model</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -903,6 +911,77 @@
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="work-that-is-no-role"><a class="anchor" href="#work-that-is-no-role"></a>Work that is no role</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Work</th>
+<th class="tableblock halign-left valign-top">Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hard-call</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>classification</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>classification-second-look</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>roadmap-lead</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>catalogue-eval</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-models"><a class="anchor" href="#the-models"></a>The models</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The only models the catalogue chooses. A script that needs a pinned id carries a copy, which <code>make bundles</code> writes.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Model</th>
+<th class="tableblock halign-left valign-top">Pinned id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">opus</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">claude-opus-5-6</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sonnet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">claude-sonnet-5-6</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 <nav class="pagination">
   <span class="prev"><a href="index.html">Skills and Agents Development Method</a></span>
   <span class="next"><a href="agent-skills-spec.html">Agent Skills Specification — skillery field notes</a></span>

@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -810,6 +816,20 @@ its <code>bundles.yaml</code> members.</p>
 <p>If the <code>publish</code> job fails, fix the cause on <code>main</code> and re-run it by hand (<code>workflow_dispatch</code>, with
 <code>docs_version</code> empty); it skips a version whose tag already exists. For a failed docs job, see
 <a href="#the-documentation-site">The documentation site</a>.</p>
+</div>
+<div class="paragraph">
+<p>If the job stops after it pushed the tag and before it created the GitHub Release, do not try to delete the
+tag: a pushed version tag cannot be deleted. Create the missing release from the tag, with the notes the
+workflow would have written, then rebuild that version&#8217;s docs, which the failed run skipped:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">TAG=vX.Y.Z
+git fetch origin tag "$TAG" --no-tags &amp;&amp;
+git show "$TAG:CHANGELOG.md" |
+  awk -v h="## [${TAG#v}]" 'index($0,h)==1{f=1;next} /^## \[/{if(f)exit} f' &gt; /tmp/notes.md &amp;&amp;
+gh release create "$TAG" --title "$TAG" --notes-file /tmp/notes.md --verify-tag</code></pre>
+</div>
 </div>
 </div>
 </div>

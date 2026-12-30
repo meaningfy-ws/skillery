@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -686,9 +692,9 @@
 <h1 class="page">How a use case is written here</h1>
 <div class="paragraph">
 <p>A use case follows the form the <code>architecture</code> skill ships: the convention in
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/references/use-cases-cockburn.md"><code>use-cases-cockburn.md</code></a>, filled from
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/assets/use-case-template-white.md"><code>use-case-template-white.md</code></a> with
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/assets/use-case-template-blue.md"><code>use-case-template-blue.md</code></a> appended.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/references/use-cases-cockburn.md"><code>use-cases-cockburn.md</code></a>, filled from
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/assets/use-case-template-white.md"><code>use-case-template-white.md</code></a> with
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/assets/use-case-template-blue.md"><code>use-case-template-blue.md</code></a> appended.</p>
 </div>
 <div class="paragraph">
 <p>This repository adds these blocks to the white template, and <code>make lint</code> asks for each of them:</p>
@@ -721,7 +727,7 @@
 has an <code>AND</code> line with the minimal guarantee.</p>
 </div>
 <div class="paragraph">
-<p>In this repository each use case is a folder under <a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/architecture/use-cases"><code>architecture/use-cases/</code></a>:
+<p>In this repository each use case is a folder under <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/architecture/use-cases"><code>architecture/use-cases/</code></a>:
 <code>spec.md</code> holds the text, and <code>catalogue.yaml</code> beside it holds <code>area</code>, <code>served_by</code>, <code>status</code> and, while
 <code>partial</code> or <code>missing</code>, <code>change</code>. <code>make skill-inventory</code> renders them into the
 <a href="../use-cases/index.html" class="xref page">use-case view</a> and the <a href="use-case-gap-map.html" class="xref page">gap map</a>.</p>

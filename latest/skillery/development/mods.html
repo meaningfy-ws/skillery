@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -889,7 +895,7 @@ carried. <code>root</code> changes only through <code>RootFollowed</code> (a lea
 <h2 id="bundling"><a class="anchor" href="#bundling"></a>Bundling</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A mod is declared in exactly one bundle of <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/bundles.yaml"><code>bundles.yaml</code></a> under <code>mods:</code>,
+<p>A mod is declared in exactly one bundle of <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/bundles.yaml"><code>bundles.yaml</code></a> under <code>mods:</code>,
 several plain (hooks-only) mods and at most one modules mod per bundle. <code>make bundles</code> then
 renders, for that bundle:</p>
 </div>
@@ -931,15 +937,15 @@ another bundle, which may not be installed. Nothing checks this yet; a reviewer 
 <p>A workflow file is JSON: the phases of one activity, the skill that owns each phase, the skills
 expected to run (<code>by: "commit"</code> or <code>by: "exit"</code>), the gates, and, for epic-delivery, the review set
 per appetite. The schema is the <code>Workflow</code> type in
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/mods/navigator/types.d.ts"><code>mods/navigator/types.d.ts</code></a>; its one validator is
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/mods/navigator/lib/workflow.ts"><code>lib/workflow.ts</code></a> (<code>parseWorkflow</code>,
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/mods/navigator/types.d.ts"><code>mods/navigator/types.d.ts</code></a>; its one validator is
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/mods/navigator/lib/workflow.ts"><code>lib/workflow.ts</code></a> (<code>parseWorkflow</code>,
 <code>resolveWorkflows</code>), which the TC-16 test runs on every
 <code>skills/*/assets/workflows/*.workflow.json</code>, so a misspelt skill name fails <code>make validate</code>. A name
 may be a <code>skills/</code> folder, an <code>agents/</code> file, or an external skill listed in the <code>skills: [a, b]</code>
-list of its entry in <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/dependencies.yaml"><code>dependencies.yaml</code></a>.</p>
+list of its entry in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/dependencies.yaml"><code>dependencies.yaml</code></a>.</p>
 </div>
 <div class="paragraph">
-<p>The schema is defined once, in core: <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/assets/schemas/workflow.schema.yaml"><code>workflow.schema.yaml</code></a>.
+<p>The schema is defined once, in core: <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/assets/schemas/workflow.schema.yaml"><code>workflow.schema.yaml</code></a>.
 <code>validate_workflow</code> and the navigator validator are pinned to it by tests, so a key added to one
 must be added to the other. The keys beyond the phase list:</p>
 </div>
@@ -947,7 +953,8 @@ must be added to the other. The keys beyond the phase list:</p>
 <ul>
 <li>
 <p>Per phase: <code>loads</code> (skills the phase loads), <code>proponent</code> and <code>opponent</code> (roles of
-<code>role-inventory.json</code>, or <code>{none_yet: &lt;change or epic id&gt;}</code>), <code>model</code> and <code>next</code> (one trigger of
+<code>role-inventory.json</code>, or <code>{none_yet: &lt;change or epic id&gt;}</code>), <code>model</code> (optional: the default files leave it to the
+<code>proponent</code> role) and <code>next</code> (one trigger of
 <code>continue</code>, <code>developer</code>, <code>merge</code>, <code>ci</code>, <code>schedule</code>, <code>webhook</code>, <code>none</code>, and the phase it leads to).</p>
 </li>
 <li>
@@ -1044,7 +1051,7 @@ the engine recognises and may refuse (DEC-6). To guard a new one:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Add the intent to <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/hooks.yaml"><code>hooks.yaml</code></a> with a <code>mod</code> binding (<code>phase-gate</code> or
+<p>Add the intent to <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/hooks.yaml"><code>hooks.yaml</code></a> with a <code>mod</code> binding (<code>phase-gate</code> or
 <code>quality</code>) and the owning skill as provenance.</p>
 </li>
 <li>
@@ -1072,7 +1079,7 @@ fails if an engine core file (<code>guard.ts</code> among them) does. The invent
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Name the rule&#8217;s intent in <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/hooks.yaml"><code>hooks.yaml</code></a> and add its id to <code>STRICT_RULES</code> in
+<p>Name the rule&#8217;s intent in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/hooks.yaml"><code>hooks.yaml</code></a> and add its id to <code>STRICT_RULES</code> in
 <code>lib/strict.ts</code>, as for a strict rule above.</p>
 </li>
 <li>

@@ -354,6 +354,9 @@
     <a class="nav-link" href="../development/architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/token-economy.html">The token economy</a>
@@ -693,7 +699,7 @@
 <p>This is the one install page. Meaningfy skills are deliberately small and <strong>reference</strong> external
 skills rather than copying them, so it also says what else to install and how to wire a project.
 (If you&#8217;re <em>extending</em> the catalogue rather than installing it, start at
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>.)</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>.)</p>
 </div>
 </div>
 </div>
@@ -999,7 +1005,7 @@ reference — <strong>what</strong> each one is, <strong>why</strong> it&#8217;s
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>@fission-ai/openspec</code> (<code>meaningfy-building</code>, <code>meaningfy-devops</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>The spec-spine engine.</strong> OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the <code>/openspec-…</code> skills (<code>/openspec-propose</code>, <code>/openspec-explore</code>, <code>/openspec-apply-change</code>, <code>/openspec-sync-specs</code>, <code>/openspec-archive-change</code> on the core profile) and the change → durable-spec store</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/Fission-AI/OpenSpec"><code>Fission-AI/OpenSpec</code></a>, npm <code>@fission-ai/openspec</code>. Pinned version: <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/openspec/openspec-version.txt"><code>openspec-version.txt</code></a> (currently <code>2.4.2</code>). See <a href="../development/spine.html" class="xref page"><code>spine.adoc</code></a> and <a href="../development/workflows.html" class="xref page"><code>workflows.adoc</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/Fission-AI/OpenSpec"><code>Fission-AI/OpenSpec</code></a>, npm <code>@fission-ai/openspec</code>. Pinned version: <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/openspec/openspec-version.txt"><code>openspec-version.txt</code></a> (currently <code>2.4.2</code>). See <a href="../development/spine.html" class="xref page"><code>spine.adoc</code></a> and <a href="../development/workflows.html" class="xref page"><code>workflows.adoc</code></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -1241,7 +1247,7 @@ select <code>meaningfy-skillery</code> and choose <strong>Update marketplace</st
 2026-12-23.</p>
 </div>
 <div class="paragraph">
-<p>Before a major upgrade, read the <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/CHANGELOG.md">CHANGELOG</a>'s "Action required" notes; a project
+<p>Before a major upgrade, read the <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/CHANGELOG.md">CHANGELOG</a>'s "Action required" notes; a project
 on the spine also has <a href="../development/upgrading-to-5.html" class="xref page"><code>upgrading-to-5.adoc</code></a>.</p>
 </div>
 <div class="paragraph">
@@ -1396,7 +1402,7 @@ prompt; the repo file carries only what is specific and local, so the two compos
 <code>CLAUDE.md</code> is a thin pointer that tells Claude Code to read <code>AGENTS.md</code> and adds only
 Claude-specific addenda — there is no symlink between them (the <code>distribution</code> spec).
 The repo template is
-<code>project-setup</code>'s <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"><code>AGENTS.md.tmpl</code></a>;
+<code>project-setup</code>'s <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"><code>AGENTS.md.tmpl</code></a>;
 the personal one is <a href="global-prompt.html" class="xref page"><code>global-prompt.adoc</code></a>.</p>
 </div>
 </blockquote>
@@ -1439,7 +1445,7 @@ root tool configs, tests, agentic files, the <code>openspec/</code> spine wiring
 <div class="ulist">
 <ul>
 <li>
-<p><strong>CI</strong> (test / lint / guardrail / docs-publish) is owned by <strong><code>project-setup</code></strong> and scaffolded with
+<p><strong>CI</strong> (light lint and docs-publish; no tests in a private repository) is owned by <strong><code>project-setup</code></strong> and scaffolded with
 the repo.</p>
 </li>
 <li>
@@ -1467,7 +1473,7 @@ is the break-glass path.</p>
 </div>
 <div class="paragraph">
 <p>The CD building blocks and the DevOps decisions to ratify are in the
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a> skill.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a> skill.</p>
 </div>
 </div>
 </div>

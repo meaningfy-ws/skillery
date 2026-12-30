@@ -354,6 +354,9 @@
     <a class="nav-link" href="../../development/architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/token-economy.html">The token economy</a>
@@ -688,10 +694,28 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation.</p>
+<p>The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. Deprecated: its skill and its agent live in the contract repository meaningfy-ws/legal-agreements, which is private, and this bundle leaves skillery in the next major version.</p>
 </div>
 <div class="paragraph">
 <p>All bundles: <a href="../index.html" class="xref page">which one to install</a>. Terms: <a href="../glossary.html" class="xref page">glossary</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="deprecated-contract-work-lives-in-the-contract-repository"><a class="anchor" href="#deprecated-contract-work-lives-in-the-contract-repository"></a>Deprecated: contract work lives in the contract repository</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>The skill <code>contract-practice</code> and the agent <code>lawyer</code> live in the contract repository <code>meaningfy-ws/legal-agreements</code>, which is private. The bundle <code>meaningfy-legal</code> leaves skillery in the next major version. Until then it goes on working as it is.</p>
+</li>
+<li>
+<p>If you work on contracts in that repository, you need nothing from this bundle and can switch it off (<code>claude plugin disable meaningfy-legal@meaningfy-skillery</code>). The commands on this page need the bundle switched on.</p>
+</li>
+<li>
+<p>Everybody else has nothing to do until the major version.</p>
+</li>
+</ul>
 </div>
 </div>
 </div>
@@ -821,7 +845,7 @@
 </div>
 </div>
 <div class="paragraph">
-<p>Tolic asks in one round for what the documents in hand do not answer, then drafts on a branch. The <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/contract-practice/SKILL.md#quick-start">worked example</a> shows what you get back: the draft, its open points and the points for a qualified lawyer.</p>
+<p>Tolic asks in one round for what the documents in hand do not answer, then drafts on a branch. The <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/contract-practice/SKILL.md#quick-start">worked example</a> shows what you get back: the draft, its open points and the points for a qualified lawyer.</p>
 </div>
 </div>
 </div>
@@ -845,7 +869,7 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Draft a contract</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">to Tolic: <code>Draft the freelance contract for the data-migration mission with our consultant. It mirrors the client addendum we signed last week.</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/contract-practice/SKILL.md"><code>contract-practice</code></a> asks in one round for what the documents do not say, then drafts on a branch.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/contract-practice/SKILL.md"><code>contract-practice</code></a> asks in one round for what the documents do not say, then drafts on a branch.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Propose a clause change</p></td>
@@ -877,7 +901,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/contract-practice/SKILL.md"><code>contract-practice</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/contract-practice/SKILL.md"><code>contract-practice</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when drafting, revising or aligning a contract in a contract repository: "draft the freelance contract for this mission", "the client sent back their version", "propose a new clause version".</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
@@ -903,7 +927,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/agents/lawyer.md"><code>lawyer</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/agents/lawyer.md"><code>lawyer</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lead</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Tolic the lawyer drafts, revises and aligns contracts and proposes clause changes, each on a branch with a PR the owner approves.</p></td>
 </tr>
@@ -932,7 +956,7 @@
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Contract</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/contract-practice/SKILL.md"><code>contract-practice</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/contract-practice/SKILL.md"><code>contract-practice</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lawyer</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">intake → draft → align → review → negotiate → sign → harvest</p></td>
 </tr>
@@ -946,7 +970,7 @@
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/mods/lawyer-refusals"><code>lawyer-refusals</code></a></p>
+<p><a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/mods/lawyer-refusals"><code>lawyer-refusals</code></a></p>
 </li>
 </ul>
 </div>
@@ -956,7 +980,7 @@
 <h2 id="way-of-working"><a class="anchor" href="#way-of-working"></a>Way of working</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/agents/lawyer.md"><code>lawyer</code></a> follows <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/contract-practice/SKILL.md#the-contract-workflow"><code>contract-practice</code></a> in the order intake, draft, align, review, negotiate, sign, harvest:</p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/agents/lawyer.md"><code>lawyer</code></a> follows <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/contract-practice/SKILL.md#the-contract-workflow"><code>contract-practice</code></a> in the order intake, draft, align, review, negotiate, sign, harvest:</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
@@ -975,7 +999,7 @@
 </ol>
 </div>
 <div class="paragraph">
-<p>How work is branched, recorded and reviewed is set by your contract repository, which Tolic reads through <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>. The bundle has had no live trial yet. How it chains with sales is in <a href="../../practice/index.html" class="xref page">working across bundles</a>.</p>
+<p>How work is branched, recorded and reviewed is set by your contract repository, which Tolic reads through <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>. The bundle has had no live trial yet. How it chains with sales is in <a href="../../practice/index.html" class="xref page">working across bundles</a>.</p>
 </div>
 </div>
 </div>

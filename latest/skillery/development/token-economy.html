@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>The token economy :: Skillery</title>
-    <link rel="prev" href="spine.html">
+    <link rel="prev" href="standing-bot.html">
     <link rel="next" href="upgrading-to-5.html">
     <meta name="generator" content="Antora 3.1.14">
     <link rel="stylesheet" href="../../_/css/site.css">
@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item is-current-page" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -690,8 +696,8 @@
 <p>How Skillery keeps its method cheap, and where each rule lives. This page narrates and points: it
 cites requirement ids and never restates a rule. The ids, with their one-line statements, levels
 and enforcement, are in the catalogue
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/assets/requirements.yaml"><code>requirements.yaml</code></a>; the text of the meta
-principle, R1 and R2 is in <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/SKILL.md"><code>guardrails</code></a> and nowhere else.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/assets/requirements.yaml"><code>requirements.yaml</code></a>; the text of the meta
+principle, R1 and R2 is in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/SKILL.md"><code>guardrails</code></a> and nowhere else.</p>
 </div>
 </div>
 </div>
@@ -712,7 +718,7 @@ depend on anyone remembering it.</p>
 </div>
 <div class="paragraph">
 <p>The money side is deliberately left out of the rules. Token and money figures are measured
-baselines, never limits (C4); a skill states which model runs a role, not what it may spend (SK-12);
+baselines, never limits (C4); a skill names a role, whose model the role inventory states, not what it may spend (SK-12);
 each session records its tokens per phase so a baseline can be measured (SY-6). A model spend of any
 kind is a decision for the owner under R1.</p>
 </div>
@@ -774,17 +780,17 @@ LI-2, LI-3). A new requirement lands with its check (LI-5).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">MP-1, MP-2, MP-3, MP-4</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The meta principle: state in files, routing, one read, machine versus judgement</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/SKILL.md"><code>guardrails</code></a> §6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/SKILL.md"><code>guardrails</code></a> §6</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">R1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Decisions, and every model spend</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/SKILL.md"><code>guardrails</code></a> §1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/SKILL.md"><code>guardrails</code></a> §1</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">R2</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The opponent of every activity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/SKILL.md"><code>guardrails</code></a> §5, run by <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/references/adversarial-reader.md"><code>adversarial-reader</code></a> for drafts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/SKILL.md"><code>guardrails</code></a> §5, run by <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/references/adversarial-reader.md"><code>adversarial-reader</code></a> for drafts</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">SK-1 to SK-12</p></td>
@@ -794,7 +800,7 @@ LI-2, LI-3). A new requirement lands with its check (LI-5).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">BU-1 to BU-5</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A bundle&#8217;s manifest, dependencies, opponents and agents</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/bundles.yaml"><code>bundles.yaml</code></a> and <a href="governance.html" class="xref page"><code>governance.adoc</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/bundles.yaml"><code>bundles.yaml</code></a> and <a href="governance.html" class="xref page"><code>governance.adoc</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">CO-1 to CO-6, SY-1 to SY-6</p></td>
@@ -871,14 +877,14 @@ reader subagent inside a working session is not a spend
 </div>
 <div class="paragraph">
 <p><strong>Where the decisions are.</strong> The initiative&#8217;s slicing record and the audit of 2026-12-14 sit in
-<a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/openspec/changes/archive/2026-12-15-economy-rules/inputs"><code>openspec/changes/archive/2026-12-15-economy-rules/inputs/</code></a>; the order
-of the later EPICs is in <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/docs/development/roadmap.html"><code>roadmap.html</code></a>, opened from a checkout. Decisions taken by recommendation while the
+<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/openspec/changes/archive/2026-12-15-economy-rules/inputs"><code>openspec/changes/archive/2026-12-15-economy-rules/inputs/</code></a>; the order
+of the later EPICs is in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/docs/development/roadmap.html"><code>roadmap.html</code></a>, opened from a checkout. Decisions taken by recommendation while the
 owner was away wait for the owner&#8217;s validation.</p>
 </div>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="spine.html">The Meaningfy Spine</a></span>
+  <span class="prev"><a href="standing-bot.html">From an agent to a standing bot</a></span>
   <span class="next"><a href="upgrading-to-5.html">Upgrade a project to the 5.x setup</a></span>
 </nav>
 </article>

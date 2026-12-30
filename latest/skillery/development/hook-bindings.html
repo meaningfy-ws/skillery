@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -687,7 +693,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/hooks.yaml"><code>inventory.yaml</code></a> is the single source of hook <em>intent</em>. This page is the
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/hooks.yaml"><code>inventory.yaml</code></a> is the single source of hook <em>intent</em>. This page is the
 <strong>binding reference</strong>: how an intent&#8217;s <code>mechanism</code> becomes a concrete artifact, and which
 mechanisms are only declared. It points at templates; it does not duplicate the inventory.</p>
 </div>
@@ -710,7 +716,7 @@ agent CLI is in use, so there is <strong>no per-CLI copy</strong>.</p>
 <ul>
 <li>
 <p><strong>Manager:</strong> <code>pre-commit</code> (already the Meaningfy default). The shared config is
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml"><code>../skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml</code></a>,
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml"><code>../skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml</code></a>,
 rendered to <code>.pre-commit-config.yaml</code> and installed with <code>pre-commit install</code>.</p>
 </li>
 <li>
@@ -767,8 +773,9 @@ and a <code>ci</code> binding (server-side branch protection); the <code>ci</cod
 <p><code>ci</code>-mechanism intents (<code>reference-discipline</code>, <code>import-linter-contracts</code>'s PR half,
 the phase-gate reviews) are GitHub Actions jobs that call <code>make</code> targets. CI does not know or care which
 agent authored the branch. Templates live in
-<a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/project-setup/assets/templates/ci"><code>../skills/project-setup/assets/templates/ci/</code></a>
-(<code>ci.yaml.tmpl</code> calls <code>make validate</code>).</p>
+<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/ci"><code>../skills/project-setup/assets/templates/ci/</code></a>
+(<code>ci.yaml.tmpl</code> calls only light targets). In a private repository, the import-linter contracts and
+every other heavy check run locally instead, with <code>make check-all</code> (<code>project-setup</code>).</p>
 </div>
 </div>
 </div>

@@ -354,6 +354,9 @@
     <a class="nav-link" href="../../development/architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/token-economy.html">The token economy</a>
@@ -691,12 +697,17 @@
 <div class="paragraph">
 <p>How to find out, in a project scaffolded by <code>project-setup</code>, two things: whether the checks its
 quality profile says must run really run, and whether its setup has fallen behind the current
-scaffold. The rules live in the <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a>
+scaffold. The rules live in the <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a>
 skill; this page only says how to run the two targets and read their lines.</p>
 </div>
 <div class="paragraph">
-<p>You need: a scaffolded repository (it has <code>scripts/quality/</code> and a <code>quality-profile.toml</code>),
+<p>You need: a scaffolded repository with a tier (it has <code>scripts/quality/assurance-tiers.tsv</code>),
 Python 3.11 or later, and, for the second target, <code>curl</code> and network access.</p>
+</div>
+<div class="paragraph">
+<p>A tier or override that differs from the default is in <code>skillery-conf.toml</code> at the repository root,
+or in <code>quality-profile.toml</code> in a repository not yet moved. With only default settings there is
+neither file.</p>
 </div>
 </div>
 </div>
@@ -725,12 +736,14 @@ floor) is at or above its floor.</p>
 </div>
 <div class="paragraph">
 <p>Fix the file the line names: put the target back in <code>CHECKS</code>, or restore the config key to its
-floor. To lower a level on purpose, edit the override in <code>quality-profile.toml</code> with a <code>reason</code>
+floor. To lower a level on purpose, add or edit the <code><a id="override"></a></code> table in <code>skillery-conf.toml</code>
+(<code>quality-profile.toml</code> in a repository not yet moved), with a <code>reason</code>
 and a <code>decision</code> id, then move the target from <code>CHECKS</code> to <code>ADVISORY</code> by hand.</p>
 </div>
 </li>
 <li>
-<p><strong>Exit 2:</strong> an input could not be read (a missing profile or tier file). The line names it.</p>
+<p><strong>Exit 2:</strong> an input could not be read (a missing tier file, a malformed settings file, or
+<code>skillery-conf.toml</code> beside an old settings file). The line names it.</p>
 </li>
 </ul>
 </div>
@@ -779,11 +792,12 @@ download, give the script a manifest file yourself:
 </ul>
 </div>
 <div class="paragraph">
-<p>A doc-only repository has no quality profile. The line <code>ARCHETYPE = doc-only</code> in its <code>Makefile</code> tells
+<p>A doc-only repository has no tier. The line <code>ARCHETYPE = doc-only</code> in its <code>Makefile</code> tells
 the check to expect only the files a doc-only scaffold gets. <code>RUBRIC=1</code> does not apply there.</p>
 </div>
 <div class="paragraph">
-<p>To bring a stale file up to date, re-run the scaffold&#8217;s <code>scaffold.sh</code> for that project.</p>
+<p>To bring a stale file up to date, re-run the scaffold&#8217;s <code>scaffold.sh</code> for that project, with
+<code>--public</code> if its repository is public: without it, a regenerated <code>ci.yaml</code> has no job <code>artefacts</code>.</p>
 </div>
 <div class="sect2">
 <h3 id="optional-views"><a class="anchor" href="#optional-views"></a>Optional views</h3>
@@ -811,7 +825,7 @@ the check to expect only the files a doc-only scaffold gets. <code>RUBRIC=1</cod
 </table>
 <div class="paragraph">
 <p>The rubric is the one used when modernising an existing project
-(<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/project-setup/references/modernizing-existing-projects.md"><code>modernizing-existing-projects.md</code></a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/references/modernizing-existing-projects.md"><code>modernizing-existing-projects.md</code></a>).</p>
 </div>
 </div>
 </div>

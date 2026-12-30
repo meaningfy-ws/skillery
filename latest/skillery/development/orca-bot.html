@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -692,7 +698,7 @@
 <div class="paragraph">
 <p><strong>Audience:</strong> the owner of the Orca installation that runs skillery&#8217;s EPIC stages. This page is the
 record of the bot&#8217;s binding: what to set up, so that it can be re-created. It restates no method:
-the stage loop is <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>, the hand-over rules live in
+the stage loop is <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>, the hand-over rules live in
 its <code>scripts/check-handover.py</code>.</p>
 </div>
 </div>
@@ -705,7 +711,7 @@ its <code>scripts/check-handover.py</code>.</p>
 pull request, a stage or a close) and ends. Orca starts each session by an automation; a precheck
 decides whether anything may start, and two hooks of the catalogue&#8217;s <code>meaningfy-building</code> plugin feed
 and gate it, reading GitHub with <code>gh</code> only. No hook starts, resumes or stops a session. The lead&#8217;s
-loop is <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/epic-delivery/references/roadmap-lead.md"><code>roadmap-lead.md</code></a>; this page holds
+loop is <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/references/roadmap-lead.md"><code>roadmap-lead.md</code></a>; this page holds
 none of it.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -739,7 +745,7 @@ none of it.</p>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The hooks are declared in <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/hooks.yaml"><code>hooks.yaml</code></a> as <code>stage-feed</code> and <code>stage-gate</code>.</p>
+<p>The hooks are declared in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/hooks.yaml"><code>hooks.yaml</code></a> as <code>stage-feed</code> and <code>stage-gate</code>.</p>
 </div>
 </div>
 </div>
@@ -767,7 +773,7 @@ I am the roadmap lead for meaningfy-ws/skillery: one item of the roadmap per ses
 One goal per session, one phase. On the owner's request, or when an automation wakes me:
 - **Shape** an EPIC from seeds: follow `epic-planning` (the `epic-planner` agent), end when `proposal.md` and its `inputs/` are committed. Questions go to the owner as one round, each with my recommendation.
 - **Plan** it: derive and gate `design.md` and `tasks.md`, end at the gated PLAN and the closing decision round; the shaping session opens its pull request as a draft, and the owner marks it ready.
-- Shaping and planning run on Fable (rule P-0021): I do neither on my own model, I start a worker for it with the model `claude-fable-5-2`.
+- Shaping and planning run on the model of role `planner` (`skills/guardrails/assets/role-inventory.json`): I do neither on my own model, I start a worker for it with that one.
 - **Lead** the item the precheck printed (a plan pull request, a stage or a close), per `roadmap-lead.md`. I do each in its own session and never two in one; the next session starts from the committed files.
 - Work in a worktree of the repository, never in a checkout another session may be using.
 
@@ -803,7 +809,7 @@ I look at meaningfy-ws/skillery (handover.md, tasks.md, PR state via gh) and at 
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Bot</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skillery-lead</code>, agent <code>claude</code>, model <code>claude-sonnet-5-5</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skillery-lead</code>, agent <code>claude</code>, the model of run <code>roadmap-lead</code> (<a href="agent-roles.html" class="xref page"><code>agent-roles.adoc</code></a>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Each run</p></td>
@@ -959,7 +965,7 @@ were never run: check the command against the listing before you rely on it.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">orca automations create --bot skillery-lead --agent claude --model claude-sonnet-5-5 \
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">orca automations create --bot skillery-lead --agent claude --model &lt;id of run roadmap-lead&gt; \
   --runs-in new --results-to chat \
   --name "Fix failed CI on a stage PR" \
   --on "github.ci_failed in=meaningfy-ws/skillery" \
@@ -971,7 +977,7 @@ EOF
 </div>
 <div class="paragraph">
 <p>A shaping session ends with a draft pull request, opened by its owner
-(<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>, step 4); the owner marks it ready when the
+(<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>, step 4); the owner marks it ready when the
 closing round is answered, and the lead merges it when its checks hold (<code>roadmap-lead.md</code>). A proposal
 whose plan waits for another EPIC&#8217;s archive is merged by its owner, as the lead takes only a gated plan.</p>
 </div>

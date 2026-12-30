@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -696,13 +702,13 @@ got, use it on the first try, and report what went wrong</strong>. Everything he
 <p><strong>Status:</strong> working method, in force. The <code>skill-crafting-method</code> change compared it with the
 published methods: the governance rows stay skillery&#8217;s own, the authoring and testing craft is
 cited from the methods below, and the method is not separated from this repo for now
-(<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/openspec/specs/catalogue-governance/spec.md"><code>catalogue-governance</code></a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/openspec/specs/catalogue-governance/spec.md"><code>catalogue-governance</code></a>).</p>
 </div>
 </blockquote>
 </div>
 <div class="paragraph">
 <p>This document defines the method. The binding that mandates it is
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/AGENTS.md#method"><code>AGENTS.md</code> → Method</a>;
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/AGENTS.md#method"><code>AGENTS.md</code> → Method</a>;
 the structural references it routes to are listed in <a href="#8-where-things-live">§8</a>.</p>
 </div>
 <div class="paragraph">
@@ -827,14 +833,14 @@ one bundle; every external dependency is declared; a fresh install is the last c
 </li>
 <li>
 <p><strong>A rule that must hold every time is a hook, not skill prose.</strong> Declare its intent in
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/hooks.yaml"><code>hooks.yaml</code></a>, rendered per CLI; never in skill frontmatter
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/hooks.yaml"><code>hooks.yaml</code></a>, rendered per CLI; never in skill frontmatter
 <code>hooks</code>, which only Claude Code reads.</p>
 </li>
 <li>
 <p><strong>Save effort on output, never on understanding.</strong> A skill that tells an agent to do less (a
 minimal diff, a capped report, fewer runs) says what to cut from the output; reading, finding
 the cause and checking the result are never cut. The rule is <em>Diligence</em> in
-<a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails"><code>guardrails</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails"><code>guardrails</code></a>.</p>
 </li>
 <li>
 <p><strong>One session, one goal.</strong> Each session is one iteration and states six fields before it starts:
@@ -856,13 +862,13 @@ When unsure, EPIC.</p>
 </div>
 <div class="paragraph">
 <p><strong>How an EPIC is delivered.</strong> skillery&#8217;s own EPICs run the delivery loop of
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>: the main session leads, briefs the team,
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>: the main session leads, briefs the team,
 reads each builder&#8217;s reported <code>make validate</code> run. Builders run and report their own task gate; the
 lead re-runs only on a named trigger. The lead runs <code>make validate</code> once before the stage&#8217;s PR and
 once after the fix round, and runs the loop scaled by the EPIC&#8217;s appetite.</p>
 </div>
 <div class="paragraph">
-<p><strong>Verification and validation.</strong> As in any project (<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/test-strategy/SKILL.md"><code>test-strategy</code></a>),
+<p><strong>Verification and validation.</strong> As in any project (<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/test-strategy/SKILL.md"><code>test-strategy</code></a>),
 agents verify and the owner validates. For skillery the two look like this:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -907,8 +913,8 @@ and agents can be used on real work.</p>
 </div>
 <div class="paragraph">
 <p><strong>Name the type before you edit</strong> an existing skill: it is recorded as <code>metadata.type</code>
-(<code>methodology</code>, <code>practice</code>, <code>policy</code> or <code>template</code>; vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/facets.yaml"><code>facets.yaml</code></a>,
-rule in <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/openspec/specs/catalogue-governance/spec.md"><code>catalogue-governance</code></a>). Stay inside what
+(<code>methodology</code>, <code>practice</code>, <code>policy</code> or <code>template</code>; vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/facets.yaml"><code>facets.yaml</code></a>,
+rule in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/openspec/specs/catalogue-governance/spec.md"><code>catalogue-governance</code></a>). Stay inside what
 the type holds: a methodology fix changes its workflow file or phase prose; a practice fix its
 procedure, principles or examples, a client-domain fact going to a reference file or profile; a
 policy fix a rule, its id and its enforcement home; a template fix the copied file.</p>
@@ -933,7 +939,7 @@ policy fix a rule, its id and its enforcement home; a template fix the copied fi
 <td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Decide it is a skill</strong> — not an agent (acts), doc (narrates) or binding (mandates); not already owned; not already external</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A one-line job statement</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="governance.html" class="xref page"><code>governance.adoc</code></a>, <a href="../architecture/catalogue-map.html" class="xref page"><code>catalogue-map.adoc</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/tests/ownership.yaml"><code>tests/ownership.yaml</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="governance.html" class="xref page"><code>governance.adoc</code></a>, <a href="../architecture/catalogue-map.html" class="xref page"><code>catalogue-map.adoc</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/tests/ownership.yaml"><code>tests/ownership.yaml</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
@@ -957,25 +963,25 @@ policy fix a rule, its id and its enforcement home; a template fix the copied fi
 <td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Prove it</strong> — one positive probe, one near-miss probe for the closest neighbour; baseline or before/after per principle 5; evals with <code>skill-creator</code> (used as is) or the hand-started workflow <code>.github/workflows/plugin-eval.yml</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>tests/trigger_probes.yaml</code> entries; baseline or before/after in the PR</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">6</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Register and regenerate</strong> — bundle (<code>bundles.yaml</code> + <code>make bundles</code>), the six facets, inventory, validate</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Green <code>make validate</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/AGENTS.md#maintain"><code>AGENTS.md</code> → Maintain</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/AGENTS.md#maintain"><code>AGENTS.md</code> → Maintain</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">7</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Document for the user</strong> — README "I want to&#8230;&#8203;" row if it is a new entry point; CHANGELOG line in user language ("you can now&#8230;&#8203;", not "refactored&#8230;&#8203;")</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">README, CHANGELOG</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/README.md"><code>README.md</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/README.md"><code>README.md</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">8</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Ship</strong> — conventional commit, PR, review; version only via the release flow</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A release note users can read</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/meaningfy-git-workflow"><code>skills/meaningfy-git-workflow</code></a>, <a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/meaningfy-release"><code>skills/meaningfy-release</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-git-workflow"><code>skills/meaningfy-git-workflow</code></a>, <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-release"><code>skills/meaningfy-release</code></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -1017,7 +1023,11 @@ the installed skills by name.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>Model names are family aliases (<code>fable</code>, <code>opus</code>, <code>sonnet</code>, <code>haiku</code>).</p>
+<p><strong>One place states the models</strong>: <code>skills/guardrails/assets/role-inventory.json</code>, rendered in
+<a href="agent-roles.html" class="xref page"><code>agent-roles.adoc</code></a>. <code>models</code> lists the models the catalogue may
+use, <code>roles</code> gives each role its model, and <code>runs</code> gives one to work that is no role. A skill, an
+agent, a page or a template names the role, never the model (lint <code>model_named_once</code>). To change a
+model, edit that file and run <code>make bundles</code> and <code>make skill-inventory</code>.</p>
 </div>
 </div>
 </div>
@@ -1145,7 +1155,7 @@ project is a project file, not a catalogue entry.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Defects and ideas arrive as <strong>GitHub issues</strong>; they leave as probes, fixes, EPICs or a documented
-"won&#8217;t do". Templates under <a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/.github/ISSUE_TEMPLATE"><code>.github/ISSUE_TEMPLATE/</code></a> ask for exactly
+"won&#8217;t do". Templates under <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/.github/ISSUE_TEMPLATE"><code>.github/ISSUE_TEMPLATE/</code></a> ask for exactly
 what the loop needs; the <code>skillery-feedback</code> skill teaches any agent to fill them from a session. A vault <code>kind: skill-change</code> note is a valid intake for a defect: its sections
 are the defect form&#8217;s fields, so copy it into a <strong>Defect</strong> issue field by field, then mark the note
 <code>Filed #N</code>.</p>
@@ -1214,7 +1224,7 @@ behaved wrongly in a run, the fix ships a committed case under
 <code>tests/evals/&lt;bundle&gt;/&lt;case&gt;/</code>: the prompt that failed, with placeholders for client facts, and a
 grader for what should have come out. A person starts it, within an approved spend and never on every
 change, because each run costs money
-(<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/tests/evals/README.md"><code>tests/evals/README.md</code></a>).
+(<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/tests/evals/README.md"><code>tests/evals/README.md</code></a>).
 A later edit of that skill or agent can then be checked against the same prompt.
 Where the failure was a skipped step, the fix also adds a step with a visible output: the skill or
 agent has to state what it did, for example "document read: &#8230;&#8203;", before it goes on.</p>
@@ -1263,49 +1273,49 @@ at any depth below it.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/nav.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">generated</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the documentation site&#8217;s menu, from the pages and <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/bundles.yaml"><code>bundles.yaml</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the documentation site&#8217;s menu, from the pages and <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/bundles.yaml"><code>bundles.yaml</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/index.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">hand-written</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The documentation site&#8217;s home page; its role list is generated from <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/bundles.yaml"><code>bundles.yaml</code></a> between <code>GENERATED</code> markers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The documentation site&#8217;s home page; its role list is generated from <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/bundles.yaml"><code>bundles.yaml</code></a> between <code>GENERATED</code> markers</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code> (that list)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/bundles/**</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">hand-written</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">One page per bundle and the chooser: purpose and uses written by hand; the blocks between <code>GENERATED</code> markers come from <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/bundles.yaml"><code>bundles.yaml</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/dependencies.yaml"><code>dependencies.yaml</code></a> and the skill, agent and workflow files</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One page per bundle and the chooser: purpose and uses written by hand; the blocks between <code>GENERATED</code> markers come from <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/bundles.yaml"><code>bundles.yaml</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/dependencies.yaml"><code>dependencies.yaml</code></a> and the skill, agent and workflow files</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code> (those blocks)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>architecture/modules/architecture/pages/catalogue-map.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">generated</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/bundles.yaml"><code>bundles.yaml</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/facets.yaml"><code>facets.yaml</code></a>, the skill and agent files</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/bundles.yaml"><code>bundles.yaml</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/facets.yaml"><code>facets.yaml</code></a>, the skill and agent files</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/use-cases/index.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">generated</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the use-case catalogue <a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/architecture/use-cases"><code>architecture/use-cases/</code></a>, <code>bundles.yaml</code>, <code>facets.yaml</code> and the agent files: the user&#8217;s view by audience and area</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the use-case catalogue <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/architecture/use-cases"><code>architecture/use-cases/</code></a>, <code>bundles.yaml</code>, <code>facets.yaml</code> and the agent files: the user&#8217;s view by audience and area</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/use-case-gap-map.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">generated</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the use-case catalogue <a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/architecture/use-cases"><code>architecture/use-cases/</code></a> (one White use case per folder, <code>use_case_catalogue</code> check) and <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/facets.yaml"><code>facets.yaml</code></a>: the gap map by area</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the use-case catalogue <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/architecture/use-cases"><code>architecture/use-cases/</code></a> (one White use case per folder, <code>use_case_catalogue</code> check) and <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/facets.yaml"><code>facets.yaml</code></a>: the gap map by area</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/agent-roles.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">generated</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the role inventory <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/guardrails/assets/role-inventory.json"><code>role-inventory.json</code></a>: each role&#8217;s model, effort and tool ceiling</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the role inventory <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/assets/role-inventory.json"><code>role-inventory.json</code></a>: each role&#8217;s model, effort and tool ceiling</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/architecture-artefacts.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">generated</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the scaffold&#8217;s <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/project-setup/assets/templates/architecture/modules/architecture/examples/artefacts.csv">registry of artefacts</a>: who confirms and what checks each artefact of a project</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the scaffold&#8217;s <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/architecture/modules/architecture/examples/artefacts.csv">registry of artefacts</a>: who confirms and what checks each artefact of a project</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make artefact-overview</code></p></td>
 </tr>
 <tr>
@@ -1323,7 +1333,7 @@ at any depth below it.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/development/roadmap.html</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">generated</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/openspec/roadmap.yaml"><code>openspec/roadmap.yaml</code></a> and the change folders under <code>openspec/changes/</code>, as a page for a browser: a fold per initiative with the priority groups of the roadmap file inside it (critical, normal, tickets, deferred) and a collapsed group of its implemented EPICs, a row per EPIC, a column per wave, a chip per stage (done, being built, ready, waiting) from its <code>tasks.md</code>, with progress figures, each EPIC&#8217;s hand-over summary (first paragraph of <code>## Done</code>) and the archive log dated by folder name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/openspec/roadmap.yaml"><code>openspec/roadmap.yaml</code></a> and the change folders under <code>openspec/changes/</code>, as a page for a browser: a fold per initiative with the priority groups of the roadmap file inside it (critical, normal, tickets, deferred) and a collapsed group of its implemented EPICs, a row per EPIC, a column per wave, a chip per stage (done, being built, ready, waiting) from its <code>tasks.md</code>, with progress figures, each EPIC&#8217;s hand-over summary (first paragraph of <code>## Done</code>) and the archive log dated by folder name</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make roadmap</code></p></td>
 </tr>
 <tr>
@@ -1371,7 +1381,7 @@ at any depth below it.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/environment/setup.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">hand-written</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Installing, verifying, updating and uninstalling; external dependencies; its external-skills table is generated from <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/dependencies.yaml"><code>dependencies.yaml</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Installing, verifying, updating and uninstalling; external dependencies; its external-skills table is generated from <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/dependencies.yaml"><code>dependencies.yaml</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code> (that table)</p></td>
 </tr>
 <tr>
@@ -1443,13 +1453,13 @@ at any depth below it.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/environment/mcp-setup.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">hand-written</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The MCP servers the bundles use; its dependency table is generated from <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/dependencies.yaml"><code>dependencies.yaml</code></a> between <code>GENERATED:dependencies</code> markers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The MCP servers the bundles use; its dependency table is generated from <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/dependencies.yaml"><code>dependencies.yaml</code></a> between <code>GENERATED:dependencies</code> markers</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code> (that table)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/external-dependencies.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">hand-written</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The external-dependency register; its tables are generated from <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/dependencies.yaml"><code>dependencies.yaml</code></a> between <code>GENERATED:dependencies</code> markers</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The external-dependency register; its tables are generated from <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/dependencies.yaml"><code>dependencies.yaml</code></a> between <code>GENERATED:dependencies</code> markers</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code> (those tables)</p></td>
 </tr>
 <tr>
@@ -1555,6 +1565,12 @@ at any depth below it.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/standing-bot.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">hand-written</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Making any installed scheduled agent a standing bot: its specification, limits, supervised run, pausing and retiring</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/lead-without-orca.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">hand-written</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Running the roadmap lead from cron, without Orca: set-up, the allow-list and its limits, checks, switching off</p></td>
@@ -1588,6 +1604,12 @@ at any depth below it.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/creating-skills.adoc</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">hand-written</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Step-by-step authoring, structure, scripts, assets</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/callable-skill-lint.adoc</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">hand-written</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How another repository runs skillery&#8217;s skill checks</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
@@ -1699,18 +1721,18 @@ at any depth below it.</p>
 <a href="agent-template.html" class="xref page"><code>agent-template.adoc</code></a>.</p>
 </li>
 <li>
-<p>Fact ownership and probes: <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/tests/ownership.yaml"><code>tests/ownership.yaml</code></a>,
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>; facets:
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/facets.yaml"><code>facets.yaml</code></a>; per-skill purpose, facets and dependencies:
+<p>Fact ownership and probes: <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/tests/ownership.yaml"><code>tests/ownership.yaml</code></a>,
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>; facets:
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/facets.yaml"><code>facets.yaml</code></a>; per-skill purpose, facets and dependencies:
 <a href="../architecture/catalogue-map.html" class="xref page"><code>catalogue-map.adoc</code></a>.</p>
 </li>
 <li>
-<p>Operating rules: <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/AGENTS.md"><code>AGENTS.md</code></a>; installing:
+<p>Operating rules: <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/AGENTS.md"><code>AGENTS.md</code></a>; installing:
 <a href="../environment/setup.html" class="xref page"><code>environment/setup.adoc</code></a>.</p>
 </li>
 <li>
-<p>Commits, branches, PRs: <a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/meaningfy-git-workflow"><code>skills/meaningfy-git-workflow</code></a>;
-versions and releases: <a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/meaningfy-release"><code>skills/meaningfy-release</code></a>; roles:
+<p>Commits, branches, PRs: <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-git-workflow"><code>skills/meaningfy-git-workflow</code></a>;
+versions and releases: <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-release"><code>skills/meaningfy-release</code></a>; roles:
 <a href="../practice/roles-and-raci.html" class="xref page"><code>roles-and-raci.adoc</code></a>.</p>
 </li>
 </ul>

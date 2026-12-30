@@ -354,6 +354,9 @@
     <a class="nav-link" href="../development/architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/token-economy.html">The token economy</a>
@@ -719,7 +725,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="meaningfy-architecture/index.html" class="xref page"><code>meaningfy-architecture</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL).</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-core</code>; optional: <code>meaningfy-building</code>, to keep decision records</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">clingo (optional), SWI-Prolog (optional), agent-rules-books/meaningfy-architecture</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">clingo (optional), SWI-Prolog (optional), Langfuse (optional), agent-rules-books/meaningfy-architecture, uv (optional), Claude Code CLI (optional), PyYAML (optional), pydantic (optional), linkml-runtime (optional)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="meaningfy-building/index.html" class="xref page"><code>meaningfy-building</code></a></p></td>
@@ -782,15 +788,15 @@
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="meaningfy-legal/index.html" class="xref page"><code>meaningfy-legal</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. Deprecated: its skill and its agent live in the contract repository meaningfy-ws/legal-agreements, which is private, and this bundle leaves skillery in the next major version.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-core</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Overleaf (optional)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="vault-assistant/index.html" class="xref page"><code>vault-assistant</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated, but keep using it: the plugin vaultsmith, whose repository is private, is to replace it and cannot do so yet; this bundle leaves skillery in a major version, once the switch works.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-core</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">obsidian-skills</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">obsidian-skills, vaultsmith (optional)</p></td>
 </tr>
 </tbody>
 </table>

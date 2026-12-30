@@ -354,6 +354,9 @@
     <a class="nav-link" href="../../development/architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/token-economy.html">The token economy</a>
@@ -691,9 +697,9 @@
 <div class="paragraph">
 <p>How to record, in a project scaffolded by <code>project-setup</code>, its drivers, decisions and other
 architecture records as tables, check them, and query them. The rules live in the
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/SKILL.md"><code>architecture</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/living-specification/SKILL.md"><code>living-specification</code></a> skills, and every column and
-allowed value in the schema, <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/quality/architecture-records/records.yaml"><code>records.yaml</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/SKILL.md"><code>architecture</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/living-specification/SKILL.md"><code>living-specification</code></a> skills, and every column and
+allowed value in the schema, <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/quality/architecture-records/records.yaml"><code>records.yaml</code></a>.</p>
 </div>
 <div class="paragraph">
 <p>You need: a scaffolded code repository with an <code>architecture/</code> folder (every tier writes it, except
@@ -928,7 +934,7 @@ package, also an empty one and the start command <code>__main__.py</code>; in <c
 HTTP server, also one with no specification. Once <code>.importlinter</code> is generated from the table,
 <code>make check-architecture</code> names each layer folder, such as <code>domain</code>, that has no row, and still
 passes. The full rule is <strong>Rows</strong> in
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/references/architecture-index-page.md"><code>architecture-index-page.md</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/references/architecture-index-page.md"><code>architecture-index-page.md</code></a>.</p>
 </li>
 <li>
 <p><strong>Findings:</strong> one line each, <code>table: record: field: message</code>, for example:</p>
@@ -960,7 +966,7 @@ is written in).</p>
 <div class="paragraph">
 <p>Each script exits 0 when clean, 1 on findings and 2 on a setup error; <code>make</code> reports either failure
 as its own (<code>Error 1</code> or <code>Error 2</code>). At the Standard and Critical tiers the check is enforced, so it
-is part of <code>make check-all</code>. At the Script tier it is off. In product and library projects, the CI
+is part of <code>make check-all</code>. At the Script tier it is off. In public product and library projects, the CI
 job <code>artefacts</code> also runs it on pull requests.</p>
 </div>
 <div class="sect2">
@@ -1231,12 +1237,12 @@ into your page, then <a href="#switch-on-the-checks">switch on the checks</a>.</
 <p>Re-run the scaffold as above: it adds the files you still lack and prints your <code>CHECKS</code> and
 <code>ADVISORY</code> lists. It keeps old copies, so copy every <code>.py</code> file of
 <code>skills/project-setup/assets/templates/quality/</code> over <code>scripts/quality/</code>. Copy the whole of
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/assurance-profile/assets/tiers.tsv"><code>tiers.tsv</code></a> over
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/assurance-profile/assets/tiers.tsv"><code>tiers.tsv</code></a> over
 <code>scripts/quality/assurance-tiers.tsv</code>, and <code>limits.tsv</code> beside it over <code>assurance-limits.tsv</code>.</p>
 </li>
 <li>
 <p>Set <code>CHECKS</code> and <code>ADVISORY</code> in the <code>Makefile</code> to the printed lists. From the
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/project-setup/assets/templates/root/Makefile.tmpl">template</a>, copy each target in
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/root/Makefile.tmpl">template</a>, copy each target in
 them that you lack, and these:</p>
 <div class="ulist">
 <ul>
@@ -1260,8 +1266,8 @@ Write your project&#8217;s slug (its kebab-case repository name) for <code>&lt;&
 </div>
 </li>
 <li>
-<p>Product and library projects: copy the job <code>artefacts</code> of
-<a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/project-setup/assets/templates/ci/ci.yaml.tmpl"><code>ci.yaml.tmpl</code></a> into
+<p>Public product and library projects: copy the job <code>artefacts</code> of
+<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/ci/ci.yaml.tmpl"><code>ci.yaml.tmpl</code></a> into
 <code>.github/workflows/ci.yaml</code>, with your Python version for <code>&lt;&lt;PYTHON_VERSION&gt;&gt;</code>.</p>
 </li>
 <li>

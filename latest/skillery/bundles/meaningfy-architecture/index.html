@@ -354,6 +354,9 @@
     <a class="nav-link" href="../../development/architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/token-economy.html">The token economy</a>
@@ -795,6 +801,36 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">the Prolog engine (<code>swipl</code>, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, <a href="https://www.swi-prolog.org">swi-prolog.org</a>; its scripts need Python &gt;= 3.11</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">a system package per OS, as <a href="#reasoning-engines-for-formal-reasoning-optional">the architecture bundle page</a> says</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Langfuse</strong> (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">session traces, read by <code>rule-steward</code> for rule usage; scored runs, sent by <code>concept-classification</code> when asked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">set <code>LANGFUSE_BASE_URL</code>, <code>LANGFUSE_PUBLIC_KEY</code> and <code>LANGFUSE_SECRET_KEY</code> on the machine (see <code>docs/modules/ROOT/pages/environment/setup.adoc</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>uv</strong> (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">runs the classification script and fetches the libraries its inline metadata lists</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the OS package or the installer of docs.astral.sh/uv</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Claude Code CLI</strong> (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>claude</code> command, through which a model answers the classification questions on a subscription</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none to add; it is the CLI this catalogue is installed in</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>PyYAML</strong> (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reads the YAML files of the classification script</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none to install; <code>uv run</code> fetches it from the script&#8217;s inline metadata</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>pydantic</strong> (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the data models of the classification script</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none to install; <code>uv run</code> fetches it from the script&#8217;s inline metadata</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>linkml-runtime</strong> (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reads the LinkML schema files the classification script is given</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none to install; <code>uv run</code> fetches it from the script&#8217;s inline metadata</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -865,6 +901,46 @@
 </tr>
 </tbody>
 </table>
+</div>
+<div class="sect2">
+<h3 id="classifying-the-classes-of-a-model-for-concept-classification-optional"><a class="anchor" href="#classifying-the-classes-of-a-model-for-concept-classification-optional"></a>Classifying the classes of a model (for <code>concept-classification</code>, optional)</h3>
+<div class="paragraph">
+<p>You have a LinkML model and want to know what kind of thing each class is: an object, an event, a role, a quality. The <code>concept-classification</code> skill puts the questions of a published framework to each class and suggests an answer. You choose the framework: D3 (a decision diagram for the DOLCE ontology), UFO/OntoUML, gist, REA or OntoClean. OntoClean gives four properties of the class instead of a category. The tool never changes your model: a person decides what to do with each suggestion.</p>
+</div>
+<div class="paragraph">
+<p>Each suggestion has a mark, called a band, that says how steady the answers behind it were: <code>firm</code>, <code>leaning</code> or <code>weak</code>. The report lists the weak ones first and gives the assumption behind each. A <code>firm</code> suggestion can still be wrong, above all when the definition of the class can be read in two ways.</p>
+</div>
+<div class="paragraph">
+<p>To start, ask Claude Code to <em>"classify the classes of my LinkML model under D3"</em>.</p>
+</div>
+<div class="paragraph">
+<p><strong>What you need.</strong> <code>uv</code>, which runs the tool and fetches its libraries. The answers come from a language model, asked through the <code>claude</code> command; the names, definitions, slots and parents of your classes are sent to it. Without <code>claude</code>, you write the answers yourself in a file.</p>
+</div>
+<div class="paragraph">
+<p><strong>What it costs.</strong> Before a run that asks a model, the tool says how many calls it will make, and starts only once you agree. By default it makes five calls for each class and framework, and up to as many again for a second look at the weak results. The login of your <code>claude</code> command pays for them: a subscription, or a Claude Console account that is billed per use. A run on your own file of answers calls no model.</p>
+</div>
+<div class="paragraph">
+<p><strong>What it cannot do.</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The bands are not calibrated: nobody has measured how often a <code>firm</code> suggestion is right. We claim no accuracy.</p>
+</li>
+<li>
+<p>Only D3 is copied from its source. The other four are our own derivations from the published texts, and no expert has checked them.</p>
+</li>
+<li>
+<p>Those four always suggest something: they cannot show that nothing in the framework fits your class.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Where the results go.</strong> They stay in a folder on your computer. If you label some classes yourself, you can compare the suggestions with your labels. Only if you give the command <code>upload</code> does the tool send that comparison to the <a href="https://langfuse.com">Langfuse</a> server you have set: the name and version of the model; the name and start of the run, and whether its bands are calibrated; and for each class you labelled its name, the framework and the tag, your label, the suggestion with its band, whether asking failed, how the second look went, and whether the two agree or, where you said that nothing fits, whether the tool showed doubt. It sends no definitions.</p>
+</div>
+<div class="paragraph">
+<p><strong>Licence.</strong> This skill is under GPL-3.0, because it includes D3, which is published under that licence. The other skills of the catalogue are under Apache 2.0. The sources of all five frameworks are in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>.</p>
+</div>
 </div>
 </div>
 </div>
@@ -969,17 +1045,17 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Design a system</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">to the architect: <code>orders from web, mobile and API; under 2 s; 10,000 concurrent users at peak</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/SKILL.md"><code>architecture</code></a> records the driver, a use case for it and a container view in the first session, and the decision record with the alternative it rejected in the second.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/SKILL.md"><code>architecture</code></a> records the driver, a use case for it and a container view in the first session, and the decision record with the alternative it rejected in the second.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Model a domain</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>model the tendering domain for the new procurement service</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a> elicits the concepts with you, decides the model source with the team, puts the model in <code>architecture/model/</code> and validates it on real examples.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a> elicits the concepts with you, decides the model source with the team, puts the model in <code>architecture/model/</code> and validates it on real examples.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Author LinkML</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>derive a LinkML schema</code> from your model</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a> drafts from the model, refines the slots and enums, generates the typed artefacts and runs the model checks.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a> drafts from the model, refines the slots and enums, generates the typed artefacts and runs the model checks.</p></td>
 </tr>
 </tbody>
 </table>
@@ -1006,32 +1082,37 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/SKILL.md"><code>architecture</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/SKILL.md"><code>architecture</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">System-level solution architecture: C4, ArchiMate and UML notations, ADRs and API contracts.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Build a living conceptual model of a product project&#8217;s domain and choose its source.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/modelling-conventions/SKILL.md"><code>modelling-conventions</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/modelling-conventions/SKILL.md"><code>modelling-conventions</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Shared modelling craft: naming, anti-patterns, reusable properties, stable URIs.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">LinkML craft, downstream of an existing model or spec.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/formal-reasoning/SKILL.md"><code>formal-reasoning</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/formal-reasoning/SKILL.md"><code>formal-reasoning</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a question has an exact answer an engine can check and clingo or SWI-Prolog is installed: a quick test of facts and rules, a minimal fix.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/living-specification/SKILL.md"><code>living-specification</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/concept-classification/SKILL.md"><code>concept-classification</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when the classes of a LinkML model need an ontological category under a framework such as D3: classify, categorise, what kind of thing is this class.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/living-specification/SKILL.md"><code>living-specification</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when deciding where a fact of a project lives and how it becomes true: one source the owner reads, one home per kind of fact, draft, planned and present, reading back what an agent derived, and the fit test of a new requirement.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
@@ -1057,12 +1138,12 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/agents/system-architect.md"><code>system-architect</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/agents/system-architect.md"><code>system-architect</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lead</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Ana the architect designs a new system with the user before code: use cases, decisions and diagrams.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/agents/conceptual-modeller.md"><code>conceptual-modeller</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/agents/conceptual-modeller.md"><code>conceptual-modeller</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lead</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Doina the modeller builds and evolves a domain&#8217;s conceptual model with the user, model-driven and data-centric.</p></td>
 </tr>
@@ -1091,13 +1172,13 @@
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Architecture</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/SKILL.md"><code>architecture</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/SKILL.md"><code>architecture</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>system-architect</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">drivers → use-cases → c4 → decide → domain</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Conceptual modelling</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>conceptual-modeller</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">elicit → model → generate → validate</p></td>
 </tr>
@@ -1111,10 +1192,10 @@
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p><strong>Shape the architecture</strong> with <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/agents/system-architect.md"><code>system-architect</code></a>, who follows <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/architecture/SKILL.md"><code>architecture</code></a> from drivers to use cases, diagrams, decisions and a domain sketch. The <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/modelling-conventions/SKILL.md"><code>modelling-conventions</code></a> apply to every artefact, and <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/living-specification/SKILL.md"><code>living-specification</code></a> says where each fact lives and how it is read back.</p>
+<p><strong>Shape the architecture</strong> with <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/agents/system-architect.md"><code>system-architect</code></a>, who follows <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/SKILL.md"><code>architecture</code></a> from drivers to use cases, diagrams, decisions and a domain sketch. The <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/modelling-conventions/SKILL.md"><code>modelling-conventions</code></a> apply to every artefact, and <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/living-specification/SKILL.md"><code>living-specification</code></a> says where each fact lives and how it is read back.</p>
 </li>
 <li>
-<p><strong>Model the domain</strong> with <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/agents/conceptual-modeller.md"><code>conceptual-modeller</code></a>: <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a> covers eliciting, modelling, generating and validating, and <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a> derives typed artefacts from the model. <a href="https://github.com/meaningfy-ws/skillery/blob/a324a38f272cad3e1b786134d240f8f24c1ae949/skills/formal-reasoning/SKILL.md"><code>formal-reasoning</code></a> is for a question an engine can settle exactly.</p>
+<p><strong>Model the domain</strong> with <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/agents/conceptual-modeller.md"><code>conceptual-modeller</code></a>: <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a> covers eliciting, modelling, generating and validating, and <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a> derives typed artefacts from the model. <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/formal-reasoning/SKILL.md"><code>formal-reasoning</code></a> is for a question an engine can settle exactly. When it matters what kind of thing each class is, <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/concept-classification/SKILL.md"><code>concept-classification</code></a> suggests an answer for you to judge: see <a href="#classifying-the-classes-of-a-model-for-concept-classification-optional">what it needs and costs</a>.</p>
 </li>
 <li>
 <p><strong>Keep the records</strong> as the system changes: <a href="../meaningfy-building/architecture-records.html" class="xref page">how to keep, check and query them</a>. They need a repository scaffolded by <code>project-setup</code>, which ships with <a href="../meaningfy-building/index.html#install" class="xref page"><code>meaningfy-building</code></a>: install it too. <code>project-setup</code> can also modernise an existing repository; for one scaffolded before the current layout, see <a href="../meaningfy-building/architecture-records.html#move-an-existing-project" class="xref page">Move an existing project</a>.</p>

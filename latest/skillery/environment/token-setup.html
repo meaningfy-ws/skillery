@@ -354,6 +354,9 @@
     <a class="nav-link" href="../development/architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/token-economy.html">The token economy</a>
@@ -688,7 +694,7 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p>Measured on 10–14 Dec 2026; the evidence is in
-<a href="https://github.com/meaningfy-ws/skillery/tree/a324a38f272cad3e1b786134d240f8f24c1ae949/openspec/changes/archive/2026-12-17-context-economy/evidence"><code>openspec/changes/archive/2026-12-17-context-economy/evidence/</code></a>.
+<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/openspec/changes/archive/2026-12-17-context-economy/evidence"><code>openspec/changes/archive/2026-12-17-context-economy/evidence/</code></a>.
 This page says what to set and why; it carries no skill rule.</p>
 </div>
 </div>
@@ -725,11 +731,6 @@ The median session starts at about 51k tokens before the first prompt.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Model</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"model": "sonnet"</code> in <code>~/.claude/settings.json</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Opus main threads were 75 % of use; effect on real sessions not yet re-measured</p></td>
-</tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Compact window</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000</code> (env)</p></td>
@@ -782,7 +783,7 @@ a file under <code>openspec/</code> injected <code>git-and-spine.md</code>).</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">claude -p "Reply with the single word ok" --model haiku --output-format json</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">claude -p "Reply with the single word ok" --model &lt;model&gt; --output-format json</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -826,7 +827,7 @@ instruction split, restore the copy and delete <code>~/.claude/rules/git-and-spi
 <div class="paragraph">
 <p>Which skillery agents can drop the project instructions without losing behaviour (the measurement
 used a scratch agent, not a shipped one); the cost of a scoped rule once loaded; whether the 100k
-window and Sonnet lower real-session consumption. Re-measure in a week with <code>evidence/token_anatomy.py</code>.</p>
+window lowers real-session consumption. Re-measure in a week with <code>evidence/token_anatomy.py</code>.</p>
 </div>
 </div>
 </div>

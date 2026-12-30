@@ -354,6 +354,9 @@
     <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -406,6 +409,9 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="token-economy.html">The token economy</a>
@@ -695,6 +701,11 @@ repository, as <code>skillery-lead</code> does for skillery. Using it once it ru
 <a href="orca-bot-guide.html" class="xref page"><code>orca-bot-guide.adoc</code></a>. The settings this page copies: <a href="orca-bot.html" class="xref page"><code>orca-bot.adoc</code></a>.</p>
 </div>
 <div class="paragraph">
+<p>What holds for every bot is in <a href="standing-bot.html" class="xref page">From an agent to a standing bot</a>: how an
+agent and a bot relate, what limits a bot, and how to check, pause and retire it. This page holds what is
+specific to delivery.</p>
+</div>
+<div class="paragraph">
 <p>The method comes with the plugins. You supply three things: the bot, its automations and the
 project&#8217;s roadmap.</p>
 </div>
@@ -739,8 +750,12 @@ tests.</p>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">cd &lt;project&gt;
-.venv/bin/pip install &lt;skillery&gt;</code></pre>
+uv pip install --python .venv &lt;skillery&gt;</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Run it again after each <code>make install</code> in <code>&lt;project&gt;</code>: that target removes every package that is not in
+the project&#8217;s lock file, this one included.</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
@@ -767,8 +782,8 @@ The precheck still reads the roadmap&#8217;s rules from the installed package.</
 <h2 id="2-create-the-bot"><a class="anchor" href="#2-create-the-bot"></a>2. Create the bot</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Create it in the Orca app with agent <code>claude</code>. Then, in <code>~/.orca/bots/&lt;bot&gt;/</code>, take the two blocks
-of <a href="orca-bot.html" class="xref page"><code>orca-bot.adoc</code></a>:</p>
+<p>Create it in the Orca app with agent <code>claude</code> and the model that <a href="orca-bot.html" class="xref page"><code>orca-bot.adoc</code></a>
+records. Then, in <code>~/.orca/bots/&lt;bot&gt;/</code>, take the two blocks of that page:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -781,6 +796,17 @@ of <a href="orca-bot.html" class="xref page"><code>orca-bot.adoc</code></a>:</p>
 <code>--repo meaningfy-ws/skillery</code> with <code>--repo &lt;owner&gt;/&lt;repo&gt;</code>.</p>
 </li>
 </ul>
+</div>
+<div class="paragraph">
+<p>These settings block no action. A delivery bot pushes, merges and starts Orca workers, so most of
+<a href="standing-bot.html#limits" class="xref page">the general blocks</a> would stop its work. None has been tried with
+a delivery bot.</p>
+</div>
+<div class="paragraph">
+<p>In Orca (Settings, the repository&#8217;s page), set the <em>Repo setup command</em> to <code>make install</code>, the target
+<code>project-setup</code> scaffolds: it gives a worktree that Orca makes its own <code>.venv</code>. Skillery&#8217;s own
+<code>make worktree-setup</code> does not exist in another project. That <code>.venv</code> has no <code>skillery-roadmap</code>: to
+generate the roadmap page in a worktree, run <code>&lt;project&gt;/.venv/bin/skillery-roadmap</code> there.</p>
 </div>
 </div>
 </div>
