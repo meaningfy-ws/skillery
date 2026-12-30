@@ -15,16 +15,6 @@
       "source": "./bundles/meaningfy-core"
     },
     {
-      "name": "meaningfy-consulting",
-      "description": "The advisory role: semantic-technologies coaching and the Decision Package",
-      "source": "./bundles/meaningfy-consulting"
-    },
-    {
-      "name": "meaningfy-sales",
-      "description": "The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent",
-      "source": "./bundles/meaningfy-sales"
-    },
-    {
       "name": "meaningfy-architecture",
       "description": "The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL)",
       "source": "./bundles/meaningfy-architecture"

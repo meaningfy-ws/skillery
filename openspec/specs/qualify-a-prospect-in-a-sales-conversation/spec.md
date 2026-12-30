@@ -1,11 +1,11 @@
-<!-- generated from architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md sha256:f887d6f1449964f9c746144387a86b2bc0c6da93bd4dbf8b3bf2c2a0603523ab; edit the use case -->
+<!-- generated from architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md sha256:f4bb49f2416f8fb4ea70b410a5651225ee7a2ce783c15ef8717d98c230ef9890; edit the use case -->
 # UC-W10 Qualify a prospect in a sales conversation
 
 ## Purpose
 
 **Brief Description:**
 
-Qualify a prospect in a sales conversation: against a commercial structure, the domain and readiness to buy.
+Qualify a prospect in a sales conversation: against a commercial structure, the domain and readiness to buy. The method, `sales-qualification`, is in the plugin `meaningfy-sales` of the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** a sales conversation with a prospect is under way or just ended
 
@@ -31,8 +31,8 @@ offer (UC-W8), coaching the engagement design (`semantic-consulting-coach`, UC-W
 
 **Evidence:**
 
-- Planned: Gherkin scenarios built from recorded conversations, and an outcome suite under
-  `tests/evals/meaningfy-sales/` (`add-commercial-chain`).
+- Planned: Gherkin scenarios built from recorded conversations, and an outcome suite
+  (`add-commercial-chain`).
 - The recorded next step matches the readiness stage named (checked by reading).
 
 **Feedback Loop:**
@@ -64,7 +64,7 @@ The catalogue SHALL ensure that the prospect is assessed against the commercial 
 - **GIVEN** The notes or the transcript of the conversation exist, and the prospect is in Odoo. The commercial
   structure (UC-W12) gives the offer to qualify against; until it exists, the agent uses the services
   catalogue `docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc` and the engagement stages in
-  `skills/semantic-consulting-coach/references/engagement-lifecycle.md`.
+  the engagement lifecycle of `semantic-consulting-coach` (plugin `meaningfy-consulting`).
 - **WHEN** 1. The salesperson gives the notes or the transcript and names the prospect.
 - **AND** 2. The agent reads the prospect's history in Odoo and the company memory.
 - **AND** 3. The agent maps what was said to the five P and to the domain: which services or Semantic Layer

@@ -14,7 +14,7 @@ The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that ow
 
 #### Scenario: Looking up what a test is
 - **WHEN** a contributor asks what counts as a test for an offer review
-- **THEN** `test-strategy` defines it, and `proposal-writing` states no competing definition
+- **THEN** `test-strategy` defines it, and `executive-communication` states no competing definition
 
 #### Scenario: A review finding without a criterion
 - **WHEN** a reviewer reports "this section feels weak" with no criterion
@@ -292,11 +292,12 @@ drafting, decided by the owner, and one `ROB` row for the adversarial reader.
 - **THEN** each of the three profiles has one `VAL` row and one `ROB` row
 
 ### Requirement: The profile rows carry a status, a check id and an owner
-`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the three profiles (offer, public post, and message), that `VAL` row and that `ROB` row each with status `exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as technique owner (`proposal-writing`, `meaningfy-voice`, `executive-communication`, in that order; design D-38).
+`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the three profiles (offer, public post, and message), that `VAL` row and that `ROB` row each with status `exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as technique owner (`proposal-writing`, `meaningfy-voice`, `executive-communication`, in that order; design D-38). A technique owner in a plugin of the
+marketplace `vaultsmith` SHALL be named as the plugin and the skill.
 
 #### Scenario: Looking up the check for an offer
 - **WHEN** a contributor reads the `ROB` rows of `generic-writing.md`
-- **THEN** one row names `proposal-writing` as technique owner and a subagent briefed per `guardrails` as the tool, with status `exists`
+- **THEN** one row names `proposal-writing` of the plugin `meaningfy-sales` as technique owner and a subagent briefed per `guardrails` as the tool, with status `exists`
 
 #### Scenario: A row whose owning skill holds no profile
 - **WHEN** a `ROB` row of `generic-writing.md` names `executive-communication` and that skill has no `## Review profile` section

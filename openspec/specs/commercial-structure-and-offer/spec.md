@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/commercial-structure-and-offer/spec.md sha256:149440d3672546c42e4fbb4c0be1285e1a27000ff64a6b9da987bcb778769a39; edit the use case -->
+<!-- generated from architecture/use-cases/commercial-structure-and-offer/spec.md sha256:5a174ddb583694ddee66c06497cc4b4649dfcc1bd1e2c7ff75574337ef2aa95d; edit the use case -->
 # UC-W12 Commercial structure and offer
 
 ## Purpose
@@ -66,7 +66,7 @@ The catalogue SHALL ensure that a complete, clear commercial structure exists, w
 #### Scenario: UC-W12.MS Main success
 - **GIVEN** A market brief exists (UC-W11), or the owner states the target. The services catalogue
   (`docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc`) and the engagement stages
-  (`skills/semantic-consulting-coach/references/engagement-lifecycle.md`) are current. The owner's
+  (the engagement lifecycle of `semantic-consulting-coach`, plugin `meaningfy-consulting`) are current. The owner's
   reference materials on offer design are at hand; they are held outside the repo today.
 - **WHEN** 1. The owner names the target market and the services to package.
 - **AND** 2. The agent reads the market brief, the services catalogue and the engagement stages.

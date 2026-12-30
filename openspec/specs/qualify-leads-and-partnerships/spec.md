@@ -1,11 +1,11 @@
-<!-- generated from architecture/use-cases/qualify-leads-and-partnerships/spec.md sha256:8931d8cf7b734ee448e6ffc06d59cb053ffaa17f46021409f9e2be54400ef8e3; edit the use case -->
+<!-- generated from architecture/use-cases/qualify-leads-and-partnerships/spec.md sha256:b658b38867c96ef6e5323d589d070907bc10aeb52da72999b100a8de99de7807; edit the use case -->
 # UC-W9 Qualify leads and partnerships
 
 ## Purpose
 
 **Brief Description:**
 
-Qualify leads and partnerships: who deserves our attention and who does not; which partnerships to pursue.
+Qualify leads and partnerships: who deserves our attention and who does not; which partnerships to pursue. The method, `sales-qualification`, is in the plugin `meaningfy-sales` of the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** a new lead or a possible partnership appears
 
@@ -29,8 +29,8 @@ describing the target market (UC-W11), writing the offer (UC-W8) and any outreac
 
 **Evidence:**
 
-- Planned: Gherkin scenarios for the `qualifier` agent and an outcome suite under
-  `tests/evals/meaningfy-sales/` (`add-commercial-chain`).
+- Planned: Gherkin scenarios for the `qualifier` agent and an outcome suite
+  (`add-commercial-chain`).
 - Two readers of the recorded reasons reach the same band (checked by reading).
 
 **Feedback Loop:**
@@ -40,8 +40,8 @@ ends as a change to the scoring guidance or a new row in the feature's Examples 
 
 **Slices:**
 
-1. Lead qualification with the five-P score: planned (`add-commercial-chain`); the method is in the
-   sales package (`add-sales-bundle`).
+1. Lead qualification with the five-P score: planned (`add-commercial-chain`); the method is in
+   `vaultsmith`, not in skillery.
 2. Partnership qualification: planned (`add-commercial-chain`).
 
 **Open Points:**

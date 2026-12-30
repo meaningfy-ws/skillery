@@ -20,9 +20,10 @@ organisation but never actually meet.
 
 == What's included
 
-*This block currently has no owning skill.* ``semantic-consulting-coach``'s service-family list
+*This block currently has no owning skill.* ``semantic-consulting-coach``'s service-family list (in the plugin
+`meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private)
 already names "data mapping & interoperability" as something Meaningfy sells (see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md[`semantic-consulting-coach`]), but nothing in this
+`semantic-consulting-coach`), but nothing in this
 catalogue yet codifies how that work gets scoped, built, or quality-checked. Until such a skill
 exists, the block is delivered as bespoke engineering, scoped case by case and following the general
 software-development practice (see xref:practice/ai-sales/services/software-development.adoc[software-development.adoc]) rather than
@@ -47,6 +48,6 @@ same as knowing how to design the mapping it executes.
 
 Data mappings & integration is one of the six building blocks the Semantic Layer decomposes into;
 see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`+engagement-lifecycle.md#the-outcome-semantic-layer-adoption+`].
+the engagement lifecycle of `semantic-consulting-coach`, section *The outcome: Semantic Layer adoption*.
 A client can still buy and receive this block today; the missing piece is a dedicated method, not
 the willingness to deliver it.

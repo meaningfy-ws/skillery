@@ -1,11 +1,11 @@
-<!-- generated from architecture/use-cases/negotiation-thinking-partner/spec.md sha256:c69019c015cb0ef73f3591c22f1a292a32e00750d3f339d7f432a042b850c4cc; edit the use case -->
+<!-- generated from architecture/use-cases/negotiation-thinking-partner/spec.md sha256:4a8341e8efcf497a3da20a77bbc1148651216b13b0239384845702609cab68d0; edit the use case -->
 # UC-W13 Negotiation thinking partner
 
 ## Purpose
 
 **Brief Description:**
 
-Negotiation thinking partner for difficult commercial and business situations (Chris Voss, Robert Greene, Sun Tzu and other relevant authors).
+Negotiation thinking partner for difficult commercial and business situations (Chris Voss, Robert Greene, Sun Tzu and other relevant authors). `sales-conversations`, which owns the meeting plan, is in the plugin `meaningfy-sales` of the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** a difficult commercial or business situation arises
 
@@ -47,8 +47,8 @@ issue and ends as a change to the skill's guidance.
 **Confidence:** low. The owner named the goal and the authors; the steps, the brief and the lenses
 are a first guess.
 
-- `semantic-consulting-coach` already covers negotiation decisions in the consulting domain: extend
-  it, or build a separate partner for all commercial and business situations?
+- `semantic-consulting-coach`, now in `vaultsmith`, already covers negotiation decisions in the
+  consulting domain: extend it, or build a separate partner for all commercial and business situations?
 - Which authors and works beyond Voss, Greene and Sun Tzu, and is Greene used only to read motives,
   as decided for the sales agent?
 - Where may negotiation briefs be kept, given that they name real counterparts?

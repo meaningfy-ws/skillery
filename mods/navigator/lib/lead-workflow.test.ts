@@ -16,7 +16,7 @@ const all = readdirSync(join(REPO, 'skills')).flatMap(skill => {
 })
 const defaults = resolveWorkflows(all, [])
 
-/** The agents a workflow names in `activate.agents`; one of them is its lead (sales names two). */
+/** The agents a workflow names in `activate.agents`; one of them is its lead. */
 const agentsOf = (name: string) => defaults.workflows.find(w => w.name === name)!.activate.agents ?? []
 
 /** The first entry of the `skills:` list in an agent's frontmatter. */
@@ -41,12 +41,12 @@ const session = (...more: Signal[]): NavState => {
 for (const w of defaults.workflows) {
   test(`${w.name}: the lead among its activate.agents, loading its primary skill, shows the workflow and a phase`, () => {
     assert.ok(agentsOf(w.name).length > 0, `${w.name} names no agent`)
-    // A workflow may list several agents (sales: two); the lead is the one whose primary skill activates it.
+    // A workflow may list several agents; the lead is the one whose primary skill activates it.
     const leads = agentsOf(w.name).filter(agent =>
       session({ kind: 'SkillLoaded', id: id(), name: primarySkill(agent), at: 3 }).workflow === w.name)
     assert.ok(leads.length > 0, `no agent of ${w.name} activates it by its primary skill`)
     const s = session({ kind: 'SkillLoaded', id: id(), name: primarySkill(leads[0]!), at: 3 })
-    // The skill may enter a later phase by design (sales-operations opens `pipeline`, epic-delivery `apply`).
+    // The skill may enter a later phase by design (epic-delivery opens `apply`).
     assert.ok(w.phases.some(p => p.id === s.phase), `${w.name} shows no phase: ${s.phase}`)
   })
 }

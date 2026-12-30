@@ -26,16 +26,16 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 
 - **Builders / developers** — clean, layered, well-tested Python driven through an AI build loop.
 - **Architects / modellers** — system design and the living conceptual (domain) model.
-- **Consultants** — advisory work: semantic-tech coaching, decision packages, executive communication.
-- **Sales people** — proposals, estimates and the sales pipeline.
 - **Operators** — servers and stacks as code, daily checks and incidents.
 
 The bundle `vault-assistant`, for a personal Obsidian vault, is removed in 6.0.0:
-[what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc).
+[what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc). So are the bundles `meaningfy-sales`
+([what to do](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc)) and `meaningfy-consulting`
+([what to do](docs/modules/ROOT/pages/bundles/meaningfy-consulting/index.adoc)).
 
 ## What's inside
 
-58 skills in **7 bundles: 6 role bundles and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
+49 skills in **5 bundles: 4 role bundles and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
 table below is bundle-level only. For the per-skill picture — purpose, which cross-cutting concern
 each one serves, and which skills depend on which — see
 the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) (a generated map + tables, not hand-maintained).
@@ -44,8 +44,6 @@ the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) 
 | Bundle | Skills | What it holds | Also needs |
 |---|---|---|---|
 | [**meaningfy-core**](docs/modules/ROOT/pages/bundles/meaningfy-core/index.adoc) | `technical-writing` *(workflow)* · `explanatory-writing` · `writing-antipatterns` · `meaningfy-voice` · `live-conversation` · `meaningfy-git-workflow` · `guardrails` · `skillery-feedback` · `rulebook` · `rule-learner` · `rule-steward` · `corpus-repository` · `test-strategy` · `test-driven-development` · `systematic-debugging` · `verification-before-completion` · `skill-orchestration` · `executive-communication` | Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration). | — |
-| [**meaningfy-consulting**](docs/modules/ROOT/pages/bundles/meaningfy-consulting/index.adoc) | `semantic-consulting-coach` · `decision-package` | The advisory role: semantic-technologies coaching and the Decision Package. | `meaningfy-core` |
-| [**meaningfy-sales**](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc) | `proposal-writing` · `estimation` · `sales-pipeline-custody` · `sales-accounts` · `sales-qualification` · `sales-conversations` · `sales-operations` *(workflow)* | The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent. | `meaningfy-core`, `meaningfy-consulting` |
 | [**meaningfy-architecture**](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc) | `architecture` *(workflow)* · `conceptual-modelling` *(workflow)* · `modelling-conventions` · `linkml-engineering` · `formal-reasoning` · `concept-classification` · `living-specification` | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL). | `meaningfy-core`; optional: `meaningfy-building`, to keep decision records |
 | [**meaningfy-building**](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc) | `product-discovery` · `development-style` · `platform-realisation` · `epic-planning` *(workflow)* · `epic-delivery` *(workflow)* · `epic-portfolio-review` · `session-retrospective` · `spec-stewardship` · `clarity-gate` · `bdd-gherkin` · `meaningfy-code-review` · `stage-check` · `cosmic-python` · `design-by-contract` · `test-suite-care` · `ui-testing` · `project-setup` · `assurance-profile` · `ci-cd-delivery` · `meaningfy-release` *(workflow)* | The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release). | `meaningfy-core`, `meaningfy-architecture` |
 | [**meaningfy-devops**](docs/modules/ROOT/pages/bundles/meaningfy-devops/index.adoc) | `infrastructure-operations` *(workflow)* · `stack-operations` · `service-reliability` · `infrastructure-security` | The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer. | `meaningfy-core` |
@@ -56,7 +54,7 @@ Thin **agent** wrappers live in [`agents/`](agents/) — they pin a model + tool
 above, and ship with the bundle of their primary skill: `technical-writer` and `adversarial-reader`
 with **`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-reviewer`, `verifier`,
 `plan-attacker`, `gate-runner` and `release-manager` with **`meaningfy-building`**; `system-architect` and `conceptual-modeller` with
-**`meaningfy-architecture`**; `proposal-writer` and `sales-agent` with **`meaningfy-sales`**; `devops-engineer`, `ops-watch` and
+**`meaningfy-architecture`**; `devops-engineer`, `ops-watch` and
 `infra-reviewer` with **`meaningfy-devops`**. `meaningfy-building` requires
 `meaningfy-architecture` (install both); every bundle's requirements are in the
 [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc).
@@ -120,6 +118,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 | Find which skill, ours or an external one, serves a goal, and which Meaningfy rule wins over it | `skill-orchestration` (one row per goal: the owning skill, the external help, the override) |
 | Write docs / a README, or the manuals and architecture pages a change owes (cold-read checked) | `technical-writing` (the documentation workflow; its Quick Start has a worked example) |
 | Write a clear explainer / blog-style explanation | `explanatory-writing` |
+| Write a board paper / client note | `executive-communication` |
 | Keep your rules for agents: load them, learn new ones, review them weekly | `rulebook` · `rule-learner` · `rule-steward`, in `meaningfy-core` (how they work: [`rules.adoc`](docs/modules/ROOT/pages/bundles/meaningfy-core/rules.adoc); settings in [`setup.adoc`](docs/modules/ROOT/pages/environment/setup.adoc); the Langfuse deployment they need: [`langfuse-deployment-spec.adoc`](docs/modules/ROOT/pages/development/langfuse-deployment-spec.adoc)) |
 | Know how a piece of work (code, doc, post, offer, contract) will succeed or fail, and which checks it needs | `test-strategy` (the loop, the questions, the matrix per activity family) → the skill that owns each check |
 | Report a skill or agent that did not work, or ask for a new one | `skillery-feedback` (drafts the issue on `meaningfy-ws/skillery`, you approve) |
@@ -148,22 +147,6 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 | Author LinkML / generate typed artefacts | `linkml-engineering` (LinkML → Pydantic/OWL/SHACL, custom templates, gates) |
 | Design a system | `architecture` (C4, ADRs, contracts) |
 | Find out what kind of thing each class of a LinkML model is | `concept-classification` (suggests a category under D3, UFO/OntoUML, gist, REA or OntoClean, with a mark of how far to trust it; you decide): [what you need and what it costs](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc#classifying-the-classes-of-a-model-for-concept-classification-optional) |
-
-*Consultants*
-
-| I want to… | Reach for (in order) |
-|---|---|
-| Win / scope a client engagement | `semantic-consulting-coach` (think it through) → `proposal-writing` + `estimation` → `decision-package` (produce it) |
-| Write a board paper / client note | `executive-communication` |
-
-*Sales people*
-
-| I want to… | Reach for (in order) |
-|---|---|
-| Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`sales-agent.adoc`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)) → `sales-operations` |
-| Write a proposal | `proposal-writer` with `proposal-writing`, in `meaningfy-sales` (also needs `meaningfy-consulting`): [writing your first proposal](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc#write-your-first-proposal) |
-| Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
-| Prepare a sales meeting and its follow-up | `sales-conversations` (meeting plan, drafts) |
 
 *Operators*
 
@@ -205,7 +188,7 @@ Start at your bundle's page: it has a worked example for each main job.
 | [`docs/practice/ai-coding/`](docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc) | the build-plane lifecycle + the OpenSpec runbook + DoD/quality gates + role playbooks | you're learning how we build with agents |
 | [`development-style`](skills/development-style/SKILL.md) | the three development styles (`engineered`, `prototype-first`, `low-code`) and the gate between them | you're choosing how a repository will be built, or whether a prototype becomes a product |
 | [`platform-realisation`](skills/platform-realisation/SKILL.md) | Appsmith, NocoDB and n8n set up, built and operated with their state kept in git ([first use](docs/modules/ROOT/pages/bundles/meaningfy-building/low-code.adoc)) | you're building or changing a `low-code` application on those platforms |
-| [`docs/practice/ai-sales/`](docs/modules/ROOT/pages/practice/ai-sales/sales-runbook.adoc) | the sales runbook and DoD (the commercial [engagement lifecycle](skills/semantic-consulting-coach/references/engagement-lifecycle.md) ships with `semantic-consulting-coach`), and the sellable services catalogue (one page per Semantic Layer building block, or a named gap) | you're scoping or describing a commercial offering to a client |
+| [`docs/practice/ai-sales/`](docs/modules/ROOT/pages/practice/ai-sales/sales-runbook.adoc) | the sales runbook and DoD (the commercial engagement lifecycle ships with `semantic-consulting-coach`, in the plugin `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private), and the sellable services catalogue (one page per Semantic Layer building block, or a named gap) | you're scoping or describing a commercial offering to a client |
 | [`docs/practice/ai-consulting/`](docs/modules/ROOT/pages/practice/ai-consulting/advisory-runbook.adoc) | the Deep-tier advisory runbook, the consulting DoD, and the method docs (gap analysis, and four named-but-unowned technique stubs) | you're running or reviewing a Discovery & Onboarding Deep-tier engagement |
 | [`roles-and-raci.adoc`](docs/modules/ROOT/pages/practice/roles-and-raci.adoc) | the six project roles and the RACI matrix, cited by every domain's playbooks | you want to know who is accountable for what |
 
@@ -246,7 +229,7 @@ skillery/
 ├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles)
 ├── bundles.yaml   # the one bundle definition: each skill and agent in exactly one bundle
 ├── bundles/       # GENERATED per-bundle plugin roots (committed copies; never hand-edit, run make bundles)
-└── .claude-plugin/# RENDERED marketplace (6 role bundles, 1 mod bundle); make bundles — never hand-edit
+└── .claude-plugin/# RENDERED marketplace (4 role bundles, 1 mod bundle); make bundles — never hand-edit
 ```
 
 ## Contributing

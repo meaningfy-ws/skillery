@@ -61,13 +61,15 @@ lifts an explainer and weakens a contract. That is why the genre is named first 
 | message structure for decisions: governing thought, SCQA, the pyramid
 | `meaningfy-core`
 
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/proposal-writing/SKILL.md[`proposal-writing`]
+| `proposal-writing`
 | the proposal and SoW skeleton, with the scope boundary
-| `meaningfy-sales`
+| `meaningfy-sales`, in the marketplace `vaultsmith`
 |===
 
-Install `meaningfy-core` for the voice, the craft and decision messages; add `meaningfy-consulting`
-for coaching and the Decision Package, and `meaningfy-sales` for offers.
+Install `meaningfy-core` for the voice, the craft and decision messages. Coaching and the Decision Package
+(xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`]) and offers
+(xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`]) are in the marketplace `vaultsmith`, whose
+repository is private.
 
 == Inside the voice
 
@@ -160,12 +162,12 @@ still bring the *quotation's own structure* from an accepted example.
 | `executive-communication`
 
 | The proposal and SoW of the Proof of Value
-| covered
+| covered with `meaningfy-sales`
 | `proposal-writing`
 
 | Outreach, follow-up and revival emails
 | covered
-| the outreach-email channel profile; what to send and when is `sales-conversations`
+| the outreach-email channel profile; what to send and when is `sales-conversations` of `meaningfy-sales`
 
 | *The quotation skeleton* (section order, exclusions wording, hours table with rate, VAT and total, validity, payment, change control)
 | *not covered*
@@ -208,14 +210,9 @@ still bring the *quotation's own structure* from an accepted example.
 | Trigger probes
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/trigger_probes.yaml[`+tests/trigger_probes.yaml+`] holds a phrase per skill and its near-misses; `make validate` checks they name real skills
 | every PR
-
-| An outcome eval
-| link:https://github.com/meaningfy-ws/skillery/tree/develop/tests/evals/meaningfy-consulting/quotation-bind[`tests/evals/meaningfy-consulting/quotation-bind/`] asks for a quotation cover email and grades the register (formal, no pitch, no restated line items)
-| on demand, see link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/evals/README.md[`tests/evals/README.md`]
 |===
 
-No check runs a model on every PR: the probes check the routing data, and the eval is started by
-hand when a writing skill changes.
+No check runs a model on every PR: the probes check the routing data.
 
 == How to extend it
 

@@ -53,7 +53,8 @@ up front; they are not sub-steps of the SDLC loop.
 . *Requirements & use-case elicitation*: one capability invoked at two depths, not a pipeline
 stage. The *shallow* depth (White use cases only) feeds the paid decision stage of the package in hand and is
 documented in
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md[`skills/semantic-consulting-coach/references/engagement-lifecycle.md`]
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private)
 (cited here, not restated). The *deep* depth (White + Blue) feeds architecture below, whether
 handed off from a completed paid decision stage of the package in hand or elicited fresh when a client
 comes straight to build.

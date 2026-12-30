@@ -138,8 +138,8 @@ publication of the report. It SHALL NOT run on push, pull request or release.
 
 #### Scenario: Someone wants evidence for a bundle
 
-- **WHEN** a maintainer starts the eval workflow for `meaningfy-consulting` with a cost ceiling of 5 USD
-- **THEN** the suite under `tests/evals/meaningfy-consulting/` runs, stops before exceeding the ceiling, and
+- **WHEN** a maintainer starts the eval workflow for `meaningfy-core` with a cost ceiling of 5 USD
+- **THEN** the suite under `tests/evals/meaningfy-core/` runs, stops before exceeding the ceiling, and
   its results are uploaded as an artefact
 
 #### Scenario: A pull request is opened

@@ -6,8 +6,9 @@ Comparing where a client is today against its strategic ambition, to find what s
 
 == Owning flow
 
-Gap analysis is owned, not a gap itself: it is step 3 of the Decision Package's discovery flow, in
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#3-gap-analysis[`skills/decision-package/references/discovery-flow.md` §3].
+Gap analysis is owned, not a gap itself: it is step 3 (§3) of the discovery flow of
+`decision-package` (in the plugin `meaningfy-consulting` of the marketplace `vaultsmith`, whose
+repository is private).
 That flow classifies each gap as blocking, sequenced, or out of scope, and the classification is
 what shapes the recommendation and the roadmap. This page does not restate that table; it points to
 it.

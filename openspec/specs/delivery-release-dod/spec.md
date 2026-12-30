@@ -9,14 +9,14 @@ disagree, and ownership that cites only existing skills.
 `docs/modules/ROOT/pages/practice/ai-coding/dod-quality-gates.adoc` SHALL carry only build-tier Definition of Done content. It
 SHALL NOT contain an engagement-gates table, a commercial-layer TODO block, or any other
 human/commercial engagement-sign-off content; it SHALL instead point to the Shipper's DoD in
-`docs/modules/ROOT/pages/practice/ai-sales/sales-dod.adoc` and to the commercial stage gates in
-`skills/semantic-consulting-coach/references/engagement-lifecycle.md`.
+`docs/modules/ROOT/pages/practice/ai-sales/sales-dod.adoc` and name the commercial stage gates in the
+engagement lifecycle of `semantic-consulting-coach`.
 
 #### Scenario: Reader looks for commercial gates in the build DoD file
 - **WHEN** a reader opens `docs/modules/ROOT/pages/practice/ai-coding/dod-quality-gates.adoc` looking for engagement or commercial
   sign-off gates
 - **THEN** they find no engagement-gates table and no commercial-layer TODO block, only pointers to
-  `docs/modules/ROOT/pages/practice/ai-sales/sales-dod.adoc` and `engagement-lifecycle.md`
+  `docs/modules/ROOT/pages/practice/ai-sales/sales-dod.adoc` and to the engagement lifecycle by name
 
 ### Requirement: Builder's DoD present in full
 The build DoD document SHALL contain the Builder's DoD in full — the SDLC-plane check of whether the

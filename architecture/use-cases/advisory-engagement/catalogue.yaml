@@ -4,6 +4,4 @@ change: add-advisory-agent
 served_by:
   agents: []
   skills:
-  - semantic-consulting-coach
-  - decision-package
   - executive-communication

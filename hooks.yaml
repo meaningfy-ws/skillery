@@ -100,7 +100,7 @@ hooks:
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: template-completeness
     intent: Proposal/decision artifacts have required sections (recommendation front-loaded)
-    provenance: { skill: proposal-writing }
+    provenance: { skill: executive-communication }
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: citation-link-check
     intent: External citations resolve (exec docs cite sources)

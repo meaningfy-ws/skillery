@@ -2,23 +2,27 @@
 
 Checks on every non-code piece of work: posts, messages, offers and estimates, sales runs, decision packages and customer outcome reviews. The house-rule check (`rulebook`) is in `cross-cutting.md`.
 
+An owner written "plugin `meaningfy-sales`" or "plugin `meaningfy-consulting`" is in the marketplace
+`vaultsmith`, whose repository is private. If its skill is not among your available skills, it is not
+installed: say so once, offer no install, go on without that row's technique and say what is lost: that check.
+
 | Question | Check | Technique owner | Tool | Moment | Decided by | Status |
 |---|---|---|---|---|---|---|
-| VAL | CHK-159 Offer review profile | `proposal-writing` | none | criteria from the profile before drafting; the reader before hand-over, unattended runs included | the owner | exists |
+| VAL | CHK-159 Offer review profile | plugin `meaningfy-sales`: `proposal-writing` | none | criteria from the profile before drafting; the reader before hand-over, unattended runs included | the owner | exists |
 | VAL | CHK-161 Post review profile | `meaningfy-voice` | none | criteria from the profile before drafting; the reader before hand-over, unattended runs included | the owner | exists |
 | VAL | CHK-162 Message review profile | `executive-communication` | none | criteria from the profile before drafting; the reader before hand-over, unattended runs included | the owner | exists |
-| VAL | CHK-94 Sales goal verifier | `sales-operations` | independent reviewer prompt | end of each sales iteration; each client-facing draft | the owner | exists |
-| VAL | CHK-97 Sales attention scoring rubrics | `sales-pipeline-custody` | go/no-go, partner value and Five Ps scores | dossier written; each rescore | the owner | exists |
-| VAL | CHK-101 Customer outcome review | `sales-accounts` | review with the champion | first delivery milestone; each dormancy period | the owner | exists |
+| VAL | CHK-94 Sales goal verifier | plugin `meaningfy-sales`: `sales-operations` | independent reviewer prompt | end of each sales iteration; each client-facing draft | the owner | exists |
+| VAL | CHK-97 Sales attention scoring rubrics | plugin `meaningfy-sales`: `sales-pipeline-custody` | go/no-go, partner value and Five Ps scores | dossier written; each rescore | the owner | exists |
+| VAL | CHK-101 Customer outcome review | plugin `meaningfy-sales`: `sales-accounts` | review with the champion | first delivery milestone; each dormancy period | the owner | exists |
 | VAL | CHK-102 Governing-thought readiness test | `executive-communication` | three questions on who decides | before drafting | the owner | exists |
-| VER | CHK-90 Estimation checklist | `estimation` | the checklist | before any number leaves | the verifier | exists |
-| VER | CHK-91 Scope-boundary checklist | `proposal-writing` | the checklist | before the proposal and SoW ship | the verifier | exists |
-| VER | CHK-94 Sales goal verifier | `sales-operations` | independent reviewer prompt | end of each sales iteration | the verifier | exists |
-| VER | CHK-98 Sales rot and exit criteria | `sales-pipeline-custody` | the Exit-when line | each stage move; each sweep | the verifier | exists |
-| VER | CHK-104 Decision Package five required parts | `decision-package` | the five-part list | before the package ships | the verifier | exists |
+| VER | CHK-90 Estimation checklist | plugin `meaningfy-sales`: `estimation` | the checklist | before any number leaves | the verifier | exists |
+| VER | CHK-91 Scope-boundary checklist | plugin `meaningfy-sales`: `proposal-writing` | the checklist | before the proposal and SoW ship | the verifier | exists |
+| VER | CHK-94 Sales goal verifier | plugin `meaningfy-sales`: `sales-operations` | independent reviewer prompt | end of each sales iteration | the verifier | exists |
+| VER | CHK-98 Sales rot and exit criteria | plugin `meaningfy-sales`: `sales-pipeline-custody` | the Exit-when line | each stage move; each sweep | the verifier | exists |
+| VER | CHK-104 Decision Package five required parts | plugin `meaningfy-consulting`: `decision-package` | the five-part list | before the package ships | the verifier | exists |
 | VER | CHK-105 Repository's own check and immutability | `corpus-repository` | the repository's own check | before a pull request | the verifier | exists |
 | ADQ | this work is assessed and reviewed, not tested (generic-task-test-profiles DEC-11); the owner judges the findings, and one planted-flaw check on an offer is kept as evidence | none | none | none | the owner | accepted |
-| ROB | CHK-159 Offer review profile | `proposal-writing` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |
+| ROB | CHK-159 Offer review profile | plugin `meaningfy-sales`: `proposal-writing` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |
 | ROB | CHK-161 Post review profile | `meaningfy-voice` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |
 | ROB | CHK-162 Message review profile | `executive-communication` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |
 | CLR | CHK-33 Cold reader | `technical-writing` | fresh agent given only the page | a how-to or tutorial changed; any page meant to be followed | the cold reader | exists |
@@ -26,11 +30,11 @@ Checks on every non-code piece of work: posts, messages, offers and estimates, s
 | CLR | CHK-87 Explanatory writing quick check | `explanatory-writing` | the self-check | after drafting | the cold reader | exists |
 | CLR | CHK-88 Company voice quick checklist | `meaningfy-voice` | the checklist | after drafting | the cold reader | exists |
 | CLR | CHK-89 Executive communication logic checks | `executive-communication` | vertical and horizontal checks | before delivering | the cold reader | exists |
-| CLR | CHK-95 Sales recipient-reader | `sales-operations` | recipient-reader prompt | client-facing drafts | the cold reader | exists |
+| CLR | CHK-95 Sales recipient-reader | plugin `meaningfy-sales`: `sales-operations` | recipient-reader prompt | client-facing drafts | the cold reader | exists |
 | CLR | CHK-102 Governing-thought readiness test | `executive-communication` | three questions on who decides | before drafting | the cold reader | exists |
 | CLR | CHK-103 Writing unguarded defects U1-U8 | `writing-antipatterns` | the defect list | any prose | the cold reader | exists |
-| RSK | CHK-90 Estimation checklist | `estimation` | assumptions and exclusions | before any number leaves | the adversary | exists |
-| RSK | CHK-91 Scope-boundary checklist | `proposal-writing` | the checklist | before the proposal and SoW ship | the adversary | exists |
-| RSK | CHK-96 Sales guardrail auditor | `sales-operations` | guardrail-auditor prompt | every run, last | the adversary | exists |
-| RSK | CHK-97 Sales attention scoring rubrics | `sales-pipeline-custody` | disqualifiers and bands | dossier written; each rescore | the adversary | exists |
-| RSK | CHK-98 Sales rot and exit criteria | `sales-pipeline-custody` | rot flags | each sweep | the adversary | exists |
+| RSK | CHK-90 Estimation checklist | plugin `meaningfy-sales`: `estimation` | assumptions and exclusions | before any number leaves | the adversary | exists |
+| RSK | CHK-91 Scope-boundary checklist | plugin `meaningfy-sales`: `proposal-writing` | the checklist | before the proposal and SoW ship | the adversary | exists |
+| RSK | CHK-96 Sales guardrail auditor | plugin `meaningfy-sales`: `sales-operations` | guardrail-auditor prompt | every run, last | the adversary | exists |
+| RSK | CHK-97 Sales attention scoring rubrics | plugin `meaningfy-sales`: `sales-pipeline-custody` | disqualifiers and bands | dossier written; each rescore | the adversary | exists |
+| RSK | CHK-98 Sales rot and exit criteria | plugin `meaningfy-sales`: `sales-pipeline-custody` | rot flags | each sweep | the adversary | exists |

@@ -1,11 +1,11 @@
-<!-- generated from architecture/use-cases/proposals-and-formal-offers/spec.md sha256:9a1b229a53f7e6ca0297338edb42be5d07ccff5b8e1ccc3dccedfcc33ef63b2d; edit the use case -->
+<!-- generated from architecture/use-cases/proposals-and-formal-offers/spec.md sha256:2f853d1c023f7f5d1f587d5ad1127ce562b02c58df9290c53d9307e98f3703f4; edit the use case -->
 # UC-W8 Proposals and formal offers
 
 ## Purpose
 
 **Brief Description:**
 
-Proposals and formal offers from client requirements, standard or bespoke: an assistant that asks the right questions and leads to a sendable PDF in company style, or a simpler proposal email. The `proposal-writer` agent drafts the proposal or email; the company-style PDF is not built yet.
+Proposals and formal offers from client requirements, standard or bespoke: an assistant that asks the right questions and leads to a sendable PDF in company style, or a simpler proposal email. The `proposal-writer` agent drafts the proposal or email; the company-style PDF is not built yet. The agent and the skills named here are in the plugins `meaningfy-sales` and `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** a client states requirements and asks for an offer
 
@@ -28,9 +28,8 @@ drafting (UC-W16) and sending anything to the client.
 
 **Evidence:**
 
-- `tests/features/agents/proposal-writer.feature`: the return and refusal scenarios.
+- The scenarios of the agent are kept in `vaultsmith`.
 - The draft names its scope boundary, its estimate range and its assumptions (checked by reading).
-- Planned: an outcome suite under `tests/evals/meaningfy-sales/` (`evaluate-catalogue`).
 
 **Feedback Loop:**
 
@@ -40,9 +39,9 @@ file. Accepted proposals are kept as examples for the PDF template slice.
 
 **Slices:**
 
-1. Draft a proposal or email from stated requirements: released (`proposal-writer`,
-   `proposal-writing`, `estimation`, `executive-communication`).
-2. Decision Phase offers: released (`decision-package`).
+1. Draft a proposal or email from stated requirements: served by `vaultsmith`, not by skillery
+   (`proposal-writer`, `proposal-writing`, `estimation`).
+2. Decision Phase offers: served by `vaultsmith`, not by skillery (`decision-package`).
 3. The company-style PDF: planned (`add-commercial-chain`).
 
 **Open Points:**

@@ -53,6 +53,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   ([what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc)). Your notes and the rule skills are
   not affected. The dependency `obsidian-skills` is no longer listed, `vaultsmith` is an optional one, and
   `test-strategy` no longer lists the vault checks CHK-99, CHK-100, CHK-106, CHK-107 and CHK-144.
+- **BREAKING:** the bundles `meaningfy-sales` (`proposal-writing`, `estimation`, `sales-pipeline-custody`,
+  `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, and the agents
+  `proposal-writer` and `sales-agent`) and `meaningfy-consulting` (`semantic-consulting-coach`,
+  `decision-package`), with navigator's built-in workflow `sales`. Both plugins live, under the same names, in the
+  marketplace `vaultsmith` from its release 0.4.0; its repository is private. To switch, stop a scheduled sales
+  run, check that `vaultsmith` offers both plugins, then uninstall the old ones and install the new ones; without
+  access, stay on 5.6.0 or go on without them
+  ([what to do](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc)). The remaining skills that send you to a
+  moved skill say once that it is not installed and go on. The external sales and strategy skills stay listed.
 
 ## [5.6.0] - 2026-12-30
 
@@ -787,7 +796,7 @@ steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/
 - Roadmap: update the skills and the generator together, delete `docs/development/roadmap.md`, stop
   passing `--format`, and remove a typed `branch` and any yaml `appetite` that the proposal also states.
 - Sales and consulting skills: write your offer catalogue and package documents
-  ([`sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)); without a price in the package document,
+  ([`sales-agent.md`](https://github.com/meaningfy-ws/skillery/blob/v5.6.0/docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)); without a price in the package document,
   `proposal-writing` asks for it and writes no draft.
 
 ### Added
@@ -816,7 +825,7 @@ steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/
 - `decision-package` starts with a package gate: it states the document read and the deliverable it names before it opens the template, and never assumes the package document; the reading protocol now says where the offer catalogue is configured (`sales-config.yaml`, `MEANINGFY_VAULT`).
 - skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
 - the sales skills, the sales workflow and `proposal-writer` take the price from the package document, or from you for a bespoke offer, and no longer from `estimation`; a document price below the estimate is quoted as it stands and the gap reported to you; with no price in the document, `proposal-writing` asks for it and writes no draft (`sales-conversations`, `sales-qualification`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `semantic-consulting-coach`).
-- where the packages live is read from your installation: `proposal-writing`, `decision-package` and `semantic-consulting-coach` take the place of a package document from your offer catalogue ("Where its document lives") and ask only when it names none; no package document ships with the skills, so write the catalogue after installing ([`sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)).
+- where the packages live is read from your installation: `proposal-writing`, `decision-package` and `semantic-consulting-coach` take the place of a package document from your offer catalogue ("Where its document lives") and ask only when it names none; no package document ships with the skills, so write the catalogue after installing ([`sales-agent.md`](https://github.com/meaningfy-ws/skillery/blob/v5.6.0/docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)).
 - design-by-contract: a builder places a contract for an `INV-` row or a port in the right form and layer (`design-by-contract`, in `meaningfy-building`).
 - the guard watches `architecture/` and each file a present row names, and keeps present records and read-backs; `make records-flip CHANGE=<id>` makes an archived change's records present; `make check-fit` reports a development change that edits the source (`integrity-guard`, `project-setup`, `living-specification`, `spec-stewardship`).
 - artefact governance: a scaffolded project lists its architecture artefacts in `artefacts.csv` ([overview](docs/modules/ROOT/pages/development/architecture-artefacts.adoc)), has `make generate-models` and `make check-models`, records who read the architecture page (`make page-read READER="<name>"`), and, for product and library projects, runs the checks of `CHECKS` that the registry cites on every pull request (CI job `artefacts`, `make check-artefacts`) (`project-setup`, `assurance-profile`).
@@ -2140,7 +2149,7 @@ five-lens review set, the full checklist).
   and asks you only through decision cards at the top of its run note. Its skills: `sales-operations`,
   `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`. It needs
   Odoo, Google Workspace and a `sales-config.yaml` in your vault; setup and scheduling are in
-  [`docs/environment/sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc).
+  [`docs/environment/sales-agent.md`](https://github.com/meaningfy-ws/skillery/blob/v5.6.0/docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc).
   Its daily note is one file a day: a morning plan (whom to talk to, answer or chase, re-checked
   against Odoo so finished work is not carried) and an evening record that gives every deal touched
   a next step. Every item needing attention is listed, ranked P1–P3 with day-over-day counts; the

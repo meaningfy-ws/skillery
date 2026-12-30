@@ -1,11 +1,11 @@
-<!-- generated from architecture/use-cases/business-coach-and-strategic-partner/spec.md sha256:f8951f2c427cd6ef37fd8eef0cbedb6f6ec7a2917d34a4bac3fad5fde1ce3ffe; edit the use case -->
+<!-- generated from architecture/use-cases/business-coach-and-strategic-partner/spec.md sha256:973d7d9dc89320fc285e3abcde6d42cefc48b868338be170a38f28515f260fdb; edit the use case -->
 # UC-W14 Business coach and strategic partner
 
 ## Purpose
 
 **Brief Description:**
 
-Business coach and strategic/tactical partner: becoming a successful businessman, out of cash-flow issues, then scaling; business and lean canvases, business plans for grant schemes, angel and VC pitches. "Less is more"; specific pitch skills later. Only a client-facing coach exists.
+Business coach and strategic/tactical partner: becoming a successful businessman, out of cash-flow issues, then scaling; business and lean canvases, business plans for grant schemes, angel and VC pitches. "Less is more"; specific pitch skills later. Only a client-facing coach exists, `semantic-consulting-coach`, in the plugin `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** a strategic or tactical business question comes up, or a pitch or plan is due
 
@@ -28,7 +28,6 @@ advisory (UC-W22), proposals (UC-W8), personal growth (UC-W2), and pitch visuals
 
 **Evidence:**
 
-- `tests/trigger_probes.yaml`: the `semantic-consulting-coach` probe.
 - Planned: `tests/features/agents/business-coach.feature` (`add-business-partners`) and an outcome
   suite under `tests/evals/` (`evaluate-catalogue`).
 
@@ -40,8 +39,8 @@ kept as examples for the pitch slice.
 
 **Slices:**
 
-1. Coaching on Meaningfy's own consulting business decisions: released (`semantic-consulting-coach`
-   in `meaningfy-consulting`).
+1. Coaching on Meaningfy's own consulting business decisions: served by `vaultsmith`, not by
+   skillery (`semantic-consulting-coach` in `meaningfy-consulting`).
 2. General business coaching, canvases and grant business plans: planned (`add-business-partners`).
 3. Angel and VC pitches: planned, later (`add-business-partners`).
 

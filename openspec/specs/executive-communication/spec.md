@@ -66,13 +66,18 @@ SHALL go to the owner with the draft.
 ### Requirement: Internal messages and offer messages
 For an internal message the reader SHALL run only on
 request. A message that states scope or price is an offer and takes the profile of
-`proposal-writing`; for sales emails and follow-ups the attended and scheduled rules of
-`sales-method-ownership` apply (generic-task-test-profiles DEC-1, DEC-3, DEC-5; economy-rules
-DEC-10).
+`proposal-writing` (plugin `meaningfy-sales`, marketplace `vaultsmith`); when that skill is not
+installed, the message profile applies and the agent says that the offer profile is missing. A
+scheduled run reads its own sales drafts and sends nothing (generic-task-test-profiles DEC-1, DEC-3,
+DEC-5; economy-rules DEC-10).
 
 #### Scenario: A proposal email
 - **WHEN** the user asks for an email that states the price and the scope of an engagement
 - **THEN** the offer profile of `proposal-writing` applies, with its sceptical-buyer reader, and no second reader runs
+
+#### Scenario: A proposal email without the sales plugin
+- **WHEN** the user asks for the same email and `proposal-writing` is not among the available skills
+- **THEN** the agent says once that it is in the plugin `meaningfy-sales` of a private repository, offers no install, and applies the message profile
 
 #### Scenario: An internal status note
 - **WHEN** the user asks for a status note to the team

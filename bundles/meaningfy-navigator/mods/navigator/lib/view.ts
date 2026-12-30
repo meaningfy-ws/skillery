@@ -14,7 +14,7 @@ const clean = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f]/g, ''
 
 export function lineText(s: NavState): string {
   const w = workflowOf(s)
-  // A workflow that is not about a change (DevOps, sales, architecting): its name, variant and phase.
+  // A workflow that is not about a change (DevOps, architecting): its name, variant and phase.
   if (w && !w.activate.openChange) {
     return cut(clean([`${w.name}${w.provisional ? ' (provisional)' : ''}`, s.variant, s.phase,
       isStrict(s) ? '● strict' : null].filter(Boolean).join(' · ')))

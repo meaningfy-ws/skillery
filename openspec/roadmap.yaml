@@ -31,7 +31,7 @@ issues:
   - id: epic-delivery-docs-review-set
     title: "`epic-delivery` docs stage: say that the code review set is skipped."
     group: tickets
-  # What UC-W1, UC-W6 and UC-W16 still wait for, or have elsewhere.
+  # What UC-W1, UC-W6, UC-W7, UC-W13 and UC-W16 still wait for, or have elsewhere.
   - id: add-devops-bundle
     title: "DevOps (UC-W6): the unattended runtime and its allow-listed operations, in `infrastructure-stacks`; needs the owner's hand-runs IT-1..IT-4."
     group: deferred-issues
@@ -42,6 +42,10 @@ issues:
     initiative: catalogue-features
   - id: vault-work-in-vaultsmith
     title: "Vault work (UC-W1): served by the plugin `vaultsmith` (`meaningfy-ws/vaultsmith`); skillery keeps the three rule skills."
+    group: deferred-issues
+    initiative: catalogue-features
+  - id: sales-and-consulting-in-vaultsmith
+    title: "Sales assistant and negotiation (UC-W7, UC-W13): served by the plugin `meaningfy-sales` of the marketplace `vaultsmith` (`meaningfy-ws/vaultsmith`); skillery keeps the routing in `skill-orchestration`."
     group: deferred-issues
     initiative: catalogue-features
 # Open work only. An archived EPIC leaves the file once no open proposal names it in

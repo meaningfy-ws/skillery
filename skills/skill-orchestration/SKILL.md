@@ -61,6 +61,12 @@ If the goal needs a vault skill and `vault-conventions` is not among your availa
 skills are not installed: they are in the plugin `vaultsmith`, whose repository is private. Say so
 once, offer no install, go on without them and say what is lost: the skills for a vault goal.
 
+The same holds for the skills in column 2 of the sales and consulting references. If the one a row
+names is not among your available skills, it is not installed: it is in the plugin `meaningfy-sales`
+or `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private. Say so once,
+offer no install, go on with the external skill and the overrides below, and say what is lost: the
+owner's method for that goal.
+
 ## Overrides
 
 With an external skill loaded, these Meaningfy preferences win. Where its advice conflicts, set the
