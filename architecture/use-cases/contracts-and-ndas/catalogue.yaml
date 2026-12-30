@@ -2,7 +2,8 @@ area: legal
 status: partial
 change: named-workers-and-legal
 served_by:
-  agents: []
+  agents:
+  - adversarial-reader
   skills:
   - corpus-repository
   - guardrails

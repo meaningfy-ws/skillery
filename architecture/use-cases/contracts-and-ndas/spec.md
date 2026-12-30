@@ -7,8 +7,8 @@
 Tolic the lawyer drafts, revises and aligns contracts and NDAs with the owner, in a session started
 in the owner's contract repository (`meaningfy-ws/legal-agreements` today), a plain git repository.
 That repository holds the agent, his contract method, the clause library, the contracts and its own
-rules. Skillery serves the work inside such a repository (`corpus-repository`) and the briefing of
-its readers (`guardrails`).
+rules. Skillery serves the work inside such a repository (`corpus-repository`) and the critical read
+of a draft (`adversarial-reader`, briefed per `guardrails`).
 
 **Trigger:** a contract or NDA is needed for a client or partner, or a counterparty sends its own draft
 

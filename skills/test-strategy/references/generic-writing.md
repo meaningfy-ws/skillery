@@ -1,6 +1,6 @@
 # Generic writing: the matrix
 
-Checks on every non-code piece of work: posts, messages, offers and estimates, contracts, sales runs, decision packages, vault notes and customer outcome reviews. The house-rule check (`rulebook`) is in `cross-cutting.md`.
+Checks on every non-code piece of work: posts, messages, offers and estimates, sales runs, decision packages, vault notes and customer outcome reviews. The house-rule check (`rulebook`) is in `cross-cutting.md`.
 
 | Question | Check | Technique owner | Tool | Moment | Decided by | Status |
 |---|---|---|---|---|---|---|

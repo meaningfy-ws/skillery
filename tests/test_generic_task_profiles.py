@@ -40,6 +40,7 @@ PROFILE_LABELS = ("**Succeeds**", "**Fails**", "**Reader**", "**Attacks**")
 PROFILE_HEADING = "## Review profile"
 ROLES = (  # (pattern, owner directory)
     (r"sceptical[\s-]buyer", "skills/proposal-writing/"),
+    (r"opposing[\s-]counsel", "the contract repository"),  # not a path: nothing here may name it
     (r"stranger[\s-]scrolling", "skills/meaningfy-voice/"),
     (r"busy[\s-]recipient", "skills/executive-communication/"),
 )
@@ -292,10 +293,12 @@ def test_a_role_in_a_foreign_file_fails_naming_file_and_role_in_both_forms():
         "skills/other/SKILL.md": "the Sceptical Buyer objects",
         "agents/x.md": "a sceptical-buyer appears",
         "skills/executive-communication/SKILL.md": "the busy  recipient",
+        "skills/test-strategy/SKILL.md": "the Opposing Counsel reads",
     }
     assert role_errors(files, ROLES) == [
         r"agents/x.md holds the role 'sceptical[\s-]buyer', which belongs only under skills/proposal-writing/",
         r"skills/other/SKILL.md holds the role 'sceptical[\s-]buyer', which belongs only under skills/proposal-writing/",
+        r"skills/test-strategy/SKILL.md holds the role 'opposing[\s-]counsel', which belongs only under the contract repository",
     ]
 
 

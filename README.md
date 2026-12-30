@@ -248,7 +248,7 @@ skillery/
 ├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles)
 ├── bundles.yaml   # the one bundle definition: each skill and agent in exactly one bundle
 ├── bundles/       # GENERATED per-bundle plugin roots (committed copies; never hand-edit, run make bundles)
-└── .claude-plugin/# RENDERED marketplace (7 role bundles, 1 workflow bundle, 1 mod bundle); make bundles — never hand-edit
+└── .claude-plugin/# RENDERED marketplace (6 role bundles, 1 workflow bundle, 1 mod bundle); make bundles — never hand-edit
 ```
 
 ## Contributing

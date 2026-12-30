@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/contracts-and-ndas/spec.md sha256:306d999d7bdd4fa66bc97a2f9b8eea98a4d6d06c25c493f6e032a602841c1c1e; edit the use case -->
+<!-- generated from architecture/use-cases/contracts-and-ndas/spec.md sha256:46ebde4bb67aa6d978604f72e122d114dd1aacce006103f6692d87b383acb90f; edit the use case -->
 # UC-W16 Contracts and NDAs
 
 ## Purpose
@@ -8,8 +8,8 @@
 Tolic the lawyer drafts, revises and aligns contracts and NDAs with the owner, in a session started
 in the owner's contract repository (`meaningfy-ws/legal-agreements` today), a plain git repository.
 That repository holds the agent, his contract method, the clause library, the contracts and its own
-rules. Skillery serves the work inside such a repository (`corpus-repository`) and the briefing of
-its readers (`guardrails`).
+rules. Skillery serves the work inside such a repository (`corpus-repository`) and the critical read
+of a draft (`adversarial-reader`, briefed per `guardrails`).
 
 **Trigger:** a contract or NDA is needed for a client or partner, or a counterparty sends its own draft
 

@@ -12,12 +12,15 @@ plugins are not affected.
 ----
 claude plugin uninstall meaningfy-legal@meaningfy-skillery
 ----
++
+If you installed it for one project, run the command in that project with `--scope project`.
 . If the `.claude/settings.json` of a project names `meaningfy-legal@meaningfy-skillery`, delete that line.
 . If your repository has a navigator file for contracts that says `"extends": "contract"`, or holds
-little more than that name, make it complete or delete it. Navigator reports it with
+only that name, make it complete or delete it. Navigator reports it with
 `extends unknown workflow 'contract'` or `no default workflow named 'contract' to override`, skips it
 and treats the repository as strict. The complete workflow is in the last release that had it:
 link:https://github.com/meaningfy-ws/skillery/blob/v5.5.2/skills/contract-practice/assets/workflows/contract.workflow.json[`contract.workflow.json`].
+It starts only when your repository has its own `contract-practice` skill or `lawyer` agent.
 
 == If you still need it
 

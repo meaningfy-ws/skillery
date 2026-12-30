@@ -264,7 +264,7 @@ Contracts, NDAs and other legal documents.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/contracts-and-ndas/spec.md[UC-W16] Contracts and NDAs
 | the owner
 | `partial`
-| `corpus-repository`, `guardrails`
+| `adversarial-reader` _(agent)_, `corpus-repository`, `guardrails`
 | `named-workers-and-legal`
 | medium
 |===
