@@ -76,11 +76,12 @@ copy their rows.
 
 ### The record
 
-`development-style.toml`, at the repository root. No file reads as `engineered`.
+The `style` key and the `[[gate]]` entries of `skillery-conf.toml`, at the repository root
+(`development-style.toml` in a repository not yet moved). No file, or no `style` key, reads as
+`engineered`: write the key only for `prototype-first` or `low-code`. A setup as `engineered` writes
+no entry; entries stay when the style returns to the default. A promoted repository:
 
 ```toml
-style = "engineered"
-
 [[gate]]
 outcome = "setup"
 to = "prototype-first"
@@ -95,7 +96,7 @@ content_approved_by = "<business user>"
 promotion_approved_by = "<technical owner>"
 ```
 
-`style` equals the last `to`. The first entry is `setup`; every later one has a decision id.
+The style equals the last `to`. The first entry is `setup`; every later one has a decision id.
 Append entries, never rewrite one.
 
 ### The promotion gate
@@ -114,8 +115,10 @@ the technical owner approves the promotion. One person may hold both roles. With
 nothing changes. On promotion:
 
 1. Hand over the seed in `product-discovery`'s seed form; the gate has no form of its own.
-2. Append the entry, set `style`, and remove the style line from `AGENTS.md`.
-3. Raise the profile's assurance tier to the new style's default (`assurance-profile`).
+2. Append the entry, remove the `style` line from the settings and keep the entries, and remove the
+   style line from `AGENTS.md`.
+3. Raise the assurance tier to the new style's default by deleting a written `tier` line; a higher
+   tier stays (`assurance-profile`).
 4. Re-run `project-setup`'s scaffold, keeping existing files, and apply its warnings about them.
 
 **`low-code`: the re-assessment**, at the second EPIC, the first dependant and the first
@@ -131,7 +134,7 @@ parts, ask the owner once and record the answer in it.
 | Question | If not | Action |
 |---|---|---|
 | Did the person say yes to the style? | it is only a proposal | write nothing |
-| Does `style` equal the last `to`? | a change without a decision | restore it, or pass the gate |
+| Does the style equal the last `to`? | a change without a decision | restore it, or pass the gate |
 | Does a `promote` entry name both approvals? | nothing was promoted | restore the style and ask |
 | Is the phase at hand owned by a skill? | it is planned | say so and stop |
 

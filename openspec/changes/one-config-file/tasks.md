@@ -98,7 +98,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   Files: `skills/project-setup/assets/templates/root/development-style.toml.tmpl`, `skills/project-setup/assets/templates/root/quality-profile.toml.tmpl`, `skills/project-setup/assets/templates/root/Makefile.tmpl`
   Steps: delete both templates; in the `##` help texts that name an old file, name `skillery-conf.toml`.
   Reuses: none. Keep: every recipe line. Done when: `pytest tests/test_project_setup_templates.py` passes and a search of `skills/project-setup/assets/templates/root` for the two old names finds nothing.
-- [ ] 2.5 Name the new file in the two owning skills · D-9 · DEC-3 · small 0
+- [x] 2.5 Name the new file in the two owning skills · D-9 · DEC-3 · small 0
   Files: `skills/development-style/SKILL.md`, `skills/assurance-profile/SKILL.md`, `T/trigger_probes.yaml`
   Steps: in `development-style`, rewrite *The record* for D-2 and promotion steps 2 and 3 for D-9; in `assurance-profile`, name the new file in the description and the body; add one positive probe ("lower mutation to advisory in our skillery-conf.toml") and one near miss ("add a `[tool.ruff]` setting to pyproject.toml"); run `make skill-inventory`.
   Reuses: the present sections. Keep: every rule of both skills; the facets. Done when: `make lint` passes.
