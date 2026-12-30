@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,7 +682,7 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>An advisory engagement: coaching a client through a decision, from discovery to a decision package and its executive framing. The skills exist; no agent leads the engagement.</p>
+<p>An advisory engagement: coaching a client through a decision, from discovery to a decision package and its executive framing. <code>semantic-consulting-coach</code> and <code>decision-package</code> are in the plugin <code>meaningfy-consulting</code> of the marketplace <code>vaultsmith</code>, whose repository is private; skillery keeps the executive framing. No agent leads the engagement.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> a client needs advice on a decision about their data, semantics or architecture</p>
@@ -746,7 +731,7 @@ folder, read by the client&#8217;s decider and the build tier.</p>
 <p>The executive message or summary (<code>executive-communication</code>), read by the client&#8217;s executives.</p>
 </li>
 <li>
-<p>Planned: the advisory lead agent (<code>add-advisory-agent</code>).</p>
+<p>Not built, and not planned in skillery: the advisory lead agent.</p>
 </li>
 </ul>
 </div>
@@ -756,15 +741,12 @@ folder, read by the client&#8217;s decider and the build tier.</p>
 <div class="ulist">
 <ul>
 <li>
-<p>Trigger probes for the three skills in <code>tests/trigger_probes.yaml</code>, and the trigger set
+<p>Trigger probes for <code>executive-communication</code> in <code>tests/trigger_probes.yaml</code>, and the trigger set
 <code>tests/evals/triggers/executive-communication.json</code>.</p>
 </li>
 <li>
 <p>The package passes the five-part completeness check in <code>decision-package</code> (checked by reading);
 no consulting Definition of Done exists yet (<code>docs/modules/ROOT/pages/practice/ai-consulting/consulting-dod.adoc</code>).</p>
-</li>
-<li>
-<p>Planned: Gherkin scenarios and an outcome suite from a recorded engagement (<code>add-advisory-agent</code>).</p>
 </li>
 </ul>
 </div>
@@ -782,12 +764,12 @@ issue and ends as a fix in the owning skill or a scenario in the agent&#8217;s f
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>The consultant uses the skills directly: released (<code>semantic-consulting-coach</code>,
-<code>decision-package</code>, <code>executive-communication</code>).</p>
+<p>The consultant uses the skills directly: released (<code>executive-communication</code> here,
+<code>semantic-consulting-coach</code> and <code>decision-package</code> in <code>vaultsmith</code>).</p>
 </li>
 <li>
-<p>An advisory lead agent runs the engagement along the advisory runbook: planned
-(<code>add-advisory-agent</code>).</p>
+<p>An advisory lead agent runs the engagement along the advisory runbook: not planned in
+skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 </ol>
 </div>

@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -690,69 +675,21 @@
 </aside>
 <article class="doc">
 <h1 class="page">The lessons-learned → skill-evolution loop</h1>
-<div id="preamble">
-<div class="sectionbody">
 <div class="paragraph">
-<p>The spine is only as good as its ability to <strong>learn from each engagement</strong>. This
-loop turns delivery experience back into the catalogue, so skillery compounds.</p>
+<p>What an engagement or an EPIC teaches goes back into the catalogue:</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="the-loop"><a class="anchor" href="#the-loop"></a>The loop</h2>
-<div class="sectionbody">
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p><strong>Run the spine</strong> on an engagement (or an internal EPIC). Deliver the work.</p>
+<p><strong>Note it</strong> when the work closes: what a skill should have known, or made harder than it should have
+been. An EPIC keeps the note in <code>changes/&lt;id&gt;/inputs/lessons.md</code>.</p>
 </li>
 <li>
-<p><strong>Retro</strong> — at the EPIC boundary, write a short <em>"what we&#8217;d encode
-differently"</em> note: what the schema, the PLAN shape, the golden thread, or a
-skill made harder than it should have been; what a skill should have known.</p>
-</li>
-<li>
-<p><strong>Open a PR against the relevant skill</strong> (or the spine schema/docs) encoding
-that lesson — small, reviewable, single-fact (one skill = one source of
-authority, per <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/CLAUDE.md"><code>../CLAUDE.md</code></a>).</p>
-</li>
-<li>
-<p><strong>Gate it</strong> — <code>make validate</code> must pass; the change is reviewed like any
-other catalogue change.</p>
-</li>
-<li>
-<p><strong>Archive the note</strong> with the engagement&#8217;s change inputs for traceability.</p>
+<p><strong>Fix it where the fact lives</strong>, by the <a href="index.html#3-lifecycle-skills" class="xref page">change path</a>, or open an issue
+(<a href="index.html#7-feedback-and-improvement-loop" class="xref page">§7</a>) when you cannot fix it now. A theme that
+recurs may deserve a skill of its own.</p>
 </li>
 </ol>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="where-notes-live"><a class="anchor" href="#where-notes-live"></a>Where notes live</h2>
-<div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p>Engagement-local: <code>changes/&lt;id&gt;/inputs/lessons.md</code> (preserved, never groomed).</p>
-</li>
-<li>
-<p>Cross-engagement themes that recur graduate into a skill edit or a new skill
-(following <a href="creating-skills.html" class="xref page"><code>creating-skills.adoc</code></a>).</p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="running-the-loop-on-ourselves"><a class="anchor" href="#running-the-loop-on-ourselves"></a>Running the loop on ourselves</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Running the spine on <strong>this very series</strong> (skillery&#8217;s own EPICs) <em>is</em> the loop
-the method applied to itself — the internal reference run (EPIC-00 §6, Q0.3=C). The first real
-client engagement then stress-tests the consulting tier. Hard questions raised
-mid-flight are parked in a PLAN&#8217;s <code>design.md</code> Open Questions, not guessed.</p>
-</div>
-</div>
 </div>
 <nav class="pagination">
   <span class="prev"><a href="lead-without-orca.html">Run the roadmap lead without Orca</a></span>

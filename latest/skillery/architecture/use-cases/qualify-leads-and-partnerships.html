@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,7 +682,7 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Qualify leads and partnerships: who deserves our attention and who does not; which partnerships to pursue.</p>
+<p>Qualify leads and partnerships: who deserves our attention and who does not; which partnerships to pursue. The method, <code>sales-qualification</code>, is in the plugin <code>meaningfy-sales</code> of the marketplace <code>vaultsmith</code>, whose repository is private.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> a new lead or a possible partnership appears</p>
@@ -738,7 +723,7 @@ describing the target market (UC-W11), writing the offer (UC-W8) and any outreac
 and the sources; read by the sales team and the sales assistant.</p>
 </li>
 <li>
-<p>Planned: the <code>qualifier</code> agent and the qualification skill (<code>add-commercial-chain</code>).</p>
+<p>Not built, and not planned in skillery: the <code>qualifier</code> agent.</p>
 </li>
 </ul>
 </div>
@@ -747,10 +732,6 @@ and the sources; read by the sales team and the sales assistant.</p>
 </div>
 <div class="ulist">
 <ul>
-<li>
-<p>Planned: Gherkin scenarios for the <code>qualifier</code> agent and an outcome suite under
-<code>tests/evals/meaningfy-sales/</code> (<code>add-commercial-chain</code>).</p>
-</li>
 <li>
 <p>Two readers of the recorded reasons reach the same band (checked by reading).</p>
 </li>
@@ -769,11 +750,10 @@ ends as a change to the scoring guidance or a new row in the feature&#8217;s Exa
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Lead qualification with the five-P score: planned (<code>add-commercial-chain</code>); the method is in the
-sales package (<code>add-sales-bundle</code>).</p>
+<p>Lead qualification with the five-P score: not planned in skillery; the method is in <code>vaultsmith</code>.</p>
 </li>
 <li>
-<p>Partnership qualification: planned (<code>add-commercial-chain</code>).</p>
+<p>Partnership qualification: not planned in skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 </ol>
 </div>
@@ -788,7 +768,7 @@ sales package (<code>add-sales-bundle</code>).</p>
 <ul>
 <li>
 <p>Does the five-P skill from the sales package own qualification for UC-W7, UC-W9 and UC-W10 (one
-method, three variants), or does <code>add-commercial-chain</code> own it?</p>
+method, three variants)?</p>
 </li>
 <li>
 <p>What makes a partnership worth pursuing, and which kinds of partner count (technology vendors,

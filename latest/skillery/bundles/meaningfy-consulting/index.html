@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>meaningfy-consulting :: Skillery</title>
-    <link rel="prev" href="../meaningfy-navigator/navigator.html">
-    <link rel="next" href="../meaningfy-core/index.html">
+    <title>meaningfy-consulting is removed :: Skillery</title>
+    <link rel="prev" href="../meaningfy-core/rules.html">
+    <link rel="next" href="../meaningfy-legal/index.html">
     <meta name="generator" content="Antora 3.1.14">
     <link rel="stylesheet" href="../../../_/css/site.css">
     <link rel="stylesheet" href="../../../_/css/site-overrides.css">
@@ -123,9 +123,6 @@
     <button class="nav-item-toggle"></button>
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
-  <li class="nav-item is-current-page" data-depth="3">
-    <a class="nav-link" href="index.html">meaningfy-consulting</a>
-  </li>
   <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../meaningfy-core/index.html">meaningfy-core</a>
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -680,8 +665,7 @@
   <ul>
     <li><a href="../../index.html">Skillery</a></li>
     <li><a href="../index.html">Bundles</a></li>
-    <li>Business and operations</li>
-    <li><a href="index.html">meaningfy-consulting</a></li>
+    <li><a href="index.html">meaningfy-consulting is removed</a></li>
   </ul>
 </nav>
 </div>
@@ -690,239 +674,102 @@
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">meaningfy-consulting</h1>
+<h1 class="page">meaningfy-consulting is removed</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>The advisory role: semantic-technologies coaching and the Decision Package.</p>
-</div>
-<div class="paragraph">
-<p>All bundles: <a href="../index.html" class="xref page">which one to install</a>. Terms: <a href="../glossary.html" class="xref page">glossary</a>.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="what-it-is-for"><a class="anchor" href="#what-it-is-for"></a>What it is for</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Advisory work: winning and scoping a client engagement, and writing for decision makers.</p>
+<p>Skillery 6.0.0 no longer ships the plugin <code>meaningfy-consulting</code>: the skills <code>semantic-consulting-coach</code> and
+<code>decision-package</code>. The plugin now lives in the marketplace <code>vaultsmith</code>, whose repository is private. Its name
+and the names of its skills stay the same. It needs <code>meaningfy-core</code>, which stays in skillery, with
+<code>executive-communication</code> for board papers and client notes.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="what-you-can-do"><a class="anchor" href="#what-you-can-do"></a>What you can do</h2>
+<h2 id="what-you-do"><a class="anchor" href="#what-you-do"></a>What you do</h2>
 <div class="sectionbody">
-<div class="ulist">
-<ul>
+<div class="paragraph">
+<p>If you also have <code>meaningfy-sales</code>, do the steps on
+<a href="../meaningfy-sales/index.html#what-you-do" class="xref page">its page</a> instead: they switch both plugins.</p>
+</div>
+<div class="paragraph">
+<p>The switch was tested with skillery 5.6.0 and vaultsmith 0.4.0. Type the commands in a terminal.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
 <li>
-<p>Think an engagement through with the semantic consulting coach.</p>
+<p>Add the marketplace:</p>
+<div class="listingblock">
+<div class="content">
+<pre>claude plugin marketplace add meaningfy-ws/vaultsmith#main</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you have it already, update it instead: <code>claude plugin marketplace update vaultsmith</code>.</p>
+</div>
 </li>
 <li>
-<p>Produce the Decision Package.</p>
+<p>Check that <code>claude plugin list --available --json</code> names <code>meaningfy-consulting@vaultsmith</code>. If the first
+command failed, go to <a href="#without-access">Without access to vaultsmith</a>. If the plugin is missing, your entry is
+<a href="../meaningfy-sales/index.html#pinned-entry" class="xref page">pinned to an older release</a>. In both cases uninstall
+nothing yet.</p>
 </li>
 <li>
-<p>Write a board paper or a client note.</p>
+<p>Uninstall the old plugin and install the new one:</p>
+<div class="listingblock">
+<div class="content">
+<pre>claude plugin uninstall meaningfy-consulting@meaningfy-skillery
+claude plugin install meaningfy-consulting@vaultsmith</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you installed the plugin for one project, run both in that project with <code>--scope project</code>, and delete any
+line of its <code>.claude/settings.json</code> that still names the old plugin. Everyone who works in that project needs
+access to vaultsmith. If the command line offers to remove <code>meaningfy-core</code>, keep it: the plugin needs it.</p>
+</div>
 </li>
-</ul>
+<li>
+<p>Run <code>claude plugin list</code>. If an old copy is still there, for example <code>meaningfy-consulting@synced</code>, which
+comes from your claude.ai account, turn it off with <code>claude plugin disable</code>. Otherwise each skill is listed
+twice.</p>
+</li>
+</ol>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="install"><a class="anchor" href="#install"></a>Install</h2>
+<h2 id="without-access"><a class="anchor" href="#without-access"></a>Without access to vaultsmith</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Also needs <a href="../meaningfy-core/index.html" class="xref page"><code>meaningfy-core</code></a>.</p>
-</div>
-<div class="paragraph">
-<p>First check that Node is on <code>PATH</code> (<code>node --version</code>): the hooks of <code>meaningfy-core</code> run on it, and without it they do not run. 23.6 or later covers every bundle.</p>
-</div>
-<div class="paragraph">
-<p>In Claude Code:</p>
+<p>You lose the two skills, and skillery has no replacement. Uninstall the plugin with the first command of step 3,
+or stay on the last release that has it. In Claude Code:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre>/plugin marketplace add meaningfy-ws/skillery#releases
-/plugin install meaningfy-core@meaningfy-skillery
+<pre>/plugin marketplace remove meaningfy-skillery
+/plugin marketplace add meaningfy-ws/skillery#v5.6.0
 /plugin install meaningfy-consulting@meaningfy-skillery</pre>
 </div>
 </div>
 <div class="paragraph">
-<p>The <code>npx</code> commands below are typed in a terminal and need Node 22.20 or later (npm <code>engines</code>); <code>DO_NOT_TRACK=1</code> is POSIX-shell syntax, so in PowerShell set the variable first.</p>
-</div>
-<div class="sect2">
-<h3 id="external-dependencies"><a class="anchor" href="#external-dependencies"></a>External dependencies</h3>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Dependency</th>
-<th class="tableblock halign-left valign-top">What it is</th>
-<th class="tableblock halign-left valign-top">Install</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>wondel-ai-skills/meaningfy-consulting</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">strategy and management skills from Meaningfy&#8217;s fork of wondelai/skills, routed by skill-orchestration</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes</code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="sect2">
-<h3 id="external-skills-of-the-bundles-it-needs"><a class="anchor" href="#external-skills-of-the-bundles-it-needs"></a>External skills of the bundles it needs</h3>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Dependency</th>
-<th class="tableblock halign-left valign-top">What it is</th>
-<th class="tableblock halign-left valign-top">Install</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>wondel-ai-skills/meaningfy-core</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">technical-documentation from Meaningfy&#8217;s fork of wondelai/skills, routed by skill-orchestration with Meaningfy&#8217;s overrides</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes</code></p></td>
-</tr>
-</tbody>
-</table>
+<p>Then reinstall your other bundles the same way. All your skillery plugins stay at that release, without later
+skills and fixes. Claude Desktop reads <code>develop</code>, so there you cannot pin a version, and the plugin is already
+gone.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="prerequisites"><a class="anchor" href="#prerequisites"></a>Prerequisites</h2>
+<h2 id="what-else-changes-in-skillery"><a class="anchor" href="#what-else-changes-in-skillery"></a>What else changes in skillery</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Nothing is required. No package document ships with it: name the package document, or its place, when a skill asks.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="verify"><a class="anchor" href="#verify"></a>Verify</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>After every command above, verify the install: <a href="../../environment/setup.html#step-6-verify" class="xref page"><code>setup.adoc</code>, Step 6</a>.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="first-use"><a class="anchor" href="#first-use"></a>First use</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>In a session, put the question you are stuck on in your own words, for example "a government agency wants a free proof of concept before the tender; is it worth it?". <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/semantic-consulting-coach/SKILL.md#quick-start"><code>semantic-consulting-coach</code></a> questions it with you and then helps you structure the recommendation.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="worked-examples"><a class="anchor" href="#worked-examples"></a>Worked examples</h2>
-<div class="sectionbody">
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">To</th>
-<th class="tableblock halign-left valign-top">Type</th>
-<th class="tableblock halign-left valign-top">What happens</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Think an engagement through</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>A government agency wants a free PoC knowledge graph before the tender. Worth it?</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/semantic-consulting-coach/SKILL.md"><code>semantic-consulting-coach</code></a> asks what a free proof of concept buys and exposes, names the tension and, when you ask, structures a recommendation.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Produce the Decision Package</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>produce a decision package</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/decision-package/SKILL.md"><code>decision-package</code></a> first reads the package document and states the deliverable it names; the package then lands at <code>openspec/decisions/&lt;id&gt;.md</code>. With no document or no named deliverable it stops.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Write a board paper</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Leadership wants to know whether to productise it. Write it up for the board.</code>, with the facts</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/executive-communication/SKILL.md"><code>executive-communication</code></a> works out what the board decides and believes, then writes answer-first.</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<div class="sect1">
-<h2 id="skills"><a class="anchor" href="#skills"></a>Skills</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>A <strong>typed only</strong> skill runs when you type its name; the agent never starts it on its own.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Skill</th>
-<th class="tableblock halign-left valign-top">What it does</th>
-<th class="tableblock halign-left valign-top">Typed only</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/semantic-consulting-coach/SKILL.md"><code>semantic-consulting-coach</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use when someone running a semantic-technologies or data consulting business wants to think through a service-design, pricing, partnering, tender or negotiation decision before committing.</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/decision-package/SKILL.md"><code>decision-package</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Produce the Decision Package, the deliverable of a paid consulting stage: recommendation, scope, roadmap, execution brief.</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<div class="sect1">
-<h2 id="way-of-working"><a class="anchor" href="#way-of-working"></a>Way of working</h2>
-<div class="sectionbody">
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p><strong>Think it through</strong> with <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/semantic-consulting-coach/SKILL.md"><code>semantic-consulting-coach</code></a>; where an engagement stands is described in the <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/semantic-consulting-coach/references/engagement-lifecycle.md">engagement lifecycle</a>.</p>
-</li>
-<li>
-<p><strong>Qualify and offer the paid stage</strong> with the <a href="../meaningfy-sales/index.html" class="xref page">sales bundle</a>. Presale is free and produces no deliverable.</p>
-</li>
-<li>
-<p><strong>Produce the decision package</strong> inside the paid stage, with <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/decision-package/SKILL.md"><code>decision-package</code></a>, where the package document names one.</p>
-</li>
-<li>
-<p><strong>Write it for decision makers</strong> with <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/executive-communication/SKILL.md"><code>executive-communication</code></a>.</p>
-</li>
-<li>
-<p><strong>Hand off</strong>: its ready-to-contract execution brief leads into a build contract, which is always a separate engagement.</p>
-</li>
-</ol>
-</div>
-<div class="paragraph">
-<p><strong>Runbook and playbooks:</strong> <a href="../../practice/ai-consulting/advisory-runbook.html" class="xref page">the advisory runbook</a>, <a href="../../practice/ai-consulting/consulting-dod.html" class="xref page">the consulting Definition of Done</a> and the <a href="../../practice/ai-consulting/playbooks/technical-consultant.html" class="xref page">Technical Consultant playbook</a>. How this bundle chains with the others is in <a href="../../practice/index.html" class="xref page">working across bundles</a>.</p>
+<p><a href="../meaningfy-sales/index.html#what-else-changes-in-skillery" class="xref page">The page of <code>meaningfy-sales</code></a> lists it
+for both plugins. The <a href="../../practice/ai-consulting/advisory-runbook.html" class="xref page">advisory runbook</a> and the other practice pages stay.</p>
 </div>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="../meaningfy-navigator/navigator.html">Navigator — see where the work stands</a></span>
-  <span class="next"><a href="../meaningfy-core/index.html">meaningfy-core</a></span>
+  <span class="prev"><a href="../meaningfy-core/rules.html">Your rules for agents</a></span>
+  <span class="next"><a href="../meaningfy-legal/index.html">meaningfy-legal is removed</a></span>
 </nav>
 </article>
   </div>

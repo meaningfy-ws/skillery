@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Creating Skills :: Skillery</title>
     <link rel="prev" href="catalogue-architecture.html">
-    <link rel="next" href="epic-change-memory-mapping.html">
+    <link rel="next" href="external-dependencies.html">
     <meta name="generator" content="Antora 3.1.14">
     <link rel="stylesheet" href="../../_/css/site.css">
     <link rel="stylesheet" href="../../_/css/site-overrides.css">
@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item is-current-page" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -748,23 +733,22 @@ not restate it.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p><strong>Pick the change path</strong>, EPIC or direct PR, by the rule in
-<a href="index.html#3-lifecycle-skills" class="xref page">§3 of the method</a>.</p>
+<p><strong>Pick the change path</strong> in <a href="index.html#3-lifecycle-skills" class="xref page">§3 of the method</a>: one PR, and a
+new skill or agent also gets a note.</p>
 </li>
 <li>
 <p><strong>Decide it is a skill</strong>, not an agent, doc or binding, and that nothing in the catalogue or among
 the declared external skills already owns the job: check
 <a href="governance.html" class="xref page"><code>governance.adoc</code></a>,
 <a href="../architecture/catalogue-map.html" class="xref page">the catalogue map</a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/tests/ownership.yaml"><code>tests/ownership.yaml</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/tests/ownership.yaml"><code>tests/ownership.yaml</code></a>.</p>
 </li>
 <li>
-<p><strong>Record the failure case</strong>: the prompt, what came out, what should have. It goes in the EPIC&#8217;s
-<code>inputs/</code> or the PR and becomes the acceptance test.</p>
+<p><strong>Record the failure case</strong>: the prompt, what came out, what should have. It goes in the PR or
+its note and becomes the acceptance test.</p>
 </li>
 <li>
-<p><strong>Editing an existing skill? Name its type first</strong> (methodology, practice, policy or template) and stay inside what it holds, per
-<a href="index.html#3-lifecycle-skills" class="xref page">§3 of the method</a>.</p>
+<p><strong>Editing an existing skill? Name its type first</strong> and stay inside what it holds (§3).</p>
 </li>
 </ol>
 </div>
@@ -824,9 +808,8 @@ neighbour;</p>
 </li>
 <li>
 <p><code>make lint</code> fails a description over its cap (320 characters for a <code>methodology</code> or <code>practice</code>
-skill, 200 for a <code>policy</code> or <code>template</code> skill; a hidden skill has none) and a listed sum over
-19,000; the numbers stand once, in <code>tools/repo_lint/checks/listing.py</code>. <code>metadata.type</code> names
-the skill&#8217;s type. Aim a little under the cap.</p>
+skill, 200 for a <code>policy</code> or <code>template</code> skill; none for a hidden skill,
+<code>disable-model-invocation: true</code>) and a listed sum over 19,000. Aim a little under the cap.</p>
 </li>
 </ul>
 </div>
@@ -877,30 +860,11 @@ This section is the single statement of a skill&#8217;s shape; the method and th
 </tbody>
 </table>
 <div class="paragraph">
-<p>A KB is 1,024 bytes: the budget is 24,576 bytes, the body target 6,144. The frontmatter is not
-counted. Less is the default. The budget is a must, with minor exceptions: <code>make validate</code> fails a
-skill over budget (<code>prose_budget</code>) unless the list below names it.</p>
-</div>
-<div class="paragraph">
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skill-budget.yaml"><code>skill-budget.yaml</code></a>, at the root, lists two kinds of entry:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><code>pending</code>: a skill that waits for its lean rewrite or its trim, with the checks it is exempt from
-(<code>budget</code>, <code>pointers</code>). It is temporary: a new or changed skill meets the standard on arrival and is
-not listed. Today it is empty.</p>
-</li>
-<li>
-<p><code>over_budget</code>: the exceptions, each a skill over 24 KB for a reason recorded after its
-assessment. Exempt from the budget only.</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>The list cannot rot: <code>prose_budget</code> fails an entry for a skill that no longer needs it, a name that
-is not a skill, and a malformed file. Moving prose into material to pass the budget gains nothing;
-review and the assessment record catch it.</p>
+<p>A KB is 1,024 bytes; the frontmatter is not counted. <code>make validate</code> fails a skill over budget
+(<code>prose_budget</code>) unless <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skill-budget.yaml"><code>skill-budget.yaml</code></a> names it:
+under <code>over_budget</code> with the reason for the exception, or, only until its trim, under <code>pending</code> with the
+checks it is exempt from. An entry a skill no longer needs fails too. Moving prose into material to
+pass the budget gains nothing; review catches it.</p>
 </div>
 </div>
 <div class="sect3">
@@ -991,11 +955,9 @@ No "Overview" that repeats the description, no history, no TODOs (those are issu
 </tbody>
 </table>
 <div class="paragraph">
-<p>The record of one skill&#8217;s sorting is an <code>assessment-&lt;skill&gt;.md</code> in the <code>evidence/</code> folder of the
-change that rewrites it (every skill&#8217;s first record is in
-<code>openspec/changes/archive/2026-11-16-lean-skills/evidence/</code>):
-sizes before and after, one row per passage (passage, class, where it went), and the verdict of a
-second reader who did not make the cuts.</p>
+<p>The PR of a rewrite gives the sizes before and after and lists each passage cut, with its class; the
+reviewer, who did not make the cuts, checks that list. The first assessments are in
+<code>openspec/changes/archive/2026-11-16-lean-skills/evidence/</code>.</p>
 </div>
 </div>
 <div class="sect3">
@@ -1056,18 +1018,15 @@ is on the recorded allow-list. The <code>body_agnosticism</code> gate checks it;
 <div class="sect2">
 <h3 id="activity-skills"><a class="anchor" href="#activity-skills"></a>Activity skills</h3>
 <div class="paragraph">
-<p>There is one Skill type, in two kinds. A skill that ships a workflow file in <code>assets/workflows/</code> is
-an <strong>activity skill</strong>: it owns a kind of work with phases a person walks through, such as
-<code>meaningfy-release</code> (branch, bump, validate, merge, publish, back-merge). Any other skill is a
-<strong>know-how skill</strong>: it holds a craft that several activities use. <code>bdd-gherkin</code> is a know-how
-skill: it has no <code>assets/workflows/</code>, and its craft, writing scenarios, is used inside epic shaping
-and epic delivery, which are the activities.</p>
+<p>A skill that ships a workflow file in <code>assets/workflows/</code> is an <strong>activity skill</strong>: it owns a kind of work
+with phases a person walks through, such as <code>meaningfy-release</code> (branch, bump, validate, merge,
+publish, back-merge). Any other skill is a <strong>know-how skill</strong>: a craft that several activities use, such as
+<code>bdd-gherkin</code>.</p>
 </div>
 <div class="paragraph">
 <p>Give a skill a workflow when its job has phases that a person walks through in order, each phase
 with something to check (a file written, a command run), and the same phases come back each time.
-A craft used inside other people&#8217;s phases stays know-how. One activity skill hosts one workflow;
-which agent leads it is set in <a href="agent-template.html#workers" class="xref page"><code>agent-template.adoc</code> § <em>Workers</em></a>.</p>
+One activity skill hosts one workflow; which agent leads it is set in <a href="agent-template.html#workers" class="xref page"><code>agent-template.adoc</code> § <em>Workers</em></a>.</p>
 </div>
 <div class="paragraph">
 <p>Adding a workflow takes three edits:</p>
@@ -1081,7 +1040,7 @@ succeeds and how it fails; <code>make validate</code> requires them in a default
 </li>
 <li>
 <p>Its file name in TC-16&#8217;s list of default files in
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/mods/navigator/lib/workflow.test.ts"><code>mods/navigator/lib/workflow.test.ts</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/mods/navigator/lib/workflow.test.ts"><code>mods/navigator/lib/workflow.test.ts</code></a>.</p>
 </li>
 <li>
 <p>A row in the table of <a href="workflows.html#workflow-files" class="xref page"><code>workflows.adoc</code> § <em>Workflow files</em></a>, naming
@@ -1098,7 +1057,7 @@ its lead.</p>
 <div class="paragraph">
 <p>Keep scripts small, deterministic and with their dependencies stated. Content taken from outside
 Meaningfy is declared as a dependency and linked, not copied; a vendored skill carries a provenance
-note and an entry in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>
+note and an entry in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>
 (<a href="index.html#2-principles" class="xref page">principle 4 of the method</a>). A skill under another licence carries its
 own <code>LICENSE.txt</code>.</p>
 </div>
@@ -1109,14 +1068,13 @@ own <code>LICENSE.txt</code>.</p>
 <h2 id="prove-it"><a class="anchor" href="#prove-it"></a>Prove it</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>How much testing a change needs is set by the proportionate test rule in
-<a href="index.html#2-principles" class="xref page">§2 of the method</a>: a behavioural baseline run for a new
-skill, a boundary move or a discipline rule; probes only for wording, links and descriptions. For the
-baseline and the evals, follow <code>writing-skills</code> and <em>Evaluating skills</em>.</p>
+<p>How much testing a change needs is in <a href="index.html#2-principles" class="xref page">§2, principle 5</a> and the
+trial before the merge in <a href="index.html#3-lifecycle-skills" class="xref page">§3</a> of the method. For a baseline
+and evals, follow <code>writing-skills</code> and <em>Evaluating skills</em>.</p>
 </div>
 <div class="paragraph">
 <p>Every description change ships with two probes in
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>: one that should fire the skill, and one
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>: one that should fire the skill, and one
 near miss that should fire its closest neighbour instead:</p>
 </div>
 <div class="listingblock">
@@ -1139,7 +1097,7 @@ near miss that should fire its closest neighbour instead:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Add the skill to exactly one bundle in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/bundles.yaml"><code>bundles.yaml</code></a>, the one bundle
+<p>Add the skill to exactly one bundle in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/bundles.yaml"><code>bundles.yaml</code></a>, the one bundle
 definition. Bundles follow roles (<code>meaningfy-core</code> plus one per role); use the bundle whose role
 the skill serves rather than adding a bundle. Then run <code>make bundles</code>, which renders
 <code>.claude-plugin/marketplace.json</code> and <code>bundles/</code>. Never edit
@@ -1179,10 +1137,8 @@ bundle that declares it; <code>orchestration_coverage</code> checks it.</p>
 <ul>
 <li>
 <p><strong>Facets.</strong> Every skill and agent declares one value for each facet of
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/facets.yaml"><code>facets.yaml</code></a> (<code>purpose</code>, <code>area</code>, <code>subject</code>, <code>stage</code>, <code>maturity</code>) under
-<code>metadata</code>; a skill also declares its <code>type</code> (<code>methodology</code>, <code>practice</code>, <code>policy</code> or <code>template</code>,
-from <code>skill_facets.type</code>), which sets its description cap (320 characters for a methodology or
-practice, 200 for a policy or template). A value that is not in the file is a one-line PR to
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/facets.yaml"><code>facets.yaml</code></a> (<code>purpose</code>, <code>area</code>, <code>subject</code>, <code>stage</code>, <code>maturity</code>) under
+<code>metadata</code>; a skill also declares its <code>type</code>, which sets its description cap. A value that is not in the file is a one-line PR to
 <code>facets.yaml</code> first.</p>
 </li>
 <li>
@@ -1213,8 +1169,8 @@ name the skill on the Related line instead.</p>
 </li>
 <li>
 <p>Commit with a conventional commit and open a PR into <code>develop</code>
-(<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-git-workflow"><code>meaningfy-git-workflow</code></a>). Versions change only through the
-release flow (<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-release"><code>meaningfy-release</code></a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-git-workflow"><code>meaningfy-git-workflow</code></a>). Versions change only through the
+release flow (<a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-release"><code>meaningfy-release</code></a>).</p>
 </li>
 </ul>
 </div>
@@ -1224,23 +1180,18 @@ release flow (<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d
 <h2 id="retiring-a-skill"><a class="anchor" href="#retiring-a-skill"></a>Retiring a skill</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Retirement is an EPIC. Remove the skill from <code>bundles.yaml</code>, run <code>make bundles</code> and
+<p>Retirement breaks something for whoever uses the skill, so it needs a note, its attack and the owner&#8217;s
+yes (<a href="index.html#3-lifecycle-skills" class="xref page">§3</a>). Remove the skill from <code>bundles.yaml</code>, run <code>make bundles</code> and
 <code>make skill-inventory</code>, and name its replacement in the CHANGELOG line.</p>
 </div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="when-you-are-done"><a class="anchor" href="#when-you-are-done"></a>When you are done</h2>
-<div class="sectionbody">
 <div class="paragraph">
-<p>The checklist is the <a href="index.html#9-definition-of-done" class="xref page">Definition of Done</a>. This
-guide carries none of its own.</p>
+<p>The checklist for all of this is the <a href="index.html#9-definition-of-done" class="xref page">Definition of Done</a>.</p>
 </div>
 </div>
 </div>
 <nav class="pagination">
   <span class="prev"><a href="catalogue-architecture.html">Catalogue architecture</a></span>
-  <span class="next"><a href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a></span>
+  <span class="next"><a href="external-dependencies.html">External-dependency register</a></span>
 </nav>
 </article>
   </div>

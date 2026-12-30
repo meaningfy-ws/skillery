@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,11 +682,11 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Tolic the lawyer (<code>lawyer</code>) drafts, revises and aligns contracts and NDAs with the owner, in a
-session started in the owner&#8217;s contract repository (<code>meaningfy-ws/legal-agreements</code> today). The
-repository holds the clause library, the contracts and its own rules; Tolic follows them
-(<code>corpus-repository</code>) and brings the legal judgement (<code>contract-practice</code>). Overleaf is reached
-through its connector when installed, git otherwise.</p>
+<p>Tolic the lawyer drafts, revises and aligns contracts and NDAs with the owner, in a session started
+in the owner&#8217;s contract repository (<code>meaningfy-ws/legal-agreements</code> today), a plain git repository.
+That repository holds the agent, his contract method, the clause library, the contracts and its own
+rules. Skillery serves the work inside such a repository (<code>corpus-repository</code>) and the critical read
+of a draft (<code>adversarial-reader</code>, briefed per <code>guardrails</code>).</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> a contract or NDA is needed for a client or partner, or a counterparty sends its own draft</p>
@@ -742,8 +727,7 @@ is a software EPIC in that repository.</p>
 <p>The open-point list and the qualified-lawyer list in each PR.</p>
 </li>
 <li>
-<p>The LaTeX source in the repository and, when the connector is installed, the contract&#8217;s Overleaf
-project.</p>
+<p>The LaTeX source in the repository.</p>
 </li>
 </ul>
 </div>
@@ -751,17 +735,14 @@ project.</p>
 <p><strong>Evidence:</strong></p>
 </div>
 <div class="paragraph">
-<p><code>tests/features/agents/lawyer.feature</code> (draft from a mission, revise a counterparty draft, propose
-a clause from three overrides, and the refusals to send, to use Odoo and to touch HR contracts).
-Released without a live trial (<code>named-workers-and-legal</code> DEC-17).</p>
+<p>Kept in the contract repository, with the agent.</p>
 </div>
 <div class="paragraph">
 <p><strong>Feedback Loop:</strong></p>
 </div>
 <div class="paragraph">
-<p>What is off in real use comes back as a skillery issue through <code>skillery-feedback</code>; it ends as a fix
-in <code>contract-practice</code> or the agent, or, when it is about the repository&#8217;s rules, in the contract
-repository.</p>
+<p>What is off in real use is fixed in the contract repository; a fault of <code>corpus-repository</code> or
+<code>guardrails</code> comes back as a skillery issue through <code>skillery-feedback</code>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Slices:</strong></p>
@@ -769,8 +750,8 @@ repository.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Draft, revise and align in the contract repository: released, no live trial yet (<code>lawyer</code>,
-<code>contract-practice</code>, <code>corpus-repository</code>).</p>
+<p>Draft, revise and align: served by the contract repository&#8217;s own agent and skill, with
+<code>corpus-repository</code>.</p>
 </li>
 <li>
 <p>The live trial on real contracts: planned.</p>
@@ -816,7 +797,7 @@ started in that repository. The deal is known: for a contract, usually the accep
 <p><strong>WHEN</strong> 1. The owner names the document (NDA or contract type), the counterparty and the deal.</p>
 </li>
 <li>
-<p><strong>AND</strong> 2. Tolic loads <code>contract-practice</code> and reads the repository&#8217;s <code>AGENTS.md</code> and docs.</p>
+<p><strong>AND</strong> 2. Tolic loads his contract method and reads the repository&#8217;s <code>AGENTS.md</code> and docs.</p>
 </li>
 <li>
 <p><strong>AND</strong> 3. Tolic runs the intake interview and asks the open questions in one round.</p>

@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -693,9 +678,8 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>How the Meaningfy build tier drives OpenSpec&#8217;s workflow skills. This is the
-single home for the verb roster — every other doc references this file by anchor
-rather than re-listing verbs.</p>
+<p>How an EPIC drives OpenSpec&#8217;s workflow skills, and how the workflow files work. Which change of
+skillery needs an EPIC at all: <a href="index.html#3-lifecycle-skills" class="xref page">§3 of the method</a>.</p>
 </div>
 </div>
 </div>
@@ -703,96 +687,22 @@ rather than re-listing verbs.</p>
 <h2 id="verb-roster"><a class="anchor" href="#verb-roster"></a>The canonical OpenSpec verb roster</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>OpenSpec exposes these workflow verbs as <code>/openspec-…</code> skills (the core ones: <code>/openspec-propose</code>,
-<code>/openspec-explore</code>, <code>/openspec-apply-change</code>, <code>/openspec-update-change</code>, <code>/openspec-sync-specs</code>,
-<code>/openspec-archive-change</code>)
-(authoritative for the pinned version — see <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/openspec/openspec-version.txt"><code>openspec-version.txt</code></a>):</p>
+<p>OpenSpec exposes these verbs as <code>/openspec-…</code> skills
+(pinned version: <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/openspec/openspec-version.txt"><code>openspec-version.txt</code></a>).
+This is their one list; the discipline that drives each is <a href="#command-driving-meaningfy-discipline">below</a>.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Verb</th>
-<th class="tableblock halign-left valign-top">What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>propose</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">create a change and generate its artifacts in one step</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>explore</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thinking-partner mode — investigate, clarify, shape before committing</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>new</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">start a change scaffold (granular flow)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>continue</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">resume an in-flight change</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>apply</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">implement the change&#8217;s tasks (tracks <code>tasks.md</code>)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>update</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">revise a change&#8217;s planning artifacts and keep them coherent</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ff</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">fast-forward through stages</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>verify</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">check a change against its specs</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sync</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sync delta specs into main specs without archiving</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>archive</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">finalise a completed change; merge deltas into <code>openspec/specs/</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>bulk-archive</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">archive several completed changes</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>onboard</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">guided walkthrough of one change cycle</p></td>
-</tr>
-</tbody>
-</table>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Core profile</strong> (what <code>openspec init --profile core</code> installs): <code>propose</code>,
-<code>explore</code>, <code>apply</code>, <code>update</code>, <code>sync</code>, <code>archive</code>.</p>
+<p><strong>Core profile</strong>, which skillery ships: <code>propose</code> (create a change and its artifacts), <code>explore</code> (think
+before committing), <code>apply</code> (implement the tasks), <code>update</code> (revise the planning artifacts), <code>sync</code>
+(merge the spec deltas without archiving), <code>archive</code> (merge them and finish the change).</p>
 </li>
 <li>
-<p><strong>Expanded set</strong> (adds): <code>new</code>, <code>continue</code>, <code>ff</code>, <code>verify</code>, <code>bulk-archive</code>,
-<code>onboard</code>. Enabled by selecting the non-core workflows via <code>openspec config</code>
-(profile becomes <code>custom</code>), then <code>openspec update</code> to regenerate the skills.</p>
+<p><strong>Expanded set</strong>, opt-in per repository through <code>openspec config</code>, then <code>openspec update</code>: <code>new</code>,
+<code>continue</code>, <code>ff</code>, <code>verify</code>, <code>bulk-archive</code>, <code>onboard</code>.</p>
 </li>
 </ul>
-</div>
-<div class="quoteblock">
-<blockquote>
-<div class="paragraph">
-<p><strong>Profile decision.</strong> skillery&#8217;s spine ships on the <strong>core</strong> profile for now
-(6 verbs, deterministic, non-interactive install). The expanded set is opt-in
-per repo via <code>openspec config</code> — adopt it when a project&#8217;s flow needs the
-granular <code>new</code>/<code>continue</code>/<code>verify</code> steps. (This supersedes EPIC-02 R6&#8217;s
-assumption of an <code>expanded</code> preset: the real profile enum is <code>core | custom</code>.)</p>
-</div>
-</blockquote>
 </div>
 </div>
 </div>
@@ -800,13 +710,12 @@ assumption of an <code>expanded</code> preset: the real profile enum is <code>co
 <h2 id="named-meaningfy-workflow-patterns"><a class="anchor" href="#named-meaningfy-workflow-patterns"></a>Named Meaningfy workflow patterns</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>All patterns use the verbs above verbatim.</p>
+<p><strong>An EPIC</strong>, the spine&#8217;s main loop:</p>
 </div>
-<div class="sect2">
-<h3 id="build-tier-per-epic-the-spines-main-loop"><a class="anchor" href="#build-tier-per-epic-the-spines-main-loop"></a>Build-tier (per EPIC) — the spine&#8217;s main loop</h3>
 <div class="listingblock">
 <div class="content">
-<pre>propose            → author the EPIC (proposal.md, Shape-Up shape)
+<pre>explore            → elicit from the seeds (changes/&lt;id&gt;/inputs/)
+  → propose        → author the EPIC (proposal.md, Shape-Up shape)
   → derive PLAN    → design.md + tasks.md (the clarity-gate target)
   → (bdd)          → .feature acceptance off the spec deltas
   → clarity-gate   → score the PLAN pair ≥9/10 (semantic; not CI)
@@ -816,62 +725,11 @@ assumption of an <code>expanded</code> preset: the real profile enum is <code>co
 </div>
 </div>
 <div class="paragraph">
-<p>During <code>apply</code>, the lead runs the PLAN stage by stage with a small agent team (prepare, build,
-challenge, decide and fix, check, merge), scaled by the EPIC&#8217;s appetite; when the EPIC delivers or
-changes a use case, the acceptance demo comes before <code>archive</code>. A stage ends with a hand-over note
-committed as its pull request&#8217;s last commit; each stage runs in a fresh session: after a stage merge the
-lead ends the turn and advises starting one from that note. The loop is owned by <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>.</p>
+<p>Up to the clarity gate the steps are owned by <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>;
+the delivery, stage by stage, by <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>.</p>
 </div>
 <div class="paragraph">
-<p>Worked example, a stage under this flow (repository on <code>merge-on: local-gates</code>):</p>
-</div>
-<div class="literalblock">
-<div class="content">
-<pre>$ skills/epic-delivery/scripts/quiet-gate.sh .gates/check-all.log make check-all
-PASS make check-all @3f9a1c2 log:.gates/check-all.log
-$ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) &amp;&amp; gh pr merge 42 --match-head-commit "$sha" --admin --merge
-ci: pending (advisory)
-stage 2 merged; start a fresh session: &lt;Prompt from the hand-over note&gt;</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The gate prints one verdict line (and at most 20 failure lines on FAIL), the merge checks the gated
-commit and the review but not CI, and the lead stops at the advice; the next stage opens in a new session.
-The phases navigator shows are in <a href="../bundles/meaningfy-navigator/navigator.html" class="xref page"><code>navigator.adoc</code></a>; their order is owned by <code>epic-delivery</code>.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="work-shaping-seed-gated-plan"><a class="anchor" href="#work-shaping-seed-gated-plan"></a>Work shaping (seed → gated PLAN)</h3>
-<div class="listingblock">
-<div class="content">
-<pre>explore  → elicit from seed inputs (changes/&lt;id&gt;/inputs/)
-  → propose → shape the EPIC, derive the PLAN
-  → (bdd) → .feature acceptance off the spec deltas
-  → clarity-gate</pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The flow ends at the clarity gate; delivery is the next session. The steps are owned by
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>.</p>
-</div>
-<div class="paragraph">
-<p>The gate scores a PLAN once; after a revision only the gaps it listed are checked. An EPIC that starts
-after another one stays a proposal, with no PLAN, until that one is archived.</p>
-</div>
-<div class="paragraph">
-<p>An initiative&#8217;s EPICs are shaped together on one branch, those that can start are planned there and
-checked against each other, and the branch is merged once. Each EPIC is then delivered on its own branch
-(<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>); the branch names are owned by
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-git-workflow/SKILL.md"><code>meaningfy-git-workflow</code></a>.</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="brownfield-change-delta-only"><a class="anchor" href="#brownfield-change-delta-only"></a>Brownfield change (delta-only)</h3>
-<div class="listingblock">
-<div class="content">
-<pre>propose (delta-only)  → apply  → archive (merge into specs/)</pre>
-</div>
-</div>
+<p><strong>A brownfield change</strong> carries spec deltas only: <code>propose</code> → <code>apply</code> → <code>archive</code>.</p>
 </div>
 <div class="sect2">
 <h3 id="workflow-files"><a class="anchor" href="#workflow-files"></a>Workflow files</h3>
@@ -884,7 +742,7 @@ reads them to show the phase and to warn when a step is skipped. A skill that ho
 <div class="paragraph">
 <p><strong>One lead per workflow.</strong> Each default workflow has exactly one lead worker: the agent whose
 primary skill is the workflow&#8217;s host skill (its <code>owner</code>) and whose type is <code>lead</code>, or <code>scheduled</code>
-when its <strong>Input</strong> offers a <code>human session</code> (as <code>sales-agent</code> does). The workflow file has no field
+when its <strong>Input</strong> offers a <code>human session</code>. The workflow file has no field
 of its own for the lead: it follows from the agent&#8217;s type and primary skill, and the workflow&#8217;s
 top-level <code>activate.agents</code> lists it. The lead may delegate parts of the work
 (<a href="agent-template.html#workers" class="xref page"><code>agent-template.adoc</code> § <em>Workers</em></a>). The <code>workflow_lead</code> check of
@@ -903,24 +761,18 @@ phase names no model: it is the one of its <code>proponent</code> role
 <p><strong>The opponent field.</strong> In the release, documentation, devops, architecting and modelling files
 every phase names a real opponent: <code>{human: developer}</code>, or <code>{role: cold-reader}</code> where the
 adversarial reader reads. One read covers the phases before it: it runs once, at the exit of the
-latest phase it covers, and the skill states that placement on one line. A methodology skill may
-place such a phase read for the <code>adversarial-reader</code> agent; the brief is §7 of
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/references/adversarial-reader.md"><code>adversarial-reader.md</code></a>. The map of
-phases to opponents is in the files, not here.</p>
+latest phase it covers, and the skill states that placement on one line.</p>
 </div>
 <div class="paragraph">
 <p><strong>The reach rule.</strong> A phase loads only what its bundle installs: a skill of the workflow&#8217;s own
 bundle, of <code>meaningfy-core</code>, of a bundle the first requires, or an external of <code>dependencies.yaml</code>
-in one of those. Installing a bundle installs core and the bundles it requires, so every skill a
-phase loads is there. The rule is the spec <code>workflow-definitions</code>; the install side is
-<code>catalogue-governance</code>.</p>
+in one of those (spec <code>workflow-definitions</code>).</p>
 </div>
 <div class="paragraph">
 <p><strong>Criteria on every phase.</strong> Each phase of a default workflow says how it succeeds and how it fails,
-in one line each (<code>criteria</code>, schema in <a href="mods.html#workflow-files" class="xref page"><code>mods.adoc</code></a>). The
-<code>workflow_criteria</code> check of <code>make validate</code>, beside <code>workflow_lead</code>, requires it in the default
-files. A line names the evidence and stays neutral to the repository ("the version file is bumped",
-not a file only skillery has). A repository&#8217;s own file may add criteria and need not.</p>
+in one line each (<code>criteria</code>). A line names the evidence and stays neutral to the repository ("the
+version file is bumped", not a file only skillery has). The <code>workflow_criteria</code> check requires it in
+the default files only.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -940,64 +792,48 @@ not a file only skillery has). A repository&#8217;s own file may add criteria an
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">EPIC shaping</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-planning/assets/workflows/epic-shaping.workflow.json"><code>epic-planning</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-planning/assets/workflows/epic-shaping.workflow.json"><code>epic-planning</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-planner</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">EPIC delivery</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json"><code>epic-delivery</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json"><code>epic-delivery</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>team-lead</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">brownfield</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Architecture</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/assets/workflows/architecting.workflow.json"><code>architecture</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/architecture/assets/workflows/architecting.workflow.json"><code>architecture</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>system-architect</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Conceptual modelling</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/conceptual-modelling/assets/workflows/modelling.workflow.json"><code>conceptual-modelling</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/conceptual-modelling/assets/workflows/modelling.workflow.json"><code>conceptual-modelling</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>conceptual-modeller</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Release</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-release/assets/workflows/release.workflow.json"><code>meaningfy-release</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-release/assets/workflows/release.workflow.json"><code>meaningfy-release</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>release-manager</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">DevOps</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/infrastructure-operations/assets/workflows/devops.workflow.json"><code>infrastructure-operations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/infrastructure-operations/assets/workflows/devops.workflow.json"><code>infrastructure-operations</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops-engineer</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">intervention, incident, check-up, unattended</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Sales (simple)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/sales-operations/assets/workflows/sales.workflow.json"><code>sales-operations</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales-agent</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Contract (provisional, no gates)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/contract-practice/assets/workflows/contract.workflow.json"><code>contract-practice</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lawyer</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Documentation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/technical-writing/assets/workflows/documentation.workflow.json"><code>technical-writing</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/technical-writing/assets/workflows/documentation.workflow.json"><code>technical-writing</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>technical-writer</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 </tbody>
 </table>
-<div class="paragraph">
-<p>A <em>workflow bundle</em> is something else: a bundle that serves one personal routine
-(<code>vault-assistant</code>), unrelated to these workflow files.</p>
-</div>
 <div class="paragraph">
 <p>A repository can change them with its own files in <code>docs/navigator/*.workflow.json</code>. A file with
 the name of a default replaces it; a file with <code>"extends": "&lt;name&gt;"</code> replaces only the fields it
@@ -1014,23 +850,8 @@ so navigator blocks a skipped step (what strict refuses is in
 <p><code>extends</code> merges one level: a field you give replaces the default&#8217;s whole field. The default gates
 are the targets <code>project-setup</code> scaffolds, <code>full-gates</code> = <code>make check-all</code> (epic-delivery) and
 <code>docs-gate</code> = <code>make build-docs</code> (documentation). A repository whose checks have other names gives the
-whole <code>gates</code> object, with its own command in the gate it changes and the others copied. This
-repository does so with <code>make validate</code>: see
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/docs/navigator/epic-delivery.workflow.json"><code>docs/navigator/epic-delivery.workflow.json</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/docs/navigator/documentation.workflow.json"><code>documentation.workflow.json</code></a>.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{ "name": "epic-delivery", "extends": "epic-delivery",
-  "gates": {
-    "full-gates": { "kind": "command", "match": "\\bmake validate(?![\\w-])", "run": "make validate" }
-  } }</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>This shows the changed gate only. Because <code>gates</code> is replaced whole, the real file
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/docs/navigator/epic-delivery.workflow.json"><code>docs/navigator/epic-delivery.workflow.json</code></a> restates the
-other gates too.</p>
+whole <code>gates</code> object, the unchanged gates copied, as this one does for <code>make validate</code> in
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/docs/navigator/epic-delivery.workflow.json"><code>docs/navigator/epic-delivery.workflow.json</code></a>.</p>
 </div>
 <div class="paragraph">
 <p>The schema is described in <a href="mods.html#workflow-files" class="xref page"><code>mods.adoc</code></a>.</p>
@@ -1038,44 +859,29 @@ other gates too.</p>
 <div class="sect3">
 <h4 id="activation-by-command"><a class="anchor" href="#activation-by-command"></a>Activation by command</h4>
 <div class="paragraph">
-<p>A workflow can start from a command as well as from a skill or an agent: <code>activate.commands</code> is a
-list of regular expressions, and a Bash command that ran ok and matches one at the start of a shell
-segment (quoted text ignored) activates the workflow, then passes through its gates, so the session
-lands in the phase that command completes. The release workflow uses it for a <code>release/</code> or
-<code>hotfix/</code> branch created, <code>gh release create v&lt;major&gt;.&lt;minor&gt;…</code> and a <code>git push</code> carrying a version
-tag (<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-release/assets/workflows/release.workflow.json"><code>release.workflow.json</code></a>).
-A command that activates a workflow whose owner skill has not loaded raises a warning naming that
-skill. A repository changes the patterns through <code>extends</code>, giving the whole <code>activate</code> object.</p>
+<p>A workflow can also start from a command: <code>activate.commands</code> is a list of regular expressions, and a
+Bash command that ran ok and matches one at the start of a shell segment (quoted text ignored)
+activates the workflow and passes through its gates, so the session lands in the phase that command
+completes. The release workflow uses it
+(<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-release/assets/workflows/release.workflow.json"><code>release.workflow.json</code></a>).
+When the owner skill has not loaded, a warning names it.</p>
 </div>
 </div>
 <div class="sect3">
 <h4 id="review-sets"><a class="anchor" href="#review-sets"></a>Review sets</h4>
 <div class="paragraph">
-<p>The <code>reviews</code> of <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json"><code>epic-delivery.workflow.json</code></a>
-give, per appetite, the reviewers, lenses, check and tester of a stage. From MEDIUM up the tester
-runs on its condition, stated once in <code>epic-delivery</code>'s stage loop (Prepare), which includes a
-stage that touches a security surface. Each stage gets one <code>correctness</code>&#43;<code>design</code> run, and
-<code>reviewers</code> is the ceiling a turn may spawn. From MEDIUM up the last stage&#8217;s run gives way to the
-epic-end set. From LARGE up the deep review, three runs (<code>correctness</code>, <code>design</code>, <code>security</code>), runs
-when the lead&#8217;s mark records a risk for the stage (<code>risk_reviewers</code>), and each entry from LARGE up
-also has a <code>small_stage</code>; its limit (<code>max_added_lines</code>) and excluded folders (<code>exclude</code>) are
-in that file. It marks a stage whose added lines, outside the excluded folders, are at or under the limit: no
-review run, and the PR body says <code>review: skipped (small stage)</code>. When the lead may use it, and what it records, are owned by
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a> (<em>The loop of a stage</em>); navigator shows the
-small figure beside the full set and checks the over-spawn against the full set; at MEDIUM there is
-no small figure to show. A repository can
-change the limit or the lenses in its own <code>docs/navigator/epic-delivery.workflow.json</code>; as with
-<code>gates</code>, it then gives the whole <code>reviews</code> object.</p>
+<p>The <code>reviews</code> of <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json"><code>epic-delivery.workflow.json</code></a>
+give, per appetite, the reviewers, lenses, check and tester of a stage, and the size under which a
+stage counts as small. When each applies is owned by
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a> (<em>The loop of a stage</em>). A
+repository changes them in its own file, giving the whole <code>reviews</code> object.</p>
 </div>
 </div>
 <div class="sect3">
 <h4 id="delivery-decisions"><a class="anchor" href="#delivery-decisions"></a>Delivery decisions</h4>
 <div class="paragraph">
-<p>Delivery decisions are recorded under <code>## Delivery decisions</code> in the change&#8217;s
-<code>evidence/decisions-log.md</code>, a file Navigator does not hash, so recording one does not mark the
-clarity gate stale, while an edit to <code>design.md</code> does. A
-clarity-gate run after the last <code>design.md</code> edit, even in the same turn, is not marked stale either. What gets
-recorded there, and when, is owned by <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>.</p>
+<p>They are recorded in the change&#8217;s <code>evidence/decisions-log.md</code>, which navigator does not hash: an edit
+there leaves the clarity gate valid, an edit to <code>design.md</code> makes it stale until the gate runs again.</p>
 </div>
 </div>
 </div>
@@ -1085,9 +891,7 @@ recorded there, and when, is owned by <a href="https://github.com/meaningfy-ws/s
 <h2 id="command-driving-meaningfy-discipline"><a class="anchor" href="#command-driving-meaningfy-discipline"></a>Command → driving Meaningfy discipline</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Which skill owns each verb. This is the concrete
-"how is it used", and the single-owner map EPIC-05 builds the methodology on
-(so no behaviour is owned twice — RISK-4).</p>
+<p>One owner per verb, so no behaviour is owned twice.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1102,120 +906,54 @@ recorded there, and when, is owned by <a href="https://github.com/meaningfy-ws/s
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>explore</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-planning"><code>epic-planning</code></a> elicitation</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>propose</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-planning"><code>epic-planning</code></a> (shapes the EPIC = proposal.md)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">derive PLAN</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-planning"><code>epic-planning</code></a> (design.md + tasks.md) + <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/bdd-gherkin"><code>bdd-gherkin</code></a> authors <code>.feature</code> coverage as a <strong>design-phase</strong> PLAN artifact off the SHALL+GWT</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>explore</code>, <code>propose</code>, derive PLAN</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-planning"><code>epic-planning</code></a>; <a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/bdd-gherkin"><code>bdd-gherkin</code></a> writes the <code>.feature</code> coverage of the PLAN</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">clarity gate</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/clarity-gate"><code>clarity-gate</code></a> (semantic ≥9/10 on the PLAN <strong>incl. scenario coverage</strong>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/clarity-gate"><code>clarity-gate</code></a> (semantic, ≥9/10 on the PLAN with its scenario coverage)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>apply</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>test-driven-development</code> (step definitions + code) + <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/cosmic-python"><code>cosmic-python</code></a> (incl. <code>PR-SURVEY-FIRST</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>test-driven-development</code> + <a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/cosmic-python"><code>cosmic-python</code></a> (incl. <code>PR-SURVEY-FIRST</code>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>verify</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/meaningfy-code-review"><code>meaningfy-code-review</code></a> + <code>verification-before-completion</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-code-review"><code>meaningfy-code-review</code></a> + <code>verification-before-completion</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sync</code> / <code>archive</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">spine convention (deterministic; kept out of the LLM path)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/spec-stewardship"><code>spec-stewardship</code></a> (deterministic; kept out of the LLM path)</p></td>
 </tr>
 </tbody>
 </table>
-<div class="quoteblock">
-<blockquote>
-<div class="paragraph">
-<p>The clarity gate (PLAN, semantic) and <code>openspec validate --strict</code> (structure,
-CI) are complementary — see <a href="spine.html#two-gates-two-natures" class="xref page"><code>spine.adoc</code></a>.</p>
-</div>
-</blockquote>
-</div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="superpowers-spine"><a class="anchor" href="#superpowers-spine"></a>superpowers ↔ spine</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><code>superpowers</code> is optional, for contributors (<code>writing-skills</code>). It provides <strong>disciplines</strong>, <strong>not</strong> a
-parallel spec system. In a spine repo the artefacts of outside method skills land in
-<code>openspec/changes/&lt;id&gt;/</code>, never a <code>docs/superpowers/</code> tree (a Binding in the repo <code>CLAUDE.md</code>
-enforces this). Three of its skills ship here as wrappers in <code>meaningfy-core</code>
-(<code>test-driven-development</code>, <code>systematic-debugging</code>, <code>verification-before-completion</code>); both ship the
-same names, so switch the <code>superpowers</code> plugin off unless you need <code>writing-skills</code>. Map:</p>
+<p><code>superpowers</code> is optional, for contributors who want <code>writing-skills</code>. Its disciplines are welcome, a
+second spec system is not: in a spine repo its artefacts land in <code>openspec/changes/&lt;id&gt;/</code>, never in a
+<code>docs/superpowers/</code> tree.</p>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">superpowers</th>
-<th class="tableblock halign-left valign-top">role here</th>
-<th class="tableblock halign-left valign-top">lands as</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>brainstorming</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">thinking method during <code>explore</code> / shaping</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">feeds the <strong>EPIC</strong> (<code>proposal.md</code>) — not a separate <code>docs/superpowers/specs/</code> design</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>writing-plans</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>superseded</strong> inside a spine repo</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <strong>PLAN</strong> (<code>design.md</code> + <code>tasks.md</code>), derived by <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-planning/SKILL.md"><code>epic-planning</code></a> and gated by <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>subagent-driven-development</code> / <code>executing-plans</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">execution harness</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">runs <code>tasks.md</code>, tracked via <code>/openspec-apply-change</code></p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>The three skills that ship here as <code>meaningfy-core</code> wrappers keep their names and roles:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>brainstorming</code> feeds the EPIC or the note (<code>proposal.md</code>).</p>
+</li>
+<li>
+<p><code>writing-plans</code> is <strong>superseded</strong> by the PLAN (<code>design.md</code> + <code>tasks.md</code>).</p>
+</li>
+<li>
+<p><code>subagent-driven-development</code> and <code>executing-plans</code> run <code>tasks.md</code>, tracked by <code>/openspec-apply-change</code>.</p>
+</li>
+</ul>
 </div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top"><code>meaningfy-core</code> skill</th>
-<th class="tableblock halign-left valign-top">role here</th>
-<th class="tableblock halign-left valign-top">lands as</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/test-driven-development/SKILL.md"><code>test-driven-development</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the build discipline</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>apply</code>: TDD inside <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> layers</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/systematic-debugging/SKILL.md"><code>systematic-debugging</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/verification-before-completion/SKILL.md"><code>verification-before-completion</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">quality disciplines</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">used during <code>apply</code> / <code>verify</code></p></td>
-</tr>
-</tbody>
-</table>
 <div class="paragraph">
-<p><strong>Why:</strong> one durable, traceable spec system (the spine), not two. The lifecycle (archive, grooming,
-the orientation index) is owned by <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>. Why the
-three are owned here, and not forked as a fallback, is decision D-5 of the <code>agent-runtime</code> change.</p>
+<p><code>test-driven-development</code>, <code>systematic-debugging</code> and <code>verification-before-completion</code> ship in
+<code>meaningfy-core</code> under the same names, so switch the <code>superpowers</code> plugin off unless you need
+<code>writing-skills</code>.</p>
 </div>
 </div>
 </div>

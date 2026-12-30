@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/external-dependencies.html">External-dependency register</a>
@@ -699,7 +684,7 @@ layout on a project repo.</p>
 <div class="paragraph">
 <p><strong>Purpose:</strong> describe the <code>openspec/</code> layout and the <code>.claude/</code> memory model the two-tier method
 runs on. This doc <strong>describes</strong>; the <strong>mechanics</strong> of scaffolding a repo are the
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/SKILL.md"><code>project-setup</code></a> skill (EPIC-09) — this doc does
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/SKILL.md"><code>project-setup</code></a> skill (EPIC-09) — this doc does
 not duplicate them. For the methodology see
 <a href="../practice/ai-coding/build-lifecycle.html" class="xref page"><code>build-lifecycle.adoc</code></a>; for
 the spine conventions see <a href="../development/spine.html" class="xref page"><code>spine.adoc</code></a>.</p>
@@ -757,8 +742,7 @@ conventions. Today it is hand-written and small.</p>
 <p>If a generated digest is ever wanted, it is regenerated <strong>deterministically</strong> from <code>specs/</code> + open
 changes <strong>into <code>context:</code></strong> (like codegen, with a CI sync-check) — never a hand-curated parallel
 file. The full policy is owned by
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a> and defined in
-<a href="../development/epic-change-memory-mapping.html" class="xref page"><code>epic-change-memory-mapping.adoc</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>.</p>
 </div>
 <hr>
 </div>
@@ -787,7 +771,7 @@ the source:</p>
 <div class="paragraph">
 <p>This is the migration away from the legacy <code>.claude/memory/epics/</code> pattern (frozen-but-local specs
 dying at implementation) towards the durable <code>openspec/</code> store — see
-<a href="../development/epic-change-memory-mapping.html#migration-claudememoryepics-spine-r10" class="xref page"><code>epic-change-memory-mapping.adoc</code></a>.</p>
+<a href="../development/spine.html#memory" class="xref page"><code>spine.adoc</code></a>.</p>
 </div>
 <hr>
 </div>
@@ -811,7 +795,7 @@ no symlink".</p>
 <div class="paragraph">
 <p>This guide describes the <em>target</em> layout. Laying it down on a fresh or existing repo — creating
 <code>openspec/</code>, wiring <code>config.yaml</code>, <code>AGENTS.md</code> and its <code>CLAUDE.md</code> pointer, the layered package, tooling, and CI —
-is the <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/SKILL.md"><code>project-setup</code></a> skill (EPIC-09). <strong>This
+is the <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/SKILL.md"><code>project-setup</code></a> skill (EPIC-09). <strong>This
 doc DESCRIBES; project-setup DOES.</strong></p>
 </div>
 </div>

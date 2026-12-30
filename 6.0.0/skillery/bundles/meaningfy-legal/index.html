@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>sales-agent :: Skillery</title>
-    <link rel="prev" href="index.html">
-    <link rel="next" href="../vault-assistant/index.html">
+    <title>meaningfy-legal is removed :: Skillery</title>
+    <link rel="prev" href="../meaningfy-consulting/index.html">
+    <link rel="next" href="../meaningfy-sales/index.html">
     <meta name="generator" content="Antora 3.1.14">
     <link rel="stylesheet" href="../../../_/css/site.css">
     <link rel="stylesheet" href="../../../_/css/site-overrides.css">
@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item is-current-page" data-depth="4">
-    <a class="nav-link" href="sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -680,9 +665,7 @@
   <ul>
     <li><a href="../../index.html">Skillery</a></li>
     <li><a href="../index.html">Bundles</a></li>
-    <li>Business and operations</li>
-    <li><a href="index.html">meaningfy-sales</a></li>
-    <li><a href="sales-agent.html">sales-agent</a></li>
+    <li><a href="index.html">meaningfy-legal is removed</a></li>
   </ul>
 </nav>
 </div>
@@ -691,298 +674,85 @@
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">sales-agent</h1>
+<h1 class="page">meaningfy-legal is removed</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Audience:</strong> a Meaningfy salesperson who wants the sales agent to groom their Odoo pipelines every
-day, and whoever sets it up for them.</p>
+<p>Skillery 6.0.0 no longer ships the plugin <code>meaningfy-legal</code>: the skill <code>contract-practice</code>, the
+agent <code>lawyer</code>, its refusals, and navigator&#8217;s built-in contract workflow. The legal role now lives
+in the contract repository it works in. Skillery has no replacement to install.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="useful-only-with-its-prerequisites"><a class="anchor" href="#useful-only-with-its-prerequisites"></a>Useful only with its prerequisites</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The <code>sales-agent</code> agent, in the <code>meaningfy-sales</code> bundle, uses five of the bundle&#8217;s skills
-(<code>sales-operations</code>, <code>sales-pipeline-custody</code>, <code>sales-accounts</code>, <code>sales-qualification</code>,
-<code>sales-conversations</code>). They need:</p>
-</div>
-<div class="olist arabic">
-<ol class="arabic">
-<li>
-<p><strong>Odoo CRM</strong> with the five sales teams and their stages (the skills hold the expected stages),
-reached through the Odoo MCP server named <strong><code>odoo</code></strong> (<a href="../../environment/mcp-setup.html" class="xref page"><code>mcp-setup.adoc</code></a>,
-Step 3d). The agent acts as your Odoo user.</p>
-</li>
-<li>
-<p><strong>Google Workspace</strong> (mail and calendar) through the server named <strong><code>google-workspace</code></strong>
-(Step 3c), or the CLI&#8217;s built-in connectors.</p>
-</li>
-<li>
-<p><strong>A vault folder for the run notes</strong> and the company memory, as for
-<a href="../vault-assistant/vault-assistant.html" class="xref page"><code>vault-assistant</code></a>.</p>
-</li>
-<li>
-<p><strong>Your <code>sales-config.yaml</code></strong>, kept in your vault, never in skillery:
-<a href="#your-sales-config-yaml">its seven keys and a filled example</a>. Without it, every run stops before
-writing.</p>
-</li>
-<li>
-<p><strong>Your offer catalogue</strong>, a vault note you keep: your offerings (each with its package document and
-status) and commercial structures (direct, via partner, framework, consortium). Start from
-<a href="#your-offer-catalogue">the example</a>. It holds no price: a price comes from the package document,
-and a price with none always comes to you for approval.</p>
-</li>
-</ol>
-</div>
-<div class="paragraph">
-<p><strong>No package document ships with the skills.</strong> Your package documents stay where you keep them, and you write
-the offer catalogue after installing: its "Where its document lives" column is how <code>proposal-writing</code>,
-<code>decision-package</code> and <code>semantic-consulting-coach</code> find a package. With no catalogue they ask you
-where the packages live.</p>
-</div>
-<div class="paragraph">
-<p>Keep the server names <code>odoo</code> and <code>google-workspace</code>: the agent&#8217;s tool rules name them.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="your-sales-config-yaml"><a class="anchor" href="#your-sales-config-yaml"></a>Your sales-config.yaml</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Every run reads it first. A missing
-key stops the run before any write: <code>HALT: configuration &lt;key&gt; missing</code>.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Key</th>
-<th class="tableblock halign-left valign-top">Holds</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>owner</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">name and mail of the person the agent works for (whose yes counts, whose drafts)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>second_sender</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">name and mail of the colleague always in cc</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>run_note_folder</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the vault folder of the run notes</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>objection_library</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the vault note holding objections met</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>partner_notes</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">per named partner: the owner&#8217;s rating and a one-line note</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>booking_link</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the owner&#8217;s meeting-booking URL, put in drafts that propose a meeting</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>offer_catalogue</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the vault note, kept by the owner, indexing each offering&#8217;s package document and status, and the commercial structures; no price: it comes from the package document, none is <em>ask first</em></p></td>
-</tr>
-</tbody>
-</table>
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># sales-config.yaml: one per installation, kept in the owner's vault, never in skillery.
-# Every key is required.
-owner:
-  name: &lt;owner name&gt;
-  mail: &lt;owner@example.com&gt;
-second_sender:
-  name: &lt;second sender name&gt;
-  mail: &lt;second.sender@example.com&gt;
-run_note_folder: &lt;vault folder for run notes&gt;
-objection_library: &lt;vault note name&gt;
-partner_notes:
-  &lt;Partner name&gt;: {rating: 3, note: &lt;why&gt;}
-booking_link: &lt;https://booking.example.com/owner&gt;
-offer_catalogue: &lt;vault note name&gt;</code></pre>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="your-offer-catalogue"><a class="anchor" href="#your-offer-catalogue"></a>Your offer catalogue</h2>
-<div class="sectionbody">
-<div class="listingblock">
-<div class="content">
-<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown"># Offer catalogue
-
-&lt;!-- One per installation, kept by the owner in their vault and named by `offer_catalogue` in
-sales-config.yaml. The sales agent reads it and never edits it; the weekly review raises a card for
-anything used in a deal but missing here. Placeholders only. --&gt;
-
-## Offerings
-
-| Offer | Package | Where its document lives | Status |
-|---|---|---|---|
-| &lt;offer name&gt; | &lt;package name&gt; | &lt;place the package document is kept&gt; | &lt;draft, current or retired&gt; |
-
-No price, price range or duration is held here: they come from the package document. A price with
-no package document is *ask first*.
-
-## Commercial structures
-
-- **Direct**: &lt;how we contract directly, payment terms&gt;.
-- **Via partner**: &lt;who contracts, how the work and the margin are shared&gt;.
-- **Framework contract**: &lt;how work orders are priced and approved&gt;.
-- **Consortium (tenders)**: &lt;our usual role and share&gt;.
-
-## Materials
-
-- &lt;brochure or case study title&gt;: &lt;link&gt;</code></pre>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="start"><a class="anchor" href="#start"></a>Start</h2>
+<h2 id="what-you-do"><a class="anchor" href="#what-you-do"></a>What you do</h2>
 <div class="sectionbody">
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Install the bundle: <a href="../../environment/setup.html" class="xref page"><code>setup.adoc</code></a>, Steps 1 to 6.</p>
+<p>Uninstall the plugin. Until you do, <code>claude plugin list</code> shows it as failed to load; your other
+plugins are not affected.</p>
+<div class="listingblock">
+<div class="content">
+<pre>claude plugin uninstall meaningfy-legal@meaningfy-skillery</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If you installed it for one project, run the command in that project with <code>--scope project</code>.</p>
+</div>
 </li>
 <li>
-<p>Write <code>sales-config.yaml</code> and your offer catalogue from the examples.</p>
+<p>If the <code>.claude/settings.json</code> of a project names <code>meaningfy-legal@meaningfy-skillery</code>, delete that line.</p>
 </li>
 <li>
-<p>Run one close day by hand: in Claude Code, <code>claude --agent meaningfy-sales:sales-agent</code>
-and say "close day"; check that the run note opens with the decisions it needs from you. The run
-writes to Odoo and may make mail drafts and calendar holds without guests; each is logged in the
-run note with its old value, so it can be reversed, and nothing is sent or deleted.</p>
+<p>If your repository has a navigator file for contracts that says <code>"extends": "contract"</code>, or holds
+only that name, make it complete or delete it. Navigator reports it with
+<code>extends unknown workflow 'contract'</code> or <code>no default workflow named 'contract' to override</code>, skips it
+and treats the repository as strict. The complete workflow is in the last release that had it:
+<a href="https://github.com/meaningfy-ws/skillery/blob/v5.6.0/skills/contract-practice/assets/workflows/contract.workflow.json"><code>contract.workflow.json</code></a>.
+It starts only when your repository has its own <code>contract-practice</code> skill or <code>lawyer</code> agent.</p>
 </li>
 <li>
-<p>Schedule the runs (below).</p>
+<p>If your repository has its own agent named <code>lawyer</code>, add your own hook. The plugin&#8217;s hook also stopped
+that agent from sending, signing and registering; without the plugin nothing does. The removed hook is in
+<a href="https://github.com/meaningfy-ws/skillery/tree/v5.6.0/mods/lawyer-refusals"><code>mods/lawyer-refusals</code></a> of
+the last release.</p>
+</li>
+<li>
+<p>If you start sessions with <code>claude --agent meaningfy-legal:lawyer</code>, stop: that agent no longer exists.</p>
 </li>
 </ol>
 </div>
+<div class="paragraph">
+<p>Claude Desktop reads <code>develop</code>, so there the plugin is already gone, and you cannot pin a version.</p>
 </div>
-</div>
-<div class="sect1">
-<h2 id="scheduling-the-runs"><a class="anchor" href="#scheduling-the-runs"></a>Scheduling the runs</h2>
-<div class="sectionbody">
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Run</th>
-<th class="tableblock halign-left valign-top">When</th>
-<th class="tableblock halign-left valign-top">Prompt</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Open day</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Mon–Fri, morning</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Run sales-operations, run type open day.</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Close day</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Mon–Fri, late afternoon</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Run sales-operations, run type close day.</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Weekly review and plan</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Saturday and Sunday, morning (the first that runs writes it)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Run sales-operations, run type weekly review.</code></p></td>
-</tr>
-</tbody>
-</table>
-<div class="ulist">
-<ul>
-<li>
-<p><strong>Claude Desktop or Cowork scheduled tasks</strong> load skills, not agent files: paste the prompt above into the task; the skill
-carries the same contract as the agent.</p>
-</li>
-<li>
-<p><strong>Claude Code from a scheduler</strong> (cron, launchd): <code>claude -p --agent meaningfy-sales:sales-agent "close day"</code>, following the scheduler pattern of the <code>vault-setup</code> skill
-(<code>references/scheduler.md</code>).</p>
-</li>
-</ul>
+<div class="paragraph">
+<p>The skill <code>test-strategy</code> of <code>meaningfy-core</code> no longer lists the contract checks CHK-92, CHK-93 and CHK-160.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="your-day-and-your-week"><a class="anchor" href="#your-day-and-your-week"></a>Your day and your week</h2>
+<h2 id="if-you-still-need-it"><a class="anchor" href="#if-you-still-need-it"></a>If you still need it</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>There is <strong>one note per working day</strong>. The morning run writes it as your plan: it first re-checks
-yesterday&#8217;s open items in Odoo and mail and drops what is already done, then lists, deal by deal,
-whom to talk to, whom to answer and whom to chase. The evening run completes the same note as the
-day&#8217;s record: what happened is written to Odoo, and every deal touched today gets a dated next
-step, so none goes stale.</p>
+<p>In Claude Code, pin the last release that has it instead of the steps above:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>/plugin marketplace remove meaningfy-skillery
+/plugin marketplace add meaningfy-ws/skillery#v5.6.0
+/plugin install meaningfy-legal@meaningfy-skillery</pre>
+</div>
 </div>
 <div class="paragraph">
-<p>Below the plan, the <strong>attention list</strong> names every item that needs attention, ranked P1 (today),
-P2 (this week) and P3 (grooming), each with its count and the change since yesterday: you see the
-backlog shrink or pile up. The <strong>weekly review and plan</strong> sets next week&#8217;s 3–5 sales outcomes, the
-focus deals and your capacity (actions per day); each day plans only that many actions from the
-focus deals and urgent items, and keeps the rest collapsed under <em>Later</em>. Change the plan with
-<code>Owner:</code> lines in the weekly note.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="answering-the-agent"><a class="anchor" href="#answering-the-agent"></a>Answering the agent</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>Each run note opens with <strong>Decisions needed</strong>: one decision card per question, soonest deadline
-first. Write your answer after the card&#8217;s <code>Answer:</code> (the option letter, <code>yes</code>, or <code>edit: …</code>). Lines
-starting <code>Owner:</code> are read too; <code>Owner: resume</code> clears a HALT. The next run applies your answers and
-marks them applied. To close a deal, just say so: <code>Owner: Acme Data is lost</code> (or won) is your
-approval; a lost reason you do not give is taken from the evidence and logged.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="what-it-will-not-do-and-the-risks-that-remain"><a class="anchor" href="#what-it-will-not-do-and-the-risks-that-remain"></a>What it will not do, and the risks that remain</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p>The agent never sends mail, deletes or merges records, marks a deal won or lost without your word, or imports in bulk:
-each comes to you as a card. It never edits a skill; a rule that went wrong comes to you as issue
-text to file in skillery.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p><strong>Enforced by the tools:</strong> Odoo <code>unlink</code> and <code>import_records</code> are denied to the agent on Claude Code.</p>
-</li>
-<li>
-<p><strong>Enforced by the rules only:</strong> mail send and delete (the Google Workspace tool names are not
-fixed). The write
-policy&#8217;s never-tier and the auditor&#8217;s HALT cover them.</p>
-</li>
-<li>
-<p><strong>Accepted:</strong> the agent uses your own accounts, so a change it did not log cannot be told from
-yours (it is listed as "unattributed"); your answers in a run note are unauthenticated text.</p>
-</li>
-</ul>
+<p>Then reinstall your other bundles the same way. All your skillery plugins stay at that release, without
+later skills and fixes.</p>
 </div>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="index.html">meaningfy-sales</a></span>
-  <span class="next"><a href="../vault-assistant/index.html">vault-assistant</a></span>
+  <span class="prev"><a href="../meaningfy-consulting/index.html">meaningfy-consulting is removed</a></span>
+  <span class="next"><a href="../meaningfy-sales/index.html">meaningfy-sales is removed</a></span>
 </nav>
 </article>
   </div>

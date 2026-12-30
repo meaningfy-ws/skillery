@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -693,7 +678,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Hook <strong>intent</strong> is single-sourced in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/hooks.yaml"><code>inventory.yaml</code></a> — the machine-readable SSOT.
+<p>Hook <strong>intent</strong> is single-sourced in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/hooks.yaml"><code>inventory.yaml</code></a> — the machine-readable SSOT.
 This README is the human-readable index; it summarises and points, it does not restate every entry.</p>
 </div>
 </div>
@@ -736,7 +721,7 @@ artifact — the shared pre-commit/CI config and the Claude Code agent bindings 
 </div>
 </div>
 <div class="sect1">
-<h2 id="catalogue-63-intents-73-bindings-full-detail-in-inventory-yaml"><a class="anchor" href="#catalogue-63-intents-73-bindings-full-detail-in-inventory-yaml"></a>Catalogue (63 intents, 73 bindings — full detail in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/hooks.yaml"><code>inventory.yaml</code></a>)</h2>
+<h2 id="catalogue-63-intents-73-bindings-full-detail-in-inventory-yaml"><a class="anchor" href="#catalogue-63-intents-73-bindings-full-detail-in-inventory-yaml"></a>Catalogue (63 intents, 73 bindings — full detail in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/hooks.yaml"><code>inventory.yaml</code></a>)</h2>
 <div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -770,7 +755,7 @@ artifact — the shared pre-commit/CI config and the Claude Code agent bindings 
 <td class="tableblock halign-left valign-top"><p class="tableblock">writing / quality</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">6</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">git · ci</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">technical-writing, proposal-writing, executive-communication</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">technical-writing, executive-communication</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">architecture / cosmic-python</p></td>
@@ -829,7 +814,7 @@ artifact — the shared pre-commit/CI config and the Claude Code agent bindings 
 <div class="sectionbody">
 <div class="paragraph">
 <p>These <code>mod</code> bindings act on subagents as well as on the session; the code is in <code>mods/</code>, the intent
-in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/hooks.yaml"><code>hooks.yaml</code></a>:</p>
+in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/hooks.yaml"><code>hooks.yaml</code></a>:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -840,7 +825,7 @@ past (nesting up to four levels). Quoted text of <code>echo</code> or <code>grep
 </li>
 <li>
 <p><strong><code>rules-first</code></strong> gives a subagent whose role has an activity in
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/assets/role-inventory.json"><code>role-inventory.json</code></a> the rule lines of that
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails/assets/role-inventory.json"><code>role-inventory.json</code></a> the rule lines of that
 activity at <code>SubagentStart</code>, under <code>Rules (rules-first):</code>. Any other subagent gets no rules; the lead
 pastes them into the brief (<code>epic-delivery</code>, <code>team-and-briefs.md</code> item 5). Every session and every
 subagent also gets one line on how to wait without a loop. How subagents ran,

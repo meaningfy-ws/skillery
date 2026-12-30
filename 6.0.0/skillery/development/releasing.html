@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>EPIC ↔ change, seeds, and the memory/orientation decision :: Skillery</title>
-    <link rel="prev" href="creating-skills.html">
-    <link rel="next" href="external-dependencies.html">
+    <title>Releasing skillery :: Skillery</title>
+    <link rel="prev" href="quality.html">
+    <link rel="next" href="skill-template.html">
     <meta name="generator" content="Antora 3.1.14">
     <link rel="stylesheet" href="../../_/css/site.css">
     <link rel="stylesheet" href="../../_/css/site-overrides.css">
@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -362,9 +350,6 @@
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
   </li>
-  <li class="nav-item is-current-page" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
-  </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
   </li>
@@ -401,7 +386,7 @@
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="quality.html">Quality checks</a>
   </li>
-  <li class="nav-item" data-depth="2">
+  <li class="nav-item is-current-page" data-depth="2">
     <a class="nav-link" href="releasing.html">Releasing skillery</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -680,7 +665,7 @@
   <ul>
     <li><a href="../index.html">Skillery</a></li>
     <li><a href="index.html">Skills and Agents Development Method</a></li>
-    <li><a href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a></li>
+    <li><a href="releasing.html">Releasing skillery</a></li>
   </ul>
 </nav>
 </div>
@@ -689,146 +674,204 @@
   <div class="toc-menu"></div>
 </aside>
 <article class="doc">
-<h1 class="page">EPIC ↔ change, seeds, and the memory/orientation decision</h1>
+<h1 class="page">Releasing skillery</h1>
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>How the Meaningfy artifact vocabulary maps onto OpenSpec-native files, so nothing
-is ever authored twice (RISK-4), and how project "memory" is handled.</p>
+<p>How this repository releases, and where people install from. The general release method (SemVer,
+GitFlow release branches, changelog) is the <code>meaningfy-release</code> skill&#8217;s; this page is skillery&#8217;s own
+convention on top of it.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="epic-openspec-change-r12"><a class="anchor" href="#epic-openspec-change-r12"></a>EPIC ↔ OpenSpec change (R12)</h2>
+<h2 id="the-convention"><a class="anchor" href="#the-convention"></a>The convention</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>The spine keeps OpenSpec&#8217;s <strong>native filenames</strong> and overlays Meaningfy nouns —
-the most faithful reading of "stick to OpenSpec conventions" (Q2.2=B). One
-artifact per concept; no parallel <code>EPIC.md</code>/<code>PLAN.md</code> files to drift.</p>
-</div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">Meaningfy noun</th>
-<th class="tableblock halign-left valign-top">OpenSpec-native file</th>
-<th class="tableblock halign-left valign-top">Authored by</th>
+<th class="tableblock halign-left valign-top">Branch</th>
+<th class="tableblock halign-left valign-top">Holds</th>
+<th class="tableblock halign-left valign-top">Who writes it</th>
+<th class="tableblock halign-left valign-top">Installable?</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>EPIC</strong> (work shape)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>changes/&lt;id&gt;/proposal.md</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the EPIC <em>is</em> the proposal — Shape-Up sections + native contract</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>develop</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the sources: <code>skills/</code>, <code>agents/</code>, <code>bundles.yaml</code>, docs, tools; work in progress included</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">feature PRs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>no</strong>: unreleased work, though claude.ai reads it (below)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>PLAN</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>changes/&lt;id&gt;/design.md</code> + <code>tasks.md</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">design half + tasks half; the clarity gate scores the pair</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>release/X.Y.Z</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the release being stabilised (version bump, dated CHANGELOG)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the maintainer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">normative requirements</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>changes/&lt;id&gt;/specs/&lt;cap&gt;/spec.md</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">SHALL + Given/When/Then deltas</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>main</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the released sources, one merge per release</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">release PRs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">durable truth</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>openspec/specs/&lt;cap&gt;/spec.md</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the deltas, merged on <code>archive</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong><code>releases</code></strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">each released tree with its generated <code>bundles/</code>, minus work in progress; one commit per release, tagged <code>vX.Y.Z</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only <code>.github/workflows/releases.yml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>yes, the only install source</strong></p></td>
 </tr>
 </tbody>
 </table>
-<div class="paragraph">
-<p>Because the EPIC <em>is</em> <code>proposal.md</code> and the PLAN <em>is</em> <code>design.md</code>&#43;<code>tasks.md</code>,
-there is exactly one place to write each fact. The clarity gate&#8217;s target is the
-PLAN <strong>pair</strong> (not a third merged file). A rendered <code>PLAN.md</code> view MAY be
-generated for human reading later — deferred as thin (Q2.1=A); it is a view, not
-a source.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="seed-inputs-r11"><a class="anchor" href="#seed-inputs-r11"></a>Seed inputs (R11)</h2>
-<div class="sectionbody">
 <div class="ulist">
 <ul>
 <li>
-<p>Human seeds (briefs, notes, codebase analysis) live in <code>changes/&lt;id&gt;/inputs/</code>.</p>
+<p><strong>Install only from <code>releases</code>.</strong> Claude Code and <code>npx skills add</code> both read
+<code>meaningfy-ws/skillery#releases</code>. A marketplace added without <code>#releases</code> tracks <code>develop</code> and
+picks up unreleased work: re-add it. claude.ai (Claude Desktop) has no branch field and reads the
+default branch, <code>develop</code>, so <code>develop</code> must always carry a valid <code>bundles/</code> tree.</p>
 </li>
 <li>
-<p>They are <strong>preserved for traceability and never deleted or groomed</strong> — the
-authored EPIC supersedes them but does not replace them.</p>
+<p><strong><code>bundles/</code> is committed everywhere and never hand-edited.</strong> <code>make bundles</code> generates it as
+relative symlinks into <code>skills/</code> and <code>agents/</code> plus one <code>.claude-plugin/plugin.json</code> per bundle
+(claude.ai&#8217;s sync, used by Claude Desktop, needs the <code>plugin.json</code>); commit the result. On
+<code>releases</code> the workflow replaces each symlink with a real copy and refuses a tree that still holds
+one, so an install works on Windows with default git settings (#176).</p>
 </li>
 <li>
-<p>They play a secondary role beneath the EPIC; the EPIC is the shaped truth.</p>
+<p><strong>Release tags live on <code>releases</code>.</strong> <code>vX.Y.Z</code> points at the release commit on <code>releases</code>, the tree
+people install, so <code>meaningfy-ws/skillery#vX.Y.Z</code> pins one exact release. The workflow creates the
+tag; nobody tags by hand. (Releases up to <code>v3.3.0</code> were tagged on <code>main</code>.)</p>
+</li>
+<li>
+<p><strong>Only released items ship.</strong> A skill or agent listed in no bundle is work in progress and is
+left out of the <code>releases</code> tree (<code>python -m tools.bundle_gen unreleased</code>).</p>
+</li>
+<li>
+<p><strong>The version is visible.</strong> Each bundle&#8217;s <code>plugin.json</code> carries <code>VERSION</code>, so <code>/plugin</code> shows the
+release number, and a release is a new version for every installed bundle.</p>
+</li>
+<li>
+<p><strong><code>releases</code> is append-only.</strong> Never edit, rebase or force-push it; installed marketplaces update
+with <code>/plugin marketplace update</code>.</p>
 </li>
 </ul>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="memory-orientation-r10-q2-4-decided"><a class="anchor" href="#memory-orientation-r10-q2-4-decided"></a>Memory / orientation (R10, Q2.4) — decided</h2>
+<h2 id="cutting-a-release"><a class="anchor" href="#cutting-a-release"></a>Cutting a release</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>From an up-to-date <code>develop</code>, branch <code>release/X.Y.Z</code> (MINOR for additions, MAJOR when users must
+act, PATCH for fixes).</p>
+</li>
+<li>
+<p>Set <code>VERSION</code> to <code>X.Y.Z</code>, set <code>version:</code> in <code>hooks.yaml</code> to match, run <code>make bundles</code> (it writes
+the version into <code>.claude-plugin/marketplace.json</code>,
+<code>package.json</code> and the <code>QUALITY_VERSION</code> pin of
+<code>skills/project-setup/assets/templates/root/Makefile.tmpl</code>), and turn <code>## [Unreleased]</code> into <code>## [X.Y.Z] - &lt;date&gt;</code> under a fresh empty
+<code>## [Unreleased]</code>.</p>
+</li>
+<li>
+<p><code>make validate</code>; open the PR <code>release/X.Y.Z</code> → <code>main</code>; merge it when CI is green.</p>
+</li>
+<li>
+<p>The merge runs <code>releases.yml</code>: it appends the release commit to <code>releases</code>, tags it <code>vX.Y.Z</code> and
+publishes the GitHub Release from the CHANGELOG section. Check the run is green.</p>
+</li>
+<li>
+<p>Check the install: in a scratch <code>CLAUDE_CONFIG_DIR</code>, <code>claude plugin marketplace add meaningfy-ws/skillery#releases</code>, install each bundle, and <code>claude plugin details</code> lists exactly
+its <code>bundles.yaml</code> members.</p>
+</li>
+<li>
+<p>Back-merge <code>main</code> → <code>develop</code> by PR; delete <code>release/X.Y.Z</code>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>If the <code>publish</code> job fails, fix the cause on <code>main</code> and re-run it by hand (<code>workflow_dispatch</code>, with
+<code>docs_version</code> empty); it skips a version whose tag already exists. For a failed docs job, see
+<a href="#the-documentation-site">The documentation site</a>.</p>
+</div>
+<div class="paragraph">
+<p>If the job stops after it pushed the tag and before it created the GitHub Release, do not try to delete the
+tag: a pushed version tag cannot be deleted. Create the missing release from the tag, with the notes the
+workflow would have written, then rebuild that version&#8217;s docs, which the failed run skipped:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">TAG=vX.Y.Z
+git fetch origin tag "$TAG" --no-tags &amp;&amp;
+git show "$TAG:CHANGELOG.md" |
+  awk -v h="## [${TAG#v}]" 'index($0,h)==1{f=1;next} /^## \[/{if(f)exit} f' &gt; /tmp/notes.md &amp;&amp;
+gh release create "$TAG" --title "$TAG" --notes-file /tmp/notes.md --verify-tag</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-documentation-site"><a class="anchor" href="#the-documentation-site"></a>The documentation site</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>OpenSpec has no memory generator.</strong> Its native project-context surface is
-<code>openspec/config.yaml</code>'s <code>context:</code> string (injected into every artifact&#8217;s
-instructions) plus the <code>specs/</code> corpus itself. So:</p>
+<p>The pages under <code>docs/modules/</code> and <code>architecture/</code> are published to
+<a href="https://meaningfy-ws.github.io/skillery/" class="bare">https://meaningfy-ws.github.io/skillery/</a>, one version per release, with a list of versions in the
+header and <code>latest</code> on the newest release. The home page is <code>docs/modules/ROOT/pages/index.adoc</code>; it
+and the menu are generated (<code>make skill-inventory</code>).
+<code>docs/antora.yml</code> and the two playbooks beside it hold the site config.</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>The durable truth is <code>openspec/specs/</code>.</strong> We <strong>drop the bespoke,
-hand-maintained <code>.claude/memory/MEMORY.md</code>-as-truth</strong> (Q2.4 preferred path C):
-no parallel index pretending to be the source.</p>
+<p><strong>Left out of the site:</strong> everything outside those modules, such as <code>docs/development/usage-reports/</code>
+(they name a machine) and <code>docs/rules/</code>. A page links to such a file by its GitHub address.</p>
 </li>
 <li>
-<p><strong>The orientation index is <code>openspec/config.yaml</code>'s <code>context:</code> field</strong> — the
-idiomatic, native sink. Today it is hand-written and small.</p>
+<p><strong>Publishing</strong> is part of <code>releases.yml</code>: after a release, the <code>docs</code> job builds that release&#8217;s
+sources with <a href="https://antora.org/">Antora</a> and adds the version to the <code>gh-pages</code> branch with
+<code>tools/docs_site/publish.py</code>; the <code>pages</code> job deploys the branch. If either fails,
+the release itself stands: use <em>Re-run failed jobs</em> on that run, or rebuild the version. A plain
+<em>Run workflow</em> finds the version released and builds no docs.</p>
 </li>
 <li>
-<p><strong>If a generated digest is ever wanted</strong> (Q2.4 fallback A), regenerate it
-<em>deterministically</em> from <code>specs/</code> + open changes <strong>into the <code>context:</code> field</strong>
-— like codegen, with a CI sync-check — rather than curating a separate file.
-Building that generator is <strong>deferred</strong> until EPIC-03 / the first engagement proves an
-index beyond <code>specs/</code> + <code>context:</code> is actually needed.</p>
+<p><strong>Rebuild a version:</strong> Actions → <code>releases</code> → <em>Run workflow</em> on <code>main</code>, with <code>docs_version</code> set to
+<code>X.Y.Z</code>. It publishes no release. It builds from that release&#8217;s sources; <code>latest</code> moves only for the newest
+release. A version whose tag has no <code>docs/antora.yml</code> cannot be rebuilt: its published pages stay as they are.</p>
+</li>
+<li>
+<p><strong>Locally:</strong> <code>make build-docs</code> writes <code>.gates/site/</code>; open its <code>index.html</code> to preview. The build is
+strict (a warning, such as a broken <code>xref</code>, fails it; a broken anchor does not) and is part of
+<code>make validate</code>.</p>
+</li>
+<li>
+<p><strong>Repository settings, once:</strong> Pages → <em>Build and deployment</em> → Source = <strong>GitHub Actions</strong>;
+Environments → <code>github-pages</code> → allow deployment from the <code>main</code> branch (only the default branch,
+<code>develop</code>, is allowed at first).</p>
 </li>
 </ul>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="migration-claudememoryepics-spine-r10"><a class="anchor" href="#migration-claudememoryepics-spine-r10"></a>Migration: <code>.claude/memory/epics/</code> → spine (R10)</h2>
+<h2 id="testing-unreleased-work"><a class="anchor" href="#testing-unreleased-work"></a>Testing unreleased work</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The legacy pattern (frozen-but-local specs dying at implementation in
-<code>.claude/memory/epics/</code>) migrates to:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>in-flight work → <code>openspec/changes/&lt;id&gt;/</code> (EPIC + PLAN + spec deltas + inputs),</p>
-</li>
-<li>
-<p>the preserved truth → <code>openspec/specs/</code>,</p>
-</li>
-<li>
-<p>orientation → <code>openspec/config.yaml: context:</code>.</p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>This document is the <strong>definition</strong>. The <em>mechanics</em> of projecting this layout
-into a fresh or existing repo are EPIC-09 (<code>project-setup</code>).</p>
+<p>Run <code>make bundles</code>, push a throwaway branch, install it with <code>#&lt;branch&gt;</code> in a scratch config, then delete
+the branch. Never install from a local path: a local marketplace does not load the bundles' agents.</p>
 </div>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="creating-skills.html">Creating Skills</a></span>
-  <span class="next"><a href="external-dependencies.html">External-dependency register</a></span>
+  <span class="prev"><a href="quality.html">Quality checks</a></span>
+  <span class="next"><a href="skill-template.html">Skill Title</a></span>
 </nav>
 </article>
   </div>

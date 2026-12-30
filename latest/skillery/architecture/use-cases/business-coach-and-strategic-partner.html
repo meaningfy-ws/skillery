@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,7 +682,7 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Business coach and strategic/tactical partner: becoming a successful businessman, out of cash-flow issues, then scaling; business and lean canvases, business plans for grant schemes, angel and VC pitches. "Less is more"; specific pitch skills later. Only a client-facing coach exists.</p>
+<p>Business coach and strategic/tactical partner: becoming a successful businessman, out of cash-flow issues, then scaling; business and lean canvases, business plans for grant schemes, angel and VC pitches. "Less is more"; specific pitch skills later. Only a client-facing coach exists, <code>semantic-consulting-coach</code>, in the plugin <code>meaningfy-consulting</code> of the marketplace <code>vaultsmith</code>, whose repository is private.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> a strategic or tactical business question comes up, or a pitch or plan is due</p>
@@ -734,8 +719,8 @@ advisory (UC-W22), proposals (UC-W8), personal growth (UC-W2), and pitch visuals
 <p>The coaching conversation and, on request, the synthesis (Markdown) in the owner&#8217;s working folder.</p>
 </li>
 <li>
-<p>Planned: canvases, business-plan sections and pitch outlines, and where they are kept
-(<code>add-business-partners</code>).</p>
+<p>Not built, and not planned in skillery: canvases, business-plan sections and pitch outlines, and
+where they are kept.</p>
 </li>
 </ul>
 </div>
@@ -745,11 +730,7 @@ advisory (UC-W22), proposals (UC-W8), personal growth (UC-W2), and pitch visuals
 <div class="ulist">
 <ul>
 <li>
-<p><code>tests/trigger_probes.yaml</code>: the <code>semantic-consulting-coach</code> probe.</p>
-</li>
-<li>
-<p>Planned: <code>tests/features/agents/business-coach.feature</code> (<code>add-business-partners</code>) and an outcome
-suite under <code>tests/evals/</code> (<code>evaluate-catalogue</code>).</p>
+<p>None in skillery, and none planned here.</p>
 </li>
 </ul>
 </div>
@@ -767,14 +748,15 @@ kept as examples for the pitch slice.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Coaching on Meaningfy&#8217;s own consulting business decisions: released (<code>semantic-consulting-coach</code>
-in <code>meaningfy-consulting</code>).</p>
+<p>Coaching on Meaningfy&#8217;s own consulting business decisions: served by <code>vaultsmith</code>, not by
+skillery (<code>semantic-consulting-coach</code> in <code>meaningfy-consulting</code>).</p>
 </li>
 <li>
-<p>General business coaching, canvases and grant business plans: planned (<code>add-business-partners</code>).</p>
+<p>General business coaching, canvases and grant business plans: not planned in skillery; it belongs
+to <code>vaultsmith</code>.</p>
 </li>
 <li>
-<p>Angel and VC pitches: planned, later (<code>add-business-partners</code>).</p>
+<p>Angel and VC pitches, later: not planned in skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 </ol>
 </div>
@@ -875,7 +857,7 @@ Every figure it did not receive is marked as an assumption.</p>
 </li>
 <li>
 <p><strong>THEN</strong> outside that skill&#8217;s domain;
-planned for the <code>business-coach</code> agent.</p>
+a general <code>business-coach</code> agent is not planned in skillery, it belongs to <code>vaultsmith</code>.</p>
 </li>
 <li>
 <p><strong>AND</strong> The coach does not decide for the owner and does not draft before the thinking is ready unless asked.

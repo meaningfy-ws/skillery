@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -733,17 +718,20 @@ project).</p>
 <div class="paragraph">
 <p><strong>Artefacts:</strong></p>
 </div>
+<div class="paragraph">
+<p>None is built, and none is planned in skillery:</p>
+</div>
 <div class="ulist">
 <ul>
 <li>
-<p>Planned: the commercial structure (form and home open), read by the salesperson and by the agents
-of UC-W8, UC-W9, UC-W10 and UC-W13.</p>
+<p>The commercial structure (form and home open), read by the salesperson and by the agents of UC-W8,
+UC-W9, UC-W10 and UC-W13.</p>
 </li>
 <li>
-<p>Planned: the proposition text built on it.</p>
+<p>The proposition text built on it.</p>
 </li>
 <li>
-<p>Planned: the <code>offer-designer</code> agent and the offer-design skill (<code>add-commercial-chain</code>).</p>
+<p>The <code>offer-designer</code> agent and the offer-design skill.</p>
 </li>
 </ul>
 </div>
@@ -752,9 +740,6 @@ of UC-W8, UC-W9, UC-W10 and UC-W13.</p>
 </div>
 <div class="ulist">
 <ul>
-<li>
-<p>Planned: Gherkin scenarios and an outcome suite (<code>add-commercial-chain</code>).</p>
-</li>
 <li>
 <p>Each reading use case finds its answer in the structure: Fit for UC-W9, readiness stages for
 UC-W10, a price for UC-W8, limits for UC-W13 (checked by reading).</p>
@@ -775,10 +760,10 @@ owner.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>The commercial structure for one target market: planned (<code>add-commercial-chain</code>).</p>
+<p>The commercial structure for one target market: not planned in skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 <li>
-<p>The proposition built on it: planned (<code>add-commercial-chain</code>).</p>
+<p>The proposition built on it: not planned in skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 </ol>
 </div>
@@ -793,13 +778,13 @@ contents, form and steps are a first guess.</p>
 <ul>
 <li>
 <p>Does the commercial structure replace, extend or sit above the engagement stages and the services
-catalogue already in the repo (parked as HQ-08.1, the commercial layer)?</p>
+catalogue already in the repo?</p>
 </li>
 <li>
 <p>What does a complete structure contain, and is there one per market or one for the company?</p>
 </li>
 <li>
-<p>Where are the offer-design reference materials, and may they go into the change&#8217;s <code>inputs/</code>?</p>
+<p>Where are the offer-design reference materials?</p>
 </li>
 </ul>
 </div>
@@ -821,7 +806,7 @@ catalogue already in the repo (parked as HQ-08.1, the commercial layer)?</p>
 <li>
 <p><strong>GIVEN</strong> A market brief exists (UC-W11), or the owner states the target. The services catalogue
 (<code>docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc</code>) and the engagement stages
-(<code>skills/semantic-consulting-coach/references/engagement-lifecycle.md</code>) are current. The owner&#8217;s
+(the engagement lifecycle of <code>semantic-consulting-coach</code>, plugin <code>meaningfy-consulting</code>) are current. The owner&#8217;s
 reference materials on offer design are at hand; they are held outside the repo today.</p>
 </li>
 <li>

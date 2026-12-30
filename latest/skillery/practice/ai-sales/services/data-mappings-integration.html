@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../../development/external-dependencies.html">External-dependency register</a>
@@ -722,9 +707,9 @@ organisation but never actually meet.</p>
 <h2 id="whats-included"><a class="anchor" href="#whats-included"></a>What&#8217;s included</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>This block currently has no owning skill.</strong> <code>semantic-consulting-coach</code>'s service-family list
-already names "data mapping &amp; interoperability" as something Meaningfy sells (see
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/semantic-consulting-coach/SKILL.md"><code>semantic-consulting-coach</code></a>), but nothing in this
+<p><strong>This block currently has no owning skill.</strong> <code>semantic-consulting-coach</code>'s service-family list (in the plugin
+<code>meaningfy-consulting</code> of the marketplace <code>vaultsmith</code>, whose repository is private)
+already names "data mapping &amp; interoperability" as something Meaningfy sells, but nothing in this
 catalogue yet codifies how that work gets scoped, built, or quality-checked. Until such a skill
 exists, the block is delivered as bespoke engineering, scoped case by case and following the general
 software-development practice (see <a href="software-development.html" class="xref page">software-development.adoc</a>) rather than
@@ -748,8 +733,8 @@ the deliverable is whatever is agreed case by case in the engagement&#8217;s Dec
 <div class="paragraph">
 <p><strong>No owning skill exists.</strong> A search of every skill under <code>skills/</code> for data-mapping, integration, or
 ETL-specific content found none (a genuine gap, not an oversight). The nearest adjacent skills,
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/SKILL.md"><code>architecture</code></a>, would structure the <em>code</em> that carries out
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/architecture/SKILL.md"><code>architecture</code></a>, would structure the <em>code</em> that carries out
 this work, but neither one owns the mapping method itself: knowing how to layer a pipeline isn&#8217;t the
 same as knowing how to design the mapping it executes.</p>
 </div>
@@ -761,7 +746,7 @@ same as knowing how to design the mapping it executes.</p>
 <div class="paragraph">
 <p>Data mappings &amp; integration is one of the six building blocks the Semantic Layer decomposes into;
 see
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption"><code>engagement-lifecycle.md#the-outcome-semantic-layer-adoption</code></a>.
+the engagement lifecycle of <code>semantic-consulting-coach</code>, section <strong>The outcome: Semantic Layer adoption</strong>.
 A client can still buy and receive this block today; the missing piece is a dedicated method, not
 the willingness to deliver it.</p>
 </div>

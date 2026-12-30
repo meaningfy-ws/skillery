@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -693,7 +678,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/hooks.yaml"><code>inventory.yaml</code></a> is the single source of hook <em>intent</em>. This page is the
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/hooks.yaml"><code>inventory.yaml</code></a> is the single source of hook <em>intent</em>. This page is the
 <strong>binding reference</strong>: how an intent&#8217;s <code>mechanism</code> becomes a concrete artifact, and which
 mechanisms are only declared. It points at templates; it does not duplicate the inventory.</p>
 </div>
@@ -716,7 +701,7 @@ agent CLI is in use, so there is <strong>no per-CLI copy</strong>.</p>
 <ul>
 <li>
 <p><strong>Manager:</strong> <code>pre-commit</code> (already the Meaningfy default). The shared config is
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml"><code>../skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml</code></a>,
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml"><code>../skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml</code></a>,
 rendered to <code>.pre-commit-config.yaml</code> and installed with <code>pre-commit install</code>.</p>
 </li>
 <li>
@@ -773,7 +758,7 @@ and a <code>ci</code> binding (server-side branch protection); the <code>ci</cod
 <p><code>ci</code>-mechanism intents (<code>reference-discipline</code>, <code>import-linter-contracts</code>'s PR half,
 the phase-gate reviews) are GitHub Actions jobs that call <code>make</code> targets. CI does not know or care which
 agent authored the branch. Templates live in
-<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/ci"><code>../skills/project-setup/assets/templates/ci/</code></a>
+<a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates/ci"><code>../skills/project-setup/assets/templates/ci/</code></a>
 (<code>ci.yaml.tmpl</code> calls only light targets). In a private repository, the import-linter contracts and
 every other heavy check run locally instead, with <code>make check-all</code> (<code>project-setup</code>).</p>
 </div>

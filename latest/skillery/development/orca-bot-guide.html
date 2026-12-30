@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -731,7 +716,7 @@ marked ready.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p><code>&lt;id&gt;</code> is the EPIC&#8217;s short name in kebab case, for example <code>roadmap-dates</code>. The method of steps 1
-and 2 is the <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-planning/SKILL.md"><code>epic-planning</code></a> skill&#8217;s.</p>
+and 2 is the <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a> skill&#8217;s.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -914,7 +899,8 @@ c=$(ls -d $P/meaningfy-core/*/ | sort -V | tail -n 1)
 </div>
 <div class="paragraph">
 <p>Exit 0 prints the item. Exit 1 means nothing may start (<code>base head is red</code> when CI is why; otherwise
-an item is busy, missing or over a cap). Exit 2 names the tool that failed. Past runs, skipped ones
+an item is busy, missing or over a cap). After the day&#8217;s last start it prints only the item of that
+start, while that item is free; add <code>--max-per-day &lt;n&gt;</code> if your limit is not three. Exit 2 names the tool that failed. Past runs, skipped ones
 included: <code>orca automations list</code>, then <code>orca automations runs --id &lt;id&gt;</code>.</p>
 </div>
 </div>

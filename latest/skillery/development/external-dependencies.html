@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>External-dependency register :: Skillery</title>
-    <link rel="prev" href="epic-change-memory-mapping.html">
+    <link rel="prev" href="creating-skills.html">
     <link rel="next" href="governance.html">
     <meta name="generator" content="Antora 3.1.14">
     <link rel="stylesheet" href="../../_/css/site.css">
@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item is-current-page" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -705,7 +690,7 @@ servers, tools, libraries and services from outside this repository, third-party
 which the catalogue references but cannot generate (DEC-11).</p>
 </div>
 <div class="paragraph">
-<p>The two dependency tables below are generated from <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/dependencies.yaml"><code>dependencies.yaml</code></a>:
+<p>The two dependency tables below are generated from <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/dependencies.yaml"><code>dependencies.yaml</code></a>:
 to add or change a row, edit its entry there and run <code>make skill-inventory</code>.</p>
 </div>
 </div>
@@ -753,14 +738,19 @@ to add or change a row, edit its entry there and run <code>make skill-inventory<
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>npm i -g @fission-ai/openspec@2.4.2</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>obsidian-skills</strong> (<code>obsidian@obsidian-skills</code>: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, <a href="https://github.com/kepano/obsidian-skills">kepano/obsidian-skills</a>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">every <code>vault-*</code> skill (mandatory for <code>vault-assistant</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/plugin marketplace add kepano/obsidian-skills</code> + <code>/plugin install obsidian@obsidian-skills</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>vaultsmith</strong> (the home of the nine <code>vault-*</code> skills; its repository is private; besides the plugin it needs its <code>vault</code> command and a repository of note kinds)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>rulebook</code>, <code>rule-learner</code>, <code>rule-steward</code>, <code>meaningfy-voice</code> and <code>skill-orchestration</code>, which name its skills and work without them</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/plugin marketplace add meaningfy-ws/vaultsmith#main</code> + <code>/plugin install vaultsmith@vaultsmith</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>vaultsmith</strong> (the later home of the nine <code>vault-*</code> skills, which cannot replace them yet; its repository is private; besides the plugin it needs its <code>vault</code> command and a source of note kinds)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">nothing yet; it is to replace the bundle <code>vault-assistant</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">not yet: keep the bundle <code>vault-assistant</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>meaningfy-consulting</strong> (the home of the two consulting skills; its repository is private)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skill-orchestration</code>, <code>test-strategy</code>, <code>writing-antipatterns</code>, <code>live-conversation</code>, <code>executive-communication</code> and <code>epic-planning</code>, which name its skills and work without them</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/plugin marketplace add meaningfy-ws/vaultsmith#main</code> + <code>/plugin install meaningfy-consulting@vaultsmith</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>meaningfy-sales</strong> (the home of the seven proposal and sales skills, of <code>proposal-writer</code> and of <code>sales-agent</code>; its repository is private; it needs <code>meaningfy-consulting</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skill-orchestration</code>, <code>test-strategy</code>, <code>writing-antipatterns</code>, <code>guardrails</code>, <code>executive-communication</code> and <code>meaningfy-voice</code>, which name its skills and work without them</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/plugin marketplace add meaningfy-ws/vaultsmith#main</code> + <code>/plugin install meaningfy-sales@vaultsmith</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>code-review</strong> (read-only PR-review <em>runner</em>)</p></td>
@@ -839,7 +829,7 @@ to add or change a row, edit its entry there and run <code>make skill-inventory<
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>wondel-ai-skills/meaningfy-sales</strong> (sales and marketing method skills from Meaningfy&#8217;s fork of wondelai/skills, routed by skill-orchestration with Meaningfy&#8217;s overrides)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">skill-orchestration; the sales skills point there (from stage 3)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skill-orchestration; the skills of the plugin <code>meaningfy-sales</code> point there</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill negotiation hundred-million-offers mom-test obviously-awesome jobs-to-be-done influence-psychology predictable-revenue monetizing-innovation storybrand-messaging one-page-marketing made-to-stick crossing-the-chasm scorecard-marketing --agent claude-code --global --yes</code></p></td>
 </tr>
 <tr>
@@ -995,11 +985,6 @@ Contributors read them; catalogue users need none of them.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>odoo-mcp</code> CLI; credentials in its profiles (<code>odoo-mcp add-profile</code>).</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Overleaf</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">local</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">one Overleaf project per contract; Tolic edits only the current contract&#8217;s project.</p></td>
-</tr>
-<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Neo4j</strong> (per DB)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">local</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">one server per database.</p></td>
@@ -1029,7 +1014,7 @@ Contributors read them; catalogue users need none of them.</p>
 </div>
 </div>
 <nav class="pagination">
-  <span class="prev"><a href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a></span>
+  <span class="prev"><a href="creating-skills.html">Creating Skills</a></span>
   <span class="next"><a href="governance.html">Skill-Repo Governance (Portable Meta-Method)</a></span>
 </nav>
 </article>

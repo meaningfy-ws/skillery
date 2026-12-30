@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,7 +682,7 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Negotiation thinking partner for difficult commercial and business situations (Chris Voss, Robert Greene, Sun Tzu and other relevant authors).</p>
+<p>Negotiation thinking partner for difficult commercial and business situations (Chris Voss, Robert Greene, Sun Tzu and other relevant authors). <code>sales-conversations</code>, which owns the meeting plan, is in the plugin <code>meaningfy-sales</code> of the marketplace <code>vaultsmith</code>, whose repository is private.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> a difficult commercial or business situation arises</p>
@@ -729,15 +714,17 @@ point.</p>
 <div class="paragraph">
 <p><strong>Artefacts:</strong></p>
 </div>
+<div class="paragraph">
+<p>None is built, and none is planned in skillery:</p>
+</div>
 <div class="ulist">
 <ul>
 <li>
-<p>Planned: the negotiation brief (situation, chosen approach, questions, concessions, walk-away,
-lesson), in the owner&#8217;s private working space; read by the owner.</p>
+<p>The negotiation brief (situation, chosen approach, questions, concessions, walk-away, lesson), in
+the owner&#8217;s private working space; read by the owner.</p>
 </li>
 <li>
-<p>Planned: the <code>negotiation-partner</code> agent and a skill that states the frameworks in our own words,
-with the source materials in the change&#8217;s <code>inputs/</code> (<code>add-commercial-chain</code>).</p>
+<p>The <code>negotiation-partner</code> agent and a skill that states the frameworks in our own words.</p>
 </li>
 </ul>
 </div>
@@ -746,9 +733,6 @@ with the source materials in the change&#8217;s <code>inputs/</code> (<code>add-
 </div>
 <div class="ulist">
 <ul>
-<li>
-<p>Planned: Gherkin scenarios from past situations, told without names (<code>add-commercial-chain</code>).</p>
-</li>
 <li>
 <p>Every framework idea in a brief names its author and is not quoted at length (checked by reading).</p>
 </li>
@@ -767,7 +751,7 @@ issue and ends as a change to the skill&#8217;s guidance.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>A thinking partner for one situation: planned (<code>add-commercial-chain</code>).</p>
+<p>A thinking partner for one situation: not planned in skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 </ol>
 </div>
@@ -781,8 +765,8 @@ are a first guess.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><code>semantic-consulting-coach</code> already covers negotiation decisions in the consulting domain: extend
-it, or build a separate partner for all commercial and business situations?</p>
+<p><code>semantic-consulting-coach</code>, now in <code>vaultsmith</code>, already covers negotiation decisions in the
+consulting domain: extend it, or build a separate partner for all commercial and business situations?</p>
 </li>
 <li>
 <p>Which authors and works beyond Voss, Greene and Sun Tzu, and is Greene used only to read motives,

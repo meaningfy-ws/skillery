@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -716,15 +701,15 @@ session, not only in the vault.</p>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rulebook/SKILL.md"><code>rulebook</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/SKILL.md"><code>rulebook</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">keeps your rules in your vault and brings the right ones into each activity</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rule-learner/SKILL.md"><code>rule-learner</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-learner/SKILL.md"><code>rule-learner</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">turns what you say ("from now on&#8230;&#8203;", "no, do it this way") into rules you approve</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rule-steward/SKILL.md"><code>rule-steward</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-steward/SKILL.md"><code>rule-steward</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">once a week, shows which rules are used, ignored or overridden, and proposes what to change</p></td>
 </tr>
 </tbody>
@@ -867,7 +852,7 @@ force: for each question a rule decides (spelling, pricing model, greeting), the
 one. At equal strength, an exception beats the rule it modifies, and a narrower scope beats a broader
 one. When two rules still disagree, <code>load</code> prints a <code>CONFLICT</code> line and the agent asks you; it never
 picks one. The formal definition is in
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Rules with a check pattern</strong> ("no em dash for clients") are checked mechanically: <code>check</code> runs them
@@ -907,8 +892,8 @@ you reject the exception, because it is the weekly review&#8217;s best signal.</
 <div class="sectionbody">
 <div class="paragraph">
 <p>Rules rot: one stops matching how you work, another is never loaded, two start to disagree. In the
-weekly review (<code>vault-planning review week</code>), the steward reads the past 30 days of rule usage from
-Langfuse. Every <code>load</code>, <code>cite</code>, <code>check</code> and <code>override</code> is a tool call, and Langfuse records each one,
+weekly review (type <code>/meaningfy-core:rule-steward</code>; <code>vault-planning</code> of the plugin <code>vaultsmith</code> asks
+you to), the steward reads the past 30 days of rule usage from Langfuse. Every <code>load</code>, <code>cite</code>, <code>check</code> and <code>override</code> is a tool call, and Langfuse records each one,
 so no extra hook is needed. The steward then runs the lint and your playbooks' golden examples.</p>
 </div>
 <div class="paragraph">
@@ -941,8 +926,8 @@ the whole company becomes a <code>skill-change</code> note, and a person brings 
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">using and learning rules</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-core</code> installed, and a vault of the Meaningfy shape (see <code>vault-setup</code>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../vault-assistant/vault-assistant.html" class="xref page"><code>vault-assistant.adoc</code></a>, <code>vault-setup</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-core</code> installed, and a vault: a folder of Markdown notes that holds <code>08 How to/</code>, or <code>How to/</code> and <code>Inbox/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#where-your-rules-work">Where your rules work</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">rules in a code repository&#8217;s session</p></td>
@@ -1019,7 +1004,7 @@ Rules: when an activity starts, load your rules with `rulebook`.
 </div>
 <div class="paragraph">
 <p>The first four lines come from <code>rules.py where</code>, which reports the stores and the routing policy at
-any time. The policy text is <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rulebook/assets/routing.md"><code>routing.md</code></a>; this page does
+any time. The policy text is <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/assets/routing.md"><code>routing.md</code></a>; this page does
 not copy it. If a store is missing, the block says so, and the agent tells you once. After the block comes
 one line on another subject: how to wait for a long command or a GitHub check without a loop.</p>
 </div>
@@ -1057,20 +1042,20 @@ you.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>: the twelve types, strength,
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>: the twelve types, strength,
 scope, precedence, lifecycle and the note format.</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rulebook/references/commands.md"><code>commands.md</code></a>: every <code>rules.py</code> command and its
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/references/commands.md"><code>commands.md</code></a>: every <code>rules.py</code> command and its
 exit codes.</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rule-learner/references/recognition-cues.md"><code>recognition-cues.md</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rule-learner/references/approval-card.md"><code>approval-card.md</code></a>: how statements become
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-learner/references/recognition-cues.md"><code>recognition-cues.md</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-learner/references/approval-card.md"><code>approval-card.md</code></a>: how statements become
 candidates, and what the card looks like.</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/rule-steward/references/langfuse.md"><code>langfuse.md</code></a>: the settings, and how usage is
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-steward/references/langfuse.md"><code>langfuse.md</code></a>: the settings, and how usage is
 counted.</p>
 </li>
 </ul>
@@ -1105,8 +1090,7 @@ set (or it runs in the vault); a repository&#8217;s rules need no setting.</p>
 <div class="paragraph">
 <p>The rule skills change through a pull request here, like any skill. Your rules change through the
 rule skills, never by editing a skill: agents never edit skills, and a rule that should become
-company practice goes through a <code>skill-change</code> note
-(<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/vault-conventions/SKILL.md#staging"><code>vault-conventions</code> → Staging</a>).</p>
+company practice goes through a <code>skill-change</code> note, which a person brings into skillery.</p>
 </div>
 </div>
 </div>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Navigator — see where the work stands :: Skillery</title>
     <link rel="prev" href="index.html">
-    <link rel="next" href="../meaningfy-consulting/index.html">
+    <link rel="next" href="../meaningfy-core/index.html">
     <meta name="generator" content="Antora 3.1.14">
     <link rel="stylesheet" href="../../../_/css/site.css">
     <link rel="stylesheet" href="../../../_/css/site-overrides.css">
@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -843,12 +828,11 @@ that <code>meaningfy-release</code> has not been loaded.</p>
 <h2 id="workflows-and-phases"><a class="anchor" href="#workflows-and-phases"></a>Workflows and phases</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Navigator follows nine workflows, each kept as a file in the skill that owns it: EPIC shaping
+<p>Navigator follows seven workflows, each kept as a file in the skill that owns it: EPIC shaping
 (<code>epic-planning</code>), EPIC delivery (<code>epic-delivery</code>), architecting (<code>architecture</code>), conceptual modelling
-(<code>conceptual-modelling</code>), release (<code>meaningfy-release</code>), DevOps (<code>infrastructure-operations</code>),
-sales (<code>sales-operations</code>, provisional), documentation (<code>technical-writing</code>: inventory, write,
-verify, cold-read, publish) and contract (<code>contract-practice</code>, provisional, with no gates until the
-contract repository adds its own). Loading <code>technical-writing</code> in the middle of a build shows
+(<code>conceptual-modelling</code>), release (<code>meaningfy-release</code>), DevOps (<code>infrastructure-operations</code>)
+and documentation (<code>technical-writing</code>: inventory, write,
+verify, cold-read, publish). Loading <code>technical-writing</code> in the middle of a build shows
 <em>documentation</em>; loading <code>epic-delivery</code> or <code>openspec-apply-change</code> shows the build again. EPIC
 shaping has the phases explore, variants, decide, propose, design and revise; EPIC delivery has
 ready, apply, accept and archive; its variant <code>brownfield</code> (tasks and no design) has apply, accept and
@@ -1055,7 +1039,7 @@ that disagree on the mode, keep the repository strict: the safe side stays.</p>
 <p>A repository whose files live elsewhere changes a glob with <code>extends</code>. The merge is shallow: a field
 you give replaces the whole field of the default. To move the use-case glob, give the full <code>gates</code>
 object, not only the one glob (copy <code>gates</code> from the
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/architecture/assets/workflows/architecting.workflow.json">default file</a> and change the one glob):</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/architecture/assets/workflows/architecting.workflow.json">default file</a> and change the one glob):</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1320,7 +1304,7 @@ exists and is not empty; nobody reads what it says.</p>
 </div>
 <div class="paragraph">
 <p>Navigator does not read the repository&#8217;s merge policy, the <code>merge-on:</code> and <code>ci-lanes:</code> line in
-<code>AGENTS.md</code> or a rule (<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).
+<code>AGENTS.md</code> or a rule (<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).
 It sees a <code>gh pr merge</code> and moves the phase; it neither waits for CI nor checks the pasted gate
 result. Those checks belong to the merge command of the stage loop and its script,
 <code>merge-ready.sh</code>. One gap remains: the <code>apply</code> phase&#8217;s criterion still names green CI before the
@@ -1358,7 +1342,7 @@ to loose, or try strict in a loose one (the default). The next session follows t
 <div class="sectionbody">
 <div class="paragraph">
 <p>Four rules hold a session&#8217;s agents to their role. What a role is, and which agent plays it, is the
-inventory of <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/SKILL.md"><code>guardrails</code></a> (<code>assets/role-inventory.json</code>); Navigator
+inventory of <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails/SKILL.md"><code>guardrails</code></a> (<code>assets/role-inventory.json</code>); Navigator
 only applies it. The rules run in this order on every tool call:</p>
 </div>
 <div class="olist arabic">
@@ -1510,7 +1494,7 @@ loose mode for the session, or, by default, no workflow file naming <code>"mode"
 </div>
 <nav class="pagination">
   <span class="prev"><a href="index.html">meaningfy-navigator</a></span>
-  <span class="next"><a href="../meaningfy-consulting/index.html">meaningfy-consulting</a></span>
+  <span class="next"><a href="../meaningfy-core/index.html">meaningfy-core</a></span>
 </nav>
 </article>
   </div>

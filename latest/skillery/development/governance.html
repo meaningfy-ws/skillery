@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -808,7 +793,7 @@ number or a list it needs is a data file in the owning skill&#8217;s <code>asset
 <li>
 <p><strong>A requirement has an id in the catalogue.</strong> The meta principle, R1, R2 and the skill, bundle,
 core, system, check and linter requirements are listed once, with their ids, in
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/assets/requirements.yaml"><code>requirements.yaml</code></a>; a doc or a check cites
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails/assets/requirements.yaml"><code>requirements.yaml</code></a>; a doc or a check cites
 the id and never restates the rule (<a href="token-economy.html" class="xref page"><code>token-economy.adoc</code></a>).</p>
 </li>
 </ol>
@@ -831,12 +816,8 @@ come from the role inventory (<code>skills/guardrails/assets/role-inventory.json
 <h2 id="validation-as-guardrail"><a class="anchor" href="#validation-as-guardrail"></a>Validation as guardrail</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A repo this method produces validates itself (see <code>tools/repo_lint</code>). The checks are the
-<code>ALL_CHECKS</code> list in <code>tools/repo_lint/lint.py</code>: among them <code>bundles.yaml</code>↔dirs consistency,
-strict-YAML frontmatter with <code>name</code>==dir, declared facets, no broken navigational links, skill
-size, rendered bundle files in sync with <code>bundles.yaml</code> (<code>bundle_gates</code>), agents conforming to
-<a href="agent-template.html" class="xref page"><code>agent-template.adoc</code></a> (<code>agent_conformance</code>) and a complete documentation
-register (<code>doc_register_complete</code>). Run it in CI. The validator is the reusable guardrail — adopt it alongside this spec.</p>
+<p>A repo this method produces validates itself: the checks are the <code>ALL_CHECKS</code> list in
+<code>tools/repo_lint/lint.py</code>. Adopt that validator alongside this method.</p>
 </div>
 <div class="sect2">
 <h3 id="adding-a-check"><a class="anchor" href="#adding-a-check"></a>Adding a check</h3>
@@ -861,8 +842,7 @@ per planted defect; <code>tests/test_lint_fixtures.py</code> runs it, so a row n
 </ul>
 </div>
 <div class="paragraph">
-<p>Spec: <code>openspec/specs/lint-contract/spec.md</code> after archive;
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/openspec/changes/archive/2026-12-15-lint-contract/design.md#the-check-contract"><code>design.md</code></a> until then.</p>
+<p>Spec: <code>openspec/specs/lint-contract/spec.md</code>.</p>
 </div>
 </div>
 </div>
@@ -871,27 +851,9 @@ per planted defect; <code>tests/test_lint_fixtures.py</code> runs it, so a row n
 <h2 id="beyond-verification"><a class="anchor" href="#beyond-verification"></a>Beyond verification</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><code>make validate</code> is <strong>verification</strong> (built right). For a prompt corpus, add <strong>validation</strong> (right
-thing built): a trigger-precision probe set (do skills fire when intended, without colliding with
-external neighbours?) and an end-to-end bootstrap walk on a scratch repo. Prefer <strong>noun/artifact-
-anchored</strong> skill descriptions for any skill that sits near an external one, to keep triggers crisp.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="known-limits"><a class="anchor" href="#known-limits"></a>Known limits</h2>
-<div class="sectionbody">
-<div class="ulist">
-<ul>
-<li>
-<p>The validator cannot detect drift in <strong>external</strong> skills (renamed/removed upstream) — keep a
-documented mandatory-dependency list and check it on adoption.</p>
-</li>
-<li>
-<p>Semantic de-duplication is assisted-manual (a candidate report + a single-authority sign-off
-matrix), not fully automated.</p>
-</li>
-</ul>
+<p><code>make validate</code> shows that a skill is built right, not that it is the right thing: that takes trigger
+probes and use on real work. The validator does not see drift in <strong>external</strong> skills (renamed or removed
+upstream), and finds duplicated facts only partly; review does the rest.</p>
 </div>
 </div>
 </div>

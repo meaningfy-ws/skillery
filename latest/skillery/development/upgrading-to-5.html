@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -865,7 +850,7 @@ Passed when this exits 0:</p>
 <li>
 <p><strong>If <code>.claude/memory/epics/</code> exists,</strong> move work in flight to <code>openspec/changes/</code> and kept
 requirements to <code>openspec/specs/</code>
-(<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/references/modernizing-existing-projects.md#2-plan-least-risk-first">order of a modernisation</a>).
+(<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/references/modernizing-existing-projects.md#2-plan-least-risk-first">order of a modernisation</a>).
 Passed when the folder is gone.</p>
 </li>
 <li>
@@ -873,7 +858,7 @@ Passed when the folder is gone.</p>
 <code>/plugin marketplace remove meaningfy-skillery</code>,
 <code>/plugin marketplace add meaningfy-ws/skillery#releases</code>, then install <code>meaningfy-core</code>,
 <code>meaningfy-building</code> and <code>meaningfy-architecture</code>. The <a href="../environment/opencode-retired.html" class="xref page">retired second CLI</a> has not been supported since 3.25.0.
-Passed when <code>/plugin</code> shows a 5.x release for each bundle.</p>
+Passed when <code>/plugin</code> shows release 5.0.0 or later for each bundle.</p>
 </li>
 <li>
 <p>Continue with <a href="#from-3-x">3.x</a>.</p>
@@ -887,7 +872,7 @@ Passed when <code>/plugin</code> shows a 5.x release for each bundle.</p>
 <ol class="arabic">
 <li>
 <p><strong>If the project uses Poetry,</strong> move it to uv
-(<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/references/config-files.md#migrating-an-existing-repos-pyprojecttoml">full instructions</a>):</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/references/config-files.md#migrating-an-existing-repos-pyprojecttoml">full instructions</a>):</p>
 <div class="olist loweralpha">
 <ol class="loweralpha" type="a">
 <li>
@@ -902,7 +887,7 @@ Passed when <code>/plugin</code> shows a 5.x release for each bundle.</p>
 </li>
 <li>
 <p>switch your <code>Makefile</code>, CI and <code>Dockerfile</code> to uv, using the
-<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates">templates</a>; running the scaffold again does not
+<a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates">templates</a>; running the scaffold again does not
 change files you already have.</p>
 </li>
 </ol>
@@ -957,7 +942,7 @@ Keep those two lines.</p>
 <p><strong>Add what is missing.</strong> Run the same command with <code>--skip-existing</code> in place of <code>--dry-run</code>. It
 writes the files you lack and changes none you have, so complete the <code>Makefile</code>, <code>pyproject.toml</code> and
 <code>.gitignore</code> by hand from the
-<a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/root">templates</a>:</p>
+<a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates/root">templates</a>:</p>
 <div class="ulist">
 <ul>
 <li>
@@ -1028,7 +1013,7 @@ although the 4.5.0 changelog entry can be read that way: that check belongs to s
 <ol class="loweralpha" type="a">
 <li>
 <p>Update the skills and the <code>skillery-roadmap</code> generator together (see its
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/tools/roadmap/README.md">README</a>).</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/tools/roadmap/README.md">README</a>).</p>
 </li>
 <li>
 <p>Delete <code>docs/development/roadmap.md</code>, and stop passing <code>--format</code>.</p>
@@ -1055,7 +1040,7 @@ also states.</p>
 <p><strong>Bring the pins up:</strong> in the <code>Makefile</code>, set <code>QUALITY_VERSION</code> to the newest skillery release, as the
 template&#8217;s <code>Makefile.tmpl</code> has it in that release, and <code>OPENSPEC_VERSION = 2.4.2</code>, then
 <a href="#move-to-openspec-2-4-2">move to OpenSpec 2.4.2</a>. Compare <code>AGENTS.md</code> with the
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">template</a>, then give it the
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">template</a>, then give it the
 line <code>&lt;!-- meaningfy-template-version: 3.1.0 --&gt;</code>
 (<a href="#what-changed-in-the-agents-md-template">what changed</a>). Passed when <code>make check-setup</code> is silent.</p>
 </li>
@@ -1073,7 +1058,7 @@ its menu and page layout.</p>
 <li>
 <p><strong>Set up Node 22 in your CI workflow,</strong> which running the scaffold again leaves as it was. Copy the
 step that does so, before <code>make validate-spine</code>, from the
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">template</a>.
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">template</a>.
 Passed when the spec check runs on your pull request.</p>
 </li>
 <li>
@@ -1245,8 +1230,8 @@ here too.</p>
 <a href="#move-to-openspec-2-4-2">move to OpenSpec 2.4.2</a>, and bring <code>AGENTS.md</code> up to the template.</p>
 </li>
 <li>
-<p>If you have <code>development-style.toml</code>, which is no longer read from 6.0.0, follow <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml">the steps of the move to <code>skillery-conf.toml</code></a>
-with <code>-a doc-only</code>, from a later 5.x release than 5.5.2. Done when that file is gone and <code>make check-style</code> passes.</p>
+<p>Recommended, not required: if you have <code>development-style.toml</code>, follow <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml">the steps of the move to <code>skillery-conf.toml</code></a>
+with <code>-a doc-only</code>, from a later release than 5.5.2. Done when that file is gone and <code>make check-style</code> passes.</p>
 </li>
 <li>
 <p>Passed when <code>make check-bindings</code>, <code>make validate-spine</code>, <code>make check-specs</code> and
@@ -1305,7 +1290,7 @@ your project. They are fixed after 5.3.0: run <code>scaffold.sh</code> again wit
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-bindings</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Quality profile (<code>quality-profile.toml</code>; a later 5.x release records it in <code>skillery-conf.toml</code>, only where it differs from the default)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Quality profile (<code>quality-profile.toml</code>; a release later than 5.5.2 records it in <code>skillery-conf.toml</code>, only where it differs from the default)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the chosen tier says which checks block, which only report and which are off</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Is the project really enforcing what its tier promises?</p></td>
@@ -1509,8 +1494,8 @@ your project. They are fixed after 5.3.0: run <code>scaffold.sh</code> again wit
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">One settings file, <code>skillery-conf.toml</code>, in place of <code>development-style.toml</code> and <code>quality-profile.toml</code> (from a later 5.x release than 5.5.2; follow <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml">the steps of the move</a>)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">optional in 5.x: the old files are read through every 5.x release, and no longer from 6.0.0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One settings file, <code>skillery-conf.toml</code>, in place of <code>development-style.toml</code> and <code>quality-profile.toml</code> (from a later release than 5.5.2; follow <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml">the steps of the move</a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional, recommended: the old files are still read while there is no <code>skillery-conf.toml</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the settings are in one place, and only what differs from a default is written down</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Which settings of this project are not the defaults?</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">neither old file is left, and <code>make check-style check-profile</code> passes; with every setting at its default there is no <code>skillery-conf.toml</code> either</p></td>
@@ -1530,7 +1515,7 @@ your project. They are fixed after 5.3.0: run <code>scaffold.sh</code> again wit
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-fit</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Critical tier (<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Critical tier (<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the two checks above block, and surviving mutants must be dealt with</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Is this held to the standard a critical system needs?</p></td>
@@ -1579,21 +1564,21 @@ your project. They are fixed after 5.3.0: run <code>scaffold.sh</code> again wit
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-artefacts</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use case pages on the docs site (copy the docs and docs-workflow <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates">templates</a>; copy all of them, or the site build fails)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use case pages on the docs site (copy the docs and docs-workflow <a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates">templates</a>; copy all of them, or the site build fails)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">one readable page per use case</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">What can the system do, for readers outside the code?</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make build-docs</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Current <a href="https://github.com/meaningfy-ws/skillery/tree/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/openspec-schema/meaningfy">proposal templates</a> (copy over <code>openspec/schemas/meaningfy/</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current <a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/openspec-schema/meaningfy">proposal templates</a> (copy over <code>openspec/schemas/meaningfy/</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">new proposals ask for the kind of change, the success measure and the demo</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Why this change, and how will we know it worked?</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate-spine</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Light CI job <code>lint</code> (from the <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">CI template</a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Light CI job <code>lint</code> (from the <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">CI template</a>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">about a minute of checks on every pull request</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Is anything obviously broken?</p></td>

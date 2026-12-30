@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
@@ -709,7 +694,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <div class="sectionbody">
 <div class="paragraph">
 <p>A closed allowlist. Any other field fails the validator. The machine-readable contract is
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/guardrails/assets/schemas/agent.schema.yaml"><code>agent.schema.yaml</code></a>; this table explains it.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails/assets/schemas/agent.schema.yaml"><code>agent.schema.yaml</code></a>; this table explains it.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -773,7 +758,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>metadata</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">in practice yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the six catalogue facets, as for skills (vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/facets.yaml"><code>../facets.yaml</code></a>). A change to <code>metadata</code> only is not behavioural and needs no new Gherkin scenario</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the six catalogue facets, as for skills (vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/facets.yaml"><code>../facets.yaml</code></a>). A change to <code>metadata</code> only is not behavioural and needs no new Gherkin scenario</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">anything else (<code>bundle</code>, <code>primary</code>, <code>permissionMode</code>, <code>memory</code>, <code>maxTurns</code>, &#8230;&#8203;)</p></td>
@@ -841,9 +826,9 @@ agent file under this standard is the worker.</p>
 <ul>
 <li>
 <p><strong>Persona form.</strong> The role line is <code>You are **&lt;Persona&gt; the &lt;role&gt;**.</code> and the description starts
-with the same <code>&lt;Persona&gt; the &lt;role&gt;</code> phrase, for example "Tolic the lawyer". <code>&lt;Persona&gt;</code> is one
+with the same <code>&lt;Persona&gt; the &lt;role&gt;</code> phrase, for example "Ana the architect". <code>&lt;Persona&gt;</code> is one
 capitalised ASCII word, without diacritics. The persona lives only in the text: the file and
-dispatch name stay the role (<code>agents/lawyer.md</code>, <code>name: lawyer</code>), and skill names never carry a
+dispatch name stay the role (<code>agents/system-architect.md</code>, <code>name: system-architect</code>), and skill names never carry a
 persona. The agents are listed in the roster of
 <a href="../architecture/index.html#agent-roster" class="xref page">the architecture page</a>.</p>
 </li>
@@ -863,8 +848,7 @@ and its <code>disallowedTools</code> do not deny it; it follows <code>guardrails
 <strong>Refuses</strong> line names whom it delegates a job to, preferring a read-only subagent for a survey or
 a check. A subagent does not inherit its parent&#8217;s <code>disallowedTools</code>, so an agent with
 <code>disallowedTools</code> scopes <code>Agent</code> (e.g. <code>Agent(adversarial-reader)</code>) or denies it. <code>Agent</code> stays
-unscoped unless a refusal needs it. The
-<code>lawyer</code> scopes it to <code>Explore</code>, <code>verifier</code> and the adversarial reader.</p>
+unscoped unless a refusal needs it.</p>
 </li>
 <li>
 <p><strong>A lead loads its primary skill first.</strong> A lead is the main session, and preloaded skills emit no
@@ -874,7 +858,7 @@ else, so the session&#8217;s workflow is shown."</p>
 <li>
 <p><strong>Material lives outside.</strong> Material a worker works from (contracts, infrastructure definitions)
 stays in its own repository, with its own rules in that repository&#8217;s <code>AGENTS.md</code> and docs; how a
-worker operates such a repository is the <a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>
+worker operates such a repository is the <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>
 skill. Neither the agent file nor its skills copy the repository&#8217;s rules. No configuration file
 names the repository: the agent&#8217;s <strong>Input</strong> does.</p>
 </li>

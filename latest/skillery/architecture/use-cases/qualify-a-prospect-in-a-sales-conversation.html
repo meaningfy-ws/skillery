@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,7 +682,7 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Qualify a prospect in a sales conversation: against a commercial structure, the domain and readiness to buy.</p>
+<p>Qualify a prospect in a sales conversation: against a commercial structure, the domain and readiness to buy. The method, <code>sales-qualification</code>, is in the plugin <code>meaningfy-sales</code> of the marketplace <code>vaultsmith</code>, whose repository is private.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> a sales conversation with a prospect is under way or just ended</p>
@@ -739,8 +724,7 @@ the sales team and the sales assistant.</p>
 <p>The next activity in Odoo.</p>
 </li>
 <li>
-<p>Planned: the agent and its skill (<code>add-commercial-chain</code>), reading the commercial structure
-(UC-W12).</p>
+<p>Not built, and not planned in skillery: an agent for it, reading the commercial structure (UC-W12).</p>
 </li>
 </ul>
 </div>
@@ -749,10 +733,6 @@ the sales team and the sales assistant.</p>
 </div>
 <div class="ulist">
 <ul>
-<li>
-<p>Planned: Gherkin scenarios built from recorded conversations, and an outcome suite under
-<code>tests/evals/meaningfy-sales/</code> (<code>add-commercial-chain</code>).</p>
-</li>
 <li>
 <p>The recorded next step matches the readiness stage named (checked by reading).</p>
 </li>
@@ -771,10 +751,10 @@ becomes a Defect issue; it ends as a change to the qualification guidance or an 
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Assessment after the conversation: planned (<code>add-commercial-chain</code>).</p>
+<p>Assessment after the conversation: not planned in skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 <li>
-<p>Live support during the conversation: planned (<code>add-commercial-chain</code>).</p>
+<p>Live support during the conversation: not planned in skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 </ol>
 </div>
@@ -815,7 +795,7 @@ assistant (UC-W7)?</p>
 <p><strong>GIVEN</strong> The notes or the transcript of the conversation exist, and the prospect is in Odoo. The commercial
 structure (UC-W12) gives the offer to qualify against; until it exists, the agent uses the services
 catalogue <code>docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc</code> and the engagement stages in
-<code>skills/semantic-consulting-coach/references/engagement-lifecycle.md</code>.</p>
+the engagement lifecycle of <code>semantic-consulting-coach</code> (plugin <code>meaningfy-consulting</code>).</p>
 </li>
 <li>
 <p><strong>WHEN</strong> 1. The salesperson gives the notes or the transcript and names the prospect.</p>

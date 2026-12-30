@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,7 +682,7 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Proposals and formal offers from client requirements, standard or bespoke: an assistant that asks the right questions and leads to a sendable PDF in company style, or a simpler proposal email. The <code>proposal-writer</code> agent drafts the proposal or email; the company-style PDF is not built yet.</p>
+<p>Proposals and formal offers from client requirements, standard or bespoke: an assistant that asks the right questions and leads to a sendable PDF in company style, or a simpler proposal email. The <code>proposal-writer</code> agent drafts the proposal or email; the company-style PDF is not built yet. The agent and the skills named here are in the plugins <code>meaningfy-sales</code> and <code>meaningfy-consulting</code> of the marketplace <code>vaultsmith</code>, whose repository is private.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> a client states requirements and asks for an offer</p>
@@ -737,7 +722,7 @@ drafting (UC-W16) and sending anything to the client.</p>
 <p>The open-questions list with recommended answers.</p>
 </li>
 <li>
-<p>Planned: the company-style PDF rendered from the draft (<code>add-commercial-chain</code>).</p>
+<p>Not built, and not planned in skillery: the company-style PDF rendered from the draft.</p>
 </li>
 </ul>
 </div>
@@ -747,13 +732,10 @@ drafting (UC-W16) and sending anything to the client.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><code>tests/features/agents/proposal-writer.feature</code>: the return and refusal scenarios.</p>
+<p>The scenarios of the agent are kept in <code>vaultsmith</code>.</p>
 </li>
 <li>
 <p>The draft names its scope boundary, its estimate range and its assumptions (checked by reading).</p>
-</li>
-<li>
-<p>Planned: an outcome suite under <code>tests/evals/meaningfy-sales/</code> (<code>evaluate-catalogue</code>).</p>
 </li>
 </ul>
 </div>
@@ -771,14 +753,14 @@ file. Accepted proposals are kept as examples for the PDF template slice.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Draft a proposal or email from stated requirements: released (<code>proposal-writer</code>,
-<code>proposal-writing</code>, <code>estimation</code>, <code>executive-communication</code>).</p>
+<p>Draft a proposal or email from stated requirements: served by <code>vaultsmith</code>, not by skillery
+(<code>proposal-writer</code>, <code>proposal-writing</code>, <code>estimation</code>).</p>
 </li>
 <li>
-<p>Decision Phase offers: released (<code>decision-package</code>).</p>
+<p>Decision Phase offers: served by <code>vaultsmith</code>, not by skillery (<code>decision-package</code>).</p>
 </li>
 <li>
-<p>The company-style PDF: planned (<code>add-commercial-chain</code>).</p>
+<p>The company-style PDF: not planned in skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 </ol>
 </div>
@@ -792,7 +774,7 @@ the PDF slice.</p>
 <div class="ulist">
 <ul>
 <li>
-<p>Which PDF toolchain and template carry the company style (LaTeX on Overleaf, as UC-W16, or another)?</p>
+<p>Which PDF toolchain and template carry the company style (LaTeX, as UC-W16, or another)?</p>
 </li>
 <li>
 <p>Who may approve a price: the owner only, or the salesperson within a band?</p>

@@ -123,9 +123,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -137,28 +134,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -360,9 +348,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -696,7 +681,8 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Vault work with a renamed structure ("not projects but works/tasks"); colleagues' local variations anchored in one shared spine.</p>
+<p>Vault work with a renamed structure ("not projects but works/tasks"); colleagues' local variations anchored in one shared spine. The <code>vault-*</code> skills named here are in the
+plugin <code>vaultsmith</code>, whose repository is private. The rule skills of skillery also work in a vault; they serve UC-W18.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> the colleague opens a work session in the vault</p>
@@ -739,14 +725,10 @@ standing files; read by the colleague and by the next <code>vault-resume</code>.
 colleague sets <code>memory: common</code>.</p>
 </li>
 <li>
-<p>Staged notes and <code>kind: skill-change</code> notes in <code>00 Inbox/proposed/</code>; read by the colleague, and by
-the skillery maintainers when a person opens the pull request.</p>
+<p>Staged notes and <code>kind: skill-change</code> notes in <code>00 Inbox/proposed/</code>; read by the colleague.</p>
 </li>
 <li>
 <p>The vault&#8217;s <code>AGENTS.md</code> and per-CLI permission settings; read by every vault skill at run time.</p>
-</li>
-<li>
-<p>Planned: the colleague&#8217;s local variation file over the shared spine (<code>add-vault-local-config</code>).</p>
 </li>
 </ul>
 </div>
@@ -756,14 +738,7 @@ the skillery maintainers when a person opens the pull request.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><code>tests/trigger_probes.yaml</code>: a positive probe for each of the nine <code>vault-*</code> skills and near-miss
-probes between <code>vault-promote</code>, <code>vault-tidy</code> and <code>vault-conventions</code>.</p>
-</li>
-<li>
-<p>The final check of <code>vault-setup</code> reports each prerequisite as present or missing.</p>
-</li>
-<li>
-<p>Planned: an outcome suite under <code>tests/evals/vault-assistant/</code> (<code>evaluate-catalogue</code>).</p>
+<p>Kept in <code>vaultsmith</code>.</p>
 </li>
 </ul>
 </div>
@@ -771,9 +746,7 @@ probes between <code>vault-promote</code>, <code>vault-tidy</code> and <code>vau
 <p><strong>Feedback Loop:</strong></p>
 </div>
 <div class="paragraph">
-<p>Friction the colleague meets becomes a <code>kind: skill-change</code> note in <code>00 Inbox/proposed/</code>; a person
-turns it into a Defect issue or a skillery pull request against the owning <code>vault-*</code> skill. A miss in
-triggering becomes a probe row in <code>tests/trigger_probes.yaml</code>.</p>
+<p>A fault of a <code>vault-*</code> skill is fixed in <code>vaultsmith</code>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Slices:</strong></p>
@@ -781,15 +754,8 @@ triggering becomes a probe row in <code>tests/trigger_probes.yaml</code>.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>The shared spine: setup, conventions, the work lifecycle, resume, capture, promote and tidy:
-released (the nine <code>vault-*</code> skills in <code>vault-assistant</code>).</p>
-</li>
-<li>
-<p>The renamed structure, works and tasks instead of projects: planned (<code>add-vault-local-config</code>, to
-confirm).</p>
-</li>
-<li>
-<p>Colleagues' local variations anchored in the shared spine: planned (<code>add-vault-local-config</code>).</p>
+<p>The shared spine (setup, conventions, the work lifecycle, resume, capture, promote and tidy), its
+structure and its local variations: served by <code>vaultsmith</code>, not by skillery.</p>
 </li>
 </ol>
 </div>
@@ -797,23 +763,8 @@ confirm).</p>
 <p><strong>Open Points:</strong></p>
 </div>
 <div class="paragraph">
-<p><strong>Confidence:</strong> medium. Slice 1 restates the released skills; slices 2 and 3 extrapolate from one
-line of the brief, and the skills still use "projects" throughout.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>Does "works and tasks, not projects" rename <code>01 Projects/</code> and the project files for every vault,
-or is it one colleague&#8217;s local name for the same shape?</p>
-</li>
-<li>
-<p>What may a colleague vary locally (folder names, kinds, templates, write rules), and what is fixed by
-the spine?</p>
-</li>
-<li>
-<p>Is the rename part of <code>add-vault-local-config</code>, or a change of its own?</p>
-</li>
-</ul>
+<p><strong>Confidence:</strong> medium. The steps restate the vault skills as skillery last shipped them (5.6.0); folder
+names and note kinds are `vaultsmith&#8217;s to change.</p>
 </div>
 </div>
 </div>

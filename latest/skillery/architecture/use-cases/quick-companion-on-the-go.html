@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,7 +682,7 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Quick companion on the go: at a conference, pick a type of companion, get tasks done, save results to one or more memories, or a quick note to the vault. Only vault capture exists.</p>
+<p>Quick companion on the go: at a conference, pick a type of companion, get tasks done, save results to one or more memories, or a quick note to the vault. Only vault capture exists, and not in skillery: <code>vault-capture</code> is in the plugin <code>vaultsmith</code>, whose repository is private.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> the owner needs help with a task on the move, for example at a conference</p>
@@ -749,7 +734,7 @@ and planning (UC-W4).</p>
 <div class="ulist">
 <ul>
 <li>
-<p><code>tests/trigger_probes.yaml</code>: the <code>vault-capture</code> probe.</p>
+<p>For <code>vault-capture</code>: kept in <code>vaultsmith</code>.</p>
 </li>
 <li>
 <p>Planned: <code>tests/features/agents/companion.feature</code> (<code>add-personal-assistants</code>).</p>
@@ -769,8 +754,8 @@ scenario row in its feature file. Friction met inside the vault becomes a <code>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Filing pasted notes into a work&#8217;s files: released (<code>vault-capture</code> in <code>vault-assistant</code>), at a
-workstation that reaches the vault.</p>
+<p>Filing pasted notes into a work&#8217;s files, at a workstation that reaches the vault: served by
+<code>vault-capture</code> in <code>vaultsmith</code>, not by skillery.</p>
 </li>
 <li>
 <p>Kinds of companion on a mobile runtime: planned (<code>add-personal-assistants</code>, with the runtime from

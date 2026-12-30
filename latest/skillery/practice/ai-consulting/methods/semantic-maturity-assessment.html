@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../../development/external-dependencies.html">External-dependency register</a>
@@ -718,10 +703,10 @@ versus other building blocks.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p><strong>No skill in this repo owns semantic-maturity assessment today.</strong> A search of every skill under
-<code>skills/</code> for maturity, scoring, or assessment-rubric content found none. <code>decision-package</code> is
-explicit that its own flow is not one ("the package is the output of a structured flow, not a
-maturity assessment or open-ended discovery", see
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/decision-package/SKILL.md"><code>skills/decision-package/SKILL.md</code></a>), and the
+<code>skills/</code> for maturity, scoring, or assessment-rubric content found none. <code>decision-package</code> (in the
+plugin <code>meaningfy-consulting</code> of the marketplace <code>vaultsmith</code>, whose repository is private) is
+explicit that its own flow is not one (the package is the output of a structured flow, not a
+maturity assessment or open-ended discovery), and the
 <a href="../../ai-sales/services/semantic-ontology-modelling.html" class="xref page">modelling / ontology</a> service page has no
 scoring step of its own to fall back on either.</p>
 </div>
@@ -731,8 +716,8 @@ scoring step of its own to fall back on either.</p>
 <h2 id="where-it-would-fit"><a class="anchor" href="#where-it-would-fit"></a>Where it would fit</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>If this technique existed, it would slot into <code>discovery-flow.md</code>'s option-framing step (see
-<a href="https://github.com/meaningfy-ws/skillery/blob/37c8ef1355d88b00b711472b6e4f918f151c8452/skills/decision-package/references/discovery-flow.md#4-option-framing">§4</a>) and
+<p>If this technique existed, it would slot into the option-framing step (§4) of the discovery flow of
+<code>decision-package</code> and
 <a href="../advisory-runbook.html" class="xref page"><code>advisory-runbook.adoc</code></a>'s step 4, giving the recommendation a specific score
 for how fragmented a client&#8217;s shared vocabulary is instead of a qualitative read.
 <a href="../consulting-dod.html" class="xref page"><code>consulting-dod.adoc</code></a> would still need it written before a scored engagement&#8217;s

@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,7 +682,7 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Planning across horizons: daily grooming, weekly, monthly, quarterly, a life planner "including how I want to die". Day and week exist today. <code>vault-planning</code> now plans and reviews the year, quarter, month and week; the life horizon is not built.</p>
+<p>Planning across horizons: daily grooming, weekly, monthly, quarterly, a life planner "including how I want to die". Skillery no longer serves it: <code>vault-planning</code> (year, quarter, month and week) and <code>vault-daily</code> (the day) are in the plugin <code>vaultsmith</code>, whose repository is private. The life horizon is not built.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> a planning moment comes due: the day, week, month, quarter or a life review</p>
@@ -748,11 +733,10 @@ filing work sessions (UC-W1), and creating work folders (<code>vault-project</co
 <div class="ulist">
 <ul>
 <li>
-<p><code>tests/trigger_probes.yaml</code>: the <code>vault-planning</code> and <code>vault-daily</code> probes.</p>
+<p>For <code>vault-planning</code> and <code>vault-daily</code>: kept in <code>vaultsmith</code>.</p>
 </li>
 <li>
-<p>Planned: <code>tests/features/agents/planner.feature</code> (<code>add-personal-assistants</code>) and an outcome suite
-under <code>tests/evals/vault-assistant/</code> (<code>evaluate-catalogue</code>).</p>
+<p>Planned: <code>tests/features/agents/planner.feature</code> (<code>add-personal-assistants</code>).</p>
 </li>
 </ul>
 </div>
@@ -760,9 +744,8 @@ under <code>tests/evals/vault-assistant/</code> (<code>evaluate-catalogue</code>
 <p><strong>Feedback Loop:</strong></p>
 </div>
 <div class="paragraph">
-<p>The review session is the loop: misses and their reasons feed the next plan. Friction with the method
-becomes a <code>kind: skill-change</code> note in <code>00 Inbox/proposed/</code>, and a person opens the skillery pull
-request against <code>vault-planning</code> or <code>vault-daily</code>.</p>
+<p>The review session is the loop: misses and their reasons feed the next plan. A fault of
+<code>vault-planning</code> or <code>vault-daily</code> is fixed in <code>vaultsmith</code>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Slices:</strong></p>
@@ -770,11 +753,11 @@ request against <code>vault-planning</code> or <code>vault-daily</code>.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Year, quarter, month and week planning and review: released (<code>vault-planning</code> in
-<code>vault-assistant</code>).</p>
+<p>Year, quarter, month and week planning and review: served by <code>vault-planning</code> in <code>vaultsmith</code>, not
+by skillery.</p>
 </li>
 <li>
-<p>The day: released (<code>vault-daily</code> in <code>vault-assistant</code>).</p>
+<p>The day: served by <code>vault-daily</code> in <code>vaultsmith</code>, not by skillery.</p>
 </li>
 <li>
 <p>The life planner: planned (<code>add-personal-assistants</code>).</p>
@@ -789,7 +772,7 @@ request against <code>vault-planning</code> or <code>vault-daily</code>.</p>
 <p><strong>Open Points:</strong></p>
 </div>
 <div class="paragraph">
-<p><strong>Confidence:</strong> high for slices 1 and 2, which restate the released skills; low for the life planner
+<p><strong>Confidence:</strong> high for slices 1 and 2, which restate the skills as skillery last shipped them (5.6.0); low for the life planner
 and the agent.</p>
 </div>
 <div class="ulist">

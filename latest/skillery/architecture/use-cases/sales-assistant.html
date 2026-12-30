@@ -124,9 +124,6 @@
     <span class="nav-text">Business and operations</span>
 <ul class="nav-list">
   <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
-  </li>
-  <li class="nav-item" data-depth="3">
     <button class="nav-item-toggle"></button>
     <a class="nav-link" href="../../bundles/meaningfy-core/index.html">meaningfy-core</a>
 <ul class="nav-list">
@@ -138,28 +135,19 @@
   </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
-  </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
-  </li>
 </ul>
   </li>
-  <li class="nav-item" data-depth="3">
-    <button class="nav-item-toggle"></button>
-    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant</a>
-<ul class="nav-list">
-  <li class="nav-item" data-depth="4">
-    <a class="nav-link" href="../../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
   </li>
-</ul>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../bundles/vault-assistant/index.html">vault-assistant is removed</a>
   </li>
 </ul>
   </li>
@@ -361,9 +349,6 @@
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
-  </li>
-  <li class="nav-item" data-depth="2">
-    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
   </li>
   <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
@@ -697,7 +682,7 @@
 <p><strong>Brief Description:</strong></p>
 </div>
 <div class="paragraph">
-<p>Sales assistant: groom the CRM, keep accounts, write customised emails in a predefined style; "keeping track of what to tell whom". Served by the <code>sales-agent</code> and the five sales skills of <code>meaningfy-sales</code>.</p>
+<p>Sales assistant: groom the CRM, keep accounts, write customised emails in a predefined style; "keeping track of what to tell whom". Served by the <code>sales-agent</code> and the five sales skills of the plugin <code>meaningfy-sales</code>, in the marketplace <code>vaultsmith</code>, whose repository is private.</p>
 </div>
 <div class="paragraph">
 <p><strong>Trigger:</strong> an account needs attention, or the CRM needs grooming</p>
@@ -727,8 +712,8 @@ irreversible action taken by an agent.</p>
 </div>
 <div class="paragraph">
 <p>Deciding whether a new lead or partnership deserves attention (UC-W9), qualifying a prospect in a
-conversation (UC-W10), writing proposals (UC-W8), producing sales materials such as brochures and
-case studies (a separate project), and server deployment of the agent (a named follow-up).</p>
+conversation (UC-W10), writing proposals (UC-W8), and producing sales materials such as brochures and
+case studies (a separate project).</p>
 </div>
 <div class="paragraph">
 <p><strong>Artefacts:</strong></p>
@@ -758,11 +743,7 @@ re-read by the agent.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><code>tests/features/agents/sales-agent.feature</code>: the agent&#8217;s behaviour scenarios, run by hand per CLI.</p>
-</li>
-<li>
-<p><code>tests/test_sales_write_policy.py</code> and <code>tests/test_sales_assets.py</code>: the write policy and the
-run-note shape, checked in <code>make validate</code>.</p>
+<p>The agent&#8217;s scenarios and the checks of its write policy: kept in <code>vaultsmith</code>.</p>
 </li>
 <li>
 <p>After a session, the Odoo filter for open deals without a next activity returns nothing (checked
@@ -775,8 +756,7 @@ on the artefact).</p>
 </div>
 <div class="paragraph">
 <p>The salesperson writes a correction into the session note; the agent re-reads it the next day. A
-correction that repeats becomes a Defect issue and ends as a rule in the owning sales skill or a row
-in the Gherkin Examples table.</p>
+correction that repeats is fixed in <code>vaultsmith</code>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Slices:</strong></p>
@@ -784,15 +764,15 @@ in the Gherkin Examples table.</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Daily grooming from Claude Desktop with the scheduler: covered (<code>sales-operations</code> called by the
-scheduled tasks; see <code>docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc</code>).</p>
+<p>Daily grooming from Claude Desktop with the scheduler (<code>sales-operations</code> called by the scheduled
+tasks): served by <code>vaultsmith</code>, not by skillery.</p>
 </li>
 <li>
-<p>The interactive mode (account review and email drafting on request): covered (<code>sales-agent</code> in a
-human session).</p>
+<p>The interactive mode (account review and email drafting on request; <code>sales-agent</code> in a human
+session): served by <code>vaultsmith</code>, not by skillery.</p>
 </li>
 <li>
-<p>Server deployment (OpenClaw): planned as a named follow-up of <code>add-sales-bundle</code>, no change yet.</p>
+<p>Server deployment (OpenClaw): not planned in skillery; it belongs to <code>vaultsmith</code>.</p>
 </li>
 </ol>
 </div>
