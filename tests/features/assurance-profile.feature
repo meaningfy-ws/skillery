@@ -39,18 +39,24 @@ Feature: A project's assurance tier decides which checks block
   # test_profile_records_archetype_and_tier
   Scenario: One tier everywhere
     When a library is scaffolded with --assurance critical
-    Then quality-profile.toml says archetype "library" and tier "critical", the Makefile holds Critical's lists, and AGENTS.md names the Critical tier
+    Then the settings say archetype "library" and tier "critical", the Makefile holds Critical's lists, and AGENTS.md names the Critical tier
 
   # Proved by: tests/test_project_setup_templates.py::test_conflicting_flag_is_refused
   Scenario: An existing profile wins over a conflicting flag
-    Given the target holds a profile with tier "script"
+    Given the target's settings say tier "script"
     When the scaffold runs with --assurance standard
     Then the scaffold exits 2 naming both tiers and writes nothing
+
+  # Proved by: tests/test_project_setup_templates.py::test_default_tier_of_a_set_up_repository_wins
+  Scenario: The default tier of a set-up repository wins too
+    Given the target has the registry and no settings file
+    When the scaffold runs with --assurance critical
+    Then the scaffold exits 2 naming "standard" and "critical" and writes nothing
 
   # Proved by: tests/test_project_setup_templates.py::test_no_profile_for_doc_only_or_minimal
   Scenario: doc-only and minimal get no profile
     When a doc-only repository, or a --minimal one, is scaffolded without the flag
-    Then no quality-profile.toml is written and AGENTS.md has no tier line
+    Then no tier is written, no registry is installed and AGENTS.md has no tier line
 
   # Proved by: tests/test_conformance.py::test_agents_names_the_tier_of_the_settings
   Scenario: A Critical repository loses its settings file

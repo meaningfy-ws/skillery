@@ -75,11 +75,11 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
 
 ## 2. Stage 2: write only what differs, and say so
 
-- [ ] 2.1 Add `init` to the reader · D-7 · DEC-2 · DEC-3 · small 30
+- [x] 2.1 Add `init` to the reader · D-7 · DEC-2 · DEC-3 · small 30
   Files: `Q/skillery_conf.py`, `T/test_skillery_conf.py`
   Steps: write failing tests that all defaults write no file, that `low-code` writes `style` and one `setup` entry, that a Critical library writes `tier` and `archetype`, and that an existing file is refused; implement `init` on `compose`.
   Reuses: `compose`, `tier_of`. Impact: additions to a file of this change. Keep: `move`. Done when: `pytest tests/test_skillery_conf.py` passes.
-- [ ] 2.2 Read the settings with `show` in the scaffold · D-7 · small 25
+- [x] 2.2 Read the settings with `show` in the scaffold · D-7 · small 25
   Files: `skills/project-setup/scripts/scaffold.sh`, `T/test_project_setup_templates.py`, `T/features/assurance-profile.feature`
   Steps:
   1. In the feature, name the settings in the scenarios of "The profile file records the choice" and add "The default tier of a set-up repository wins too".
@@ -87,34 +87,34 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   3. Replace the three `sed` and `awk` reads by the `show` call of D-7, and remove the stop of DD-6 with its test.
   Reuses: `skillery_conf.py show`. Impact: `scaffold.sh` is called by `tools/setup_manifest.py` and the tests.
   Keep: the refusals of a differing `--style` or `--assurance`; the stop of DD-13 with its tests, for both generations. Done when: `pytest tests/test_project_setup_templates.py` passes.
-- [ ] 2.3 Write the settings with `init` in the scaffold · D-7 · DEC-2 · small 20
+- [x] 2.3 Write the settings with `init` in the scaffold · D-7 · DEC-2 · small 20
   Files: `skills/project-setup/scripts/scaffold.sh`, `T/test_project_setup_templates.py`, `T/test_development_style.py`
   Steps:
   1. Write failing tests: a default product has no settings file and `make check-all` passes; `--style low-code` writes `style` and one `setup` entry; `--assurance critical` on a library writes `tier` and `archetype`; a re-run with `--force` leaves the file as it was (`test_rerun_keeps_the_settings_file`).
   2. Call `init` where the two templates were rendered; name `skillery-conf.toml` in the two `AGENTS.md` lines (`scaffold.sh` lines 228 and 234), match only the prefix `- **Assurance tier:** <tier>` in the warning of line 734, with a failing test that a kept line naming the old file gets no warning, and name the new file in the assertion of `T/test_development_style.py` line 187; correct each existing test that expects an old file to expect the settings of D-2. Such a test still proves the style or the tier the scaffold recorded.
   Reuses: `skillery_conf.py init`. Impact: as 2.2.
   Keep: the decision id rule for a lighter style on Critical. Done when: `pytest tests/test_project_setup_templates.py tests/test_development_style.py tests/test_setup_manifest.py` passes.
-- [ ] 2.4 Delete the two old templates and correct the Makefile's help texts · D-7 · small 3
+- [x] 2.4 Delete the two old templates and correct the Makefile's help texts · D-7 · small 3
   Files: `skills/project-setup/assets/templates/root/development-style.toml.tmpl`, `skills/project-setup/assets/templates/root/quality-profile.toml.tmpl`, `skills/project-setup/assets/templates/root/Makefile.tmpl`
   Steps: delete both templates; in the `##` help texts that name an old file, name `skillery-conf.toml`.
   Reuses: none. Keep: every recipe line. Done when: `pytest tests/test_project_setup_templates.py` passes and a search of `skills/project-setup/assets/templates/root` for the two old names finds nothing.
-- [ ] 2.5 Name the new file in the two owning skills · D-9 · DEC-3 · small 0
+- [x] 2.5 Name the new file in the two owning skills · D-9 · DEC-3 · small 0
   Files: `skills/development-style/SKILL.md`, `skills/assurance-profile/SKILL.md`, `T/trigger_probes.yaml`
   Steps: in `development-style`, rewrite *The record* for D-2 and promotion steps 2 and 3 for D-9; in `assurance-profile`, name the new file in the description and the body; add one positive probe ("lower mutation to advisory in our skillery-conf.toml") and one near miss ("add a `[tool.ruff]` setting to pyproject.toml"); run `make skill-inventory`.
   Reuses: the present sections. Keep: every rule of both skills; the facets. Done when: `make lint` passes.
-- [ ] 2.6 Name both files where the style is read first · D-9 · small 0
+- [x] 2.6 Name both files where the style is read first · D-9 · small 0
   Files: `skills/epic-planning/SKILL.md`, `skills/epic-delivery/SKILL.md`, `T/test_low_code_path_text.py`
   Steps: correct the test to expect "If the repository's settings (`skillery-conf.toml`, or `development-style.toml` in a repository not yet moved) say `style = "low-code"`"; change the sentence in both skills.
   Reuses: the sentence. Keep: the rest of it. Done when: `pytest tests/test_low_code_path_text.py` passes; the test still proves that both skills stop in a low-code repository.
-- [ ] 2.7 State the rule and the upgrade · DEC-5 · DEC-6 · DEC-9 · small 0
+- [x] 2.7 State the rule and the upgrade · DEC-5 · DEC-6 · DEC-9 · small 0
   Files: `AGENTS.md`, `CHANGELOG.md`, `skills/project-setup/references/modernizing-existing-projects.md`
   Steps: add under Maintain the bullet "**Repository setting:** one key of `skillery-conf.toml`, read through `skillery_conf.py`; absent means its default"; add the changelog entry with the 6.0.0 end of the old files and RISK-3; add the upgrade steps: in a first pull request copy the newer `scripts/quality/` and re-run the scaffold with `--skip-existing`, adding the tier line or the style line to `AGENTS.md` if RISK-3 applies; once it is merged, run the move in a second (RISK-7).
   Reuses: the present sections. Keep: the GitNexus block of `AGENTS.md`. Done when: `make lint` passes.
-- [ ] 2.8 Correct the two documentation pages · DEC-5 · small 0
+- [x] 2.8 Correct the two documentation pages · DEC-5 · small 0
   Files: `docs/modules/ROOT/pages/development/upgrading-to-5.adoc`, `docs/modules/ROOT/pages/bundles/meaningfy-building/conformance-and-drift.adoc`
   Steps: name the new file in each; where a page says a repository "has no `quality-profile.toml`", say it has no tier.
   Reuses: the pages. Keep: their other text. Done when: `make build-docs` and `make lint` pass.
-- [ ] 2.9 Correct the behaviour scenario that chooses a tier · DEC-2 · small 6
+- [x] 2.9 Correct the behaviour scenario that chooses a tier · DEC-2 · small 6
   Files: `T/scenarios/meaningfy-building/assurance-profile/choose-tier/expected.md`, `T/scenarios/meaningfy-building/assurance-profile/choose-tier/score`
   Steps: expect `skillery-conf.toml` with `tier = "script"` (Script is not the default of `engineered`); make `score` look for that file.
   Reuses: the fixture. Keep: `T/scenarios/meaningfy-building/epic-delivery/tester-survivor-rows/input`, an old-generation repository on purpose; the scenario still proves that the Script tier is chosen and no `openspec/` is written. Done when: `python3 tests/scenarios/meaningfy-building/assurance-profile/choose-tier/score` exits 0 in a folder that holds such a file.

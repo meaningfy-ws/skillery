@@ -1062,7 +1062,7 @@ The delivery / developer role: product discovery, the spine build loop (epic-pla
 | `ponytail`, `stream-coding`
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/assurance-profile/SKILL.md[`assurance-profile`]
-| Use to choose or change a project's assurance tier (Script, Standard, Critical) and its quality-profile.toml: which checks block, report or are off.
+| Use to choose or change a project's assurance tier (Script, Standard, Critical) and its overrides in skillery-conf.toml: which checks block, report or are off.
 | `software-development`
 | `coding`
 | `python`

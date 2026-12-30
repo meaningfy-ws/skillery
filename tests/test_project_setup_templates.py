@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -1794,12 +1795,10 @@ def test_missing_registry_fails(tmp_path):
 @pytest.mark.parametrize("tier", ["script", "standard", "critical"])
 @pytest.mark.parametrize("archetype", ["product", "library"])
 def test_profile_records_archetype_and_tier(tmp_path, tier, archetype):
-    import tomllib
-
     done = _assure(tmp_path, "--assurance", tier, archetype=archetype)
     assert done.returncode == 0, done.stdout + done.stderr
-    profile = tomllib.loads(_text(tmp_path / "quality-profile.toml"))
-    assert profile == {"archetype": archetype, "tier": tier}
+    differ = {"archetype": archetype, "tier": tier}.items() - DEFAULTS.items()
+    assert _record(tmp_path) == dict(differ)
 
 
 @needs_bash
@@ -1965,12 +1964,13 @@ def test_overrides_print_a_note(tmp_path):
 
 
 @needs_bash
-def test_deleted_profile_is_rewritten_with_warning(tmp_path):  # INV-4
-    assert _assure(tmp_path, "--assurance", "script").returncode == 0
+def test_deleted_profile_is_not_rewritten_and_warns(tmp_path):  # INV-4
+    _old_files(tmp_path, "--assurance", "script")
     (tmp_path / "quality-profile.toml").unlink()
     done = _assure(tmp_path, "--assurance", "standard", "--skip-existing")
     assert done.returncode == 0, done.stdout + done.stderr
-    assert 'tier = "standard"' in _text(tmp_path / "quality-profile.toml")
+    assert not (tmp_path / "quality-profile.toml").exists()  # nothing beside the one left (DD-17)
+    assert _record(tmp_path) == {}
     assert "WARNING: Makefile" in done.stdout  # the kept Makefile still holds Script's lists
 
 
@@ -1986,29 +1986,238 @@ def test_force_rerun_renders_same_lists(tmp_path, tier):  # INV-1
 
 
 @needs_bash
-@pytest.mark.parametrize("mode", ["--force", "--skip-existing", "--dry-run"])
-def test_a_rerun_keeps_the_profile_and_its_overrides(tmp_path, mode):
-    assert _assure(tmp_path).returncode == 0
+@pytest.mark.parametrize(
+    "mode", [("--force",), ("--skip-existing",), ("--dry-run",), ("--minimal", "--force")]
+)
+@pytest.mark.parametrize("setup", [(), ("--style", "low-code")], ids=["default", "low-code"])
+def test_a_rerun_keeps_the_two_old_files_and_the_overrides(tmp_path, setup, mode):
+    _old_files(tmp_path, *setup)
     profile = tmp_path / "quality-profile.toml"
     text = _text(profile) + '\n[[override]]\ncheck = "mutation"\nlevel = "enforced"\n'
     profile.write_text(text, encoding="utf-8")
-    again = _assure(tmp_path, mode)
+    before = {name: (tmp_path / name).read_bytes() for name in OLD_FILES}
+    again = _assure(tmp_path, *mode)
     assert again.returncode == 0, again.stdout + again.stderr
-    assert _text(profile) == text
-    assert "  = keep   quality-profile.toml" in again.stdout.splitlines()
+    assert {name: (tmp_path / name).read_bytes() for name in OLD_FILES} == before
+    assert not (tmp_path / CONF).exists()
+    assert not [n for n in OLD_FILES if f"  = keep   {n}" not in again.stdout.splitlines()]
+
+
+# ---- one-config-file 2.2, 2.3: the scaffold reads the settings with `show`, writes them with `init` --
+
+CONF = "skillery-conf.toml"
+OLD_FILES = ("development-style.toml", "quality-profile.toml")
+DEFAULTS = {"style": "engineered", "tier": "standard", "archetype": "product"}
+
+
+def _record(repo: Path) -> dict:
+    """The settings the scaffold recorded: empty where all is default and it wrote no file."""
+    return tomllib.loads(_text(repo / CONF)) if (repo / CONF).exists() else {}
+
+
+def _old_files(repo: Path, *setup: str) -> None:
+    """A scaffolded repository with the two old files of 5.5 in place of what this scaffold records."""
+    done = _assure(repo, *setup)
+    assert done.returncode == 0, done.stdout + done.stderr
+    given = {**DEFAULTS, **_record(repo)}
+    if given["style"] != "engineered" and "tier" not in _record(repo):
+        given["tier"] = "script"
+    (repo / CONF).unlink(missing_ok=True)
+    gate = '\n[[gate]]\noutcome = "setup"\nto = "{style}"\ndate = "2026-01-01"\n'
+    style = 'style = "{style}"\n' + gate
+    profile = 'archetype = "{archetype}"\ntier = "{tier}"\n'
+    for name, body in zip(OLD_FILES, (style, profile), strict=True):
+        (repo / name).write_text(body.format(**given), encoding="utf-8")
+
+
+@needs_make
+def test_a_default_product_has_no_settings_file_and_passes_its_checks(tmp_path):
+    done = _assure(tmp_path)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not [name for name in (CONF, *OLD_FILES) if (tmp_path / name).exists()]
+    args = ("check-all", "JOBS=1", "CHECKS=check-profile", "ADVISORY=")
+    ran = _make_in(tmp_path, dict(environment()), *args)
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert "Full verification suite passed" in ran.stdout
 
 
 @needs_bash
-@pytest.mark.parametrize("flags", [("--force",), ("--dry-run",), ("--minimal",)])
-@pytest.mark.parametrize("link", [False, True], ids=["file", "broken-link"])
-def test_a_rerun_beside_the_new_settings_file_writes_nothing(tmp_path, flags, link):
-    """Until task 2.2 teaches the scaffold to read it."""
-    new = tmp_path / "skillery-conf.toml"
-    new.symlink_to("absent") if link else new.write_text('tier = "critical"\n', encoding="utf-8")
+@pytest.mark.parametrize(
+    ("flags", "keys"),
+    [
+        (
+            ("-a", "library", "--assurance", "critical"),
+            {"tier": "critical", "archetype": "library"},
+        ),
+        (("-a", "library"), {"archetype": "library"}),
+        (("--style", "low-code", "--assurance", "script"), {"style": "low-code"}),
+        (("--style", "low-code", "-a", "doc-only"), {"style": "low-code"}),
+        (("--style", "low-code", "--minimal", "-a", "library"), {"style": "low-code"}),
+    ],
+)
+def test_the_settings_hold_only_what_differs(tmp_path, flags, keys):  # D-2
     done = _assure(tmp_path, *flags)
-    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1)
-    assert "does not read skillery-conf.toml yet" in done.stderr
-    assert list(tmp_path.iterdir()) == [new]
+    assert done.returncode == 0, done.stdout + done.stderr
+    recorded = _record(tmp_path)
+    assert len(recorded.pop("gate", [])) == ("style" in keys)
+    assert recorded == keys
+    assert not [name for name in OLD_FILES if (tmp_path / name).exists()]
+
+
+@needs_bash
+def test_settings_that_cannot_be_written_stop_the_run_first(tmp_path):
+    env = _python3(tmp_path / "bin", 'echo "needs Python 3.11" >&2; exit 2')
+    done = _assure(tmp_path / "repo", "--style", "low-code", env=env)
+    assert (done.returncode, done.stderr) == (2, "needs Python 3.11\n")
+    assert not _snapshot(tmp_path / "repo")
+
+
+@needs_bash
+def test_a_kept_tier_line_that_names_the_old_file_gets_no_warning(tmp_path):
+    line = "- **Assurance tier:** standard (`quality-profile.toml`); my own words\n"
+    (tmp_path / "AGENTS.md").write_text(line, encoding="utf-8")
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "without the tier line" not in done.stdout
+
+
+def _settings(target: Path, files: dict[str, str]) -> None:
+    for name, body in files.items():
+        (target / name).parent.mkdir(parents=True, exist_ok=True)
+        (target / name).write_text(body, encoding="utf-8")
+
+
+def _python3(folder: Path, body: str) -> dict:
+    """An environment whose `python3` is this shell script."""
+    folder.mkdir()
+    stub = folder / "python3"
+    stub.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+    stub.chmod(0o755)
+    return {"PATH": f"{folder}{os.pathsep}{environment()['PATH']}"}
+
+
+@needs_bash
+@pytest.mark.parametrize("mode", ["--force", "--skip-existing", "--dry-run", "--minimal"])
+def test_the_new_settings_file_is_read_and_kept(tmp_path, mode):
+    text = 'tier = "critical"\n\n[[override]]\ncheck = "tests"\nlevel = "advisory"\n'
+    _settings(tmp_path, {CONF: text})
+    done = _assure(tmp_path, mode, "--style", "engineered")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert _text(tmp_path / CONF) == text
+    assert done.stdout.splitlines().count(f"  = keep   {CONF}") == 1
+    assert not [name for name in OLD_FILES if (tmp_path / name).exists() or name in done.stdout]
+    if mode != "--minimal":
+        assert f"NOTE: {CONF} has [[override]] tables" in done.stdout
+    if mode == "--force":
+        rendered = _text(tmp_path / "Makefile")
+        lists = (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY"))
+        assert lists == _registry_lists("critical")
+
+
+@needs_bash
+@pytest.mark.parametrize("flags", [("--force",), ("--minimal",), ("-a", "doc-only")])
+@pytest.mark.parametrize(
+    ("name", "body"),
+    [
+        (CONF, None),
+        (CONF, 'tier = "critical\n'),
+        (CONF, 'teir = "critical"\n'),
+        (CONF, 'tier = "gold"\n'),
+        (CONF, 'style = "waterfall"\n'),
+        ("quality-profile.toml", None),
+        ("quality-profile.toml", 'tier = "critical\n'),
+    ],
+    ids=["link", "malformed", "unknown-key", "tier", "style", "old-link", "old-malformed"],
+)
+def test_unreadable_settings_stop_the_run(tmp_path, flags, name, body):  # INV-3
+    path = tmp_path / name
+    path.symlink_to("absent") if body is None else path.write_text(body, encoding="utf-8")
+    done = _assure(tmp_path, *flags)
+    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1), done.stderr
+    assert name in done.stderr
+    assert list(tmp_path.iterdir()) == [path]
+
+
+@needs_bash
+def test_both_generations_stop_the_run(tmp_path):
+    files = {CONF: 'tier = "critical"\n', "quality-profile.toml": 'tier = "standard"\n'}
+    _settings(tmp_path, files)
+    done = _assure(tmp_path, "--force")
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert "both exist" in done.stderr
+    assert _snapshot(tmp_path) == {name: body.encode() for name, body in files.items()}
+
+
+@needs_bash
+def test_default_tier_of_a_set_up_repository_wins(tmp_path):
+    _settings(tmp_path, {"scripts/quality/assurance-tiers.tsv": _text(TIERS_TSV)})
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, "--assurance", "critical", "--skip-existing")
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert "standard" in done.stderr
+    assert "critical" in done.stderr
+    assert _snapshot(tmp_path) == before
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    ("files", "flags", "line"),
+    [
+        ({CONF: 'style = "low-code"\n'}, ("--assurance", "standard"), 'tier = "standard"'),
+        ({CONF: 'tier = "critical"\n'}, ("-a", "library"), 'archetype = "library"'),
+        (
+            {"quality-profile.toml": 'archetype = "product"\n'},
+            ("--assurance", "critical"),
+            'tier = "critical"',
+        ),
+    ],
+    ids=["new-tier", "new-archetype", "old-tier"],
+)
+def test_settings_that_lack_a_needed_line_stop_the_run(tmp_path, files, flags, line):
+    _settings(tmp_path, files)
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, "--force", *flags)
+    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1), done.stderr
+    assert line in done.stderr
+    assert ("skillery_conf.py move" in done.stderr) == (CONF not in files)
+    assert _snapshot(tmp_path) == before
+
+
+@needs_bash
+@pytest.mark.parametrize("own_reader", [False, True])
+def test_old_settings_files_get_the_move_note(tmp_path, own_reader):
+    repo = tmp_path / "my repo"
+    _settings(repo, {"quality-profile.toml": 'archetype = "library"\ntier = "critical"\n'})
+    reader = TPL / "quality/skillery_conf.py"
+    if own_reader:
+        _settings(repo, {"scripts/quality/skillery_conf.py": _text(reader)})
+        reader = repo / "scripts/quality/skillery_conf.py"
+    done = _assure(repo, "--minimal")
+    assert done.returncode == 0, done.stdout + done.stderr
+    [command] = re.findall(r"^NOTE: move the old settings files: (.*)$", done.stdout, re.MULTILINE)
+    words = shlex.split(command)
+    assert Path(words[1]).resolve() == reader.resolve()
+    moved = subprocess.run(["bash", "-c", command], cwd=ROOT, capture_output=True, text=True)
+    assert moved.returncode == 0, moved.stderr
+    assert tomllib.loads(_text(repo / CONF)) == {"archetype": "library", "tier": "critical"}
+
+
+@needs_bash
+def test_a_target_without_settings_needs_no_python(tmp_path):
+    done = _assure(tmp_path / "repo", env=_python3(tmp_path / "bin", "exit 9"))
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "NOTE: move" not in done.stdout
+
+
+@needs_bash
+def test_an_older_python_cannot_read_the_settings(tmp_path):
+    repo = tmp_path / "repo"
+    _settings(repo, {CONF: 'tier = "critical"\n'})
+    before = _snapshot(repo)
+    env = _python3(tmp_path / "bin", 'echo "needs Python 3.11" >&2; exit 2')
+    done = _assure(repo, "--force", env=env)
+    assert (done.returncode, done.stderr) == (2, "needs Python 3.11\n")
+    assert _snapshot(repo) == before
 
 
 def _edited_registry(tmp_path: Path, edit) -> dict:
@@ -2102,12 +2311,10 @@ def test_model_home(tmp_path):  # DEC-9
 @needs_bash
 @pytest.mark.parametrize("tier", ["script", "standard", "critical"])
 def test_one_tier_everywhere(tmp_path, tier):  # INV-4
-    import tomllib
-
     assert _assure(tmp_path, "--assurance", tier).returncode == 0
     checks, advisory = _registry_lists(tier)
     rendered = _text(tmp_path / "Makefile")
-    assert tomllib.loads(_text(tmp_path / "quality-profile.toml"))["tier"] == tier
+    assert _record(tmp_path) == ({} if tier == "standard" else {"tier": tier})
     assert (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY")) == (checks, advisory)
     lines = [
         ln
@@ -2115,7 +2322,7 @@ def test_one_tier_everywhere(tmp_path, tier):  # INV-4
         if ln.startswith("- **Assurance tier:**")
     ]
     assert len(lines) == 1
-    assert f"**Assurance tier:** {tier} (`quality-profile.toml`)" in lines[0]
+    assert f"**Assurance tier:** {tier} (`{CONF}`)" in lines[0]
     assert "assurance-profile" in lines[0]
 
 
@@ -3198,10 +3405,6 @@ STYLE_GATE = "scripts/quality/style-gate.tsv"
 STYLE_DATA = ROOT / "skills/development-style/assets"
 
 
-def _record(repo: Path) -> dict:
-    return tomllib.loads(_text(repo / STYLE_RECORD))
-
-
 def _check_style(repo: Path) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, STYLE_CHECK], cwd=repo, capture_output=True, text=True)
 
@@ -3214,16 +3417,20 @@ def _check_style(repo: Path) -> subprocess.CompletedProcess:
         (("--style", "engineered"), "engineered", None),
         (("--style", "prototype-first"), "prototype-first", None),
         (("--style", "low-code:DEC-7"), "low-code", "DEC-7"),
+        (("--style", "engineered:DEC-1"), "engineered", "DEC-1"),
     ],
 )
 def test_style_is_recorded(tmp_path, flags, style, decision):  # INV-1
     done = _assure(tmp_path, *flags)
     assert done.returncode == 0, done.stdout + done.stderr
     record = _record(tmp_path)
-    [entry] = record["gate"]
-    assert record["style"] == style
-    assert (entry["outcome"], entry["to"], entry.get("decision")) == ("setup", style, decision)
-    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"])
+    assert record.get("style", "engineered") == style
+    if style == "engineered" and decision is None:
+        assert record == {}
+    else:  # a lighter style, or a decision given with the default one (DD-15)
+        [entry] = record["gate"]
+        assert (entry["outcome"], entry["to"], entry.get("decision")) == ("setup", style, decision)
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"])
     checked = _check_style(tmp_path)
     assert checked.returncode == 0, checked.stdout + checked.stderr
 
@@ -3242,20 +3449,18 @@ def test_style_is_recorded(tmp_path, flags, style, decision):  # INV-1
 def test_default_tier_follows_the_style(tmp_path, flags, tier):  # D-4
     done = _assure(tmp_path, *flags)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert f'tier = "{tier}"' in _text(tmp_path / "quality-profile.toml")
+    rendered = _text(tmp_path / "Makefile")
+    assert (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY")) == _registry_lists(tier)
+    assert _record(tmp_path).get("tier") == (tier if "--assurance" in flags else None)
 
 
 @needs_bash
-def test_recorded_style_gives_the_tier_on_a_rerun_and_a_profile_wins(tmp_path):  # D-4
+def test_recorded_style_gives_the_tier_on_a_rerun_and_a_written_tier_wins(tmp_path):  # D-4
     assert _assure(tmp_path, "--style", "low-code").returncode == 0
-    (tmp_path / "quality-profile.toml").unlink()
-    again = _assure(tmp_path, "--skip-existing")
-    assert again.returncode == 0, again.stdout + again.stderr
-    assert 'tier = "script"' in _text(tmp_path / "quality-profile.toml")
-    profile = tmp_path / "quality-profile.toml"
-    profile.write_text(
-        _text(profile).replace('tier = "script"', 'tier = "standard"'), encoding="utf-8"
-    )
+    assert "tier" not in _record(tmp_path)
+    assert "assurance: script" in _assure(tmp_path, "--dry-run").stdout
+    conf = tmp_path / CONF
+    conf.write_text('tier = "standard"\n' + _text(conf), encoding="utf-8")
     assert "assurance: standard" in _assure(tmp_path, "--dry-run").stdout
 
 
@@ -3281,10 +3486,8 @@ def test_critical_light_style_with_a_decision_id_passes_and_reruns(tmp_path):
 @needs_bash
 def test_critical_profile_refuses_a_recorded_light_style_without_a_decision(tmp_path):
     assert _assure(tmp_path, "--style", "low-code").returncode == 0
-    profile = tmp_path / "quality-profile.toml"
-    profile.write_text(
-        _text(profile).replace('tier = "script"', 'tier = "critical"'), encoding="utf-8"
-    )
+    conf = tmp_path / CONF
+    conf.write_text('tier = "critical"\n' + _text(conf), encoding="utf-8")
     before = _snapshot(tmp_path)
     done = _assure(tmp_path, "--skip-existing")
     assert done.returncode == 2, done.stdout + done.stderr
@@ -3366,10 +3569,11 @@ def test_unreadable_or_unknown_record_refused(tmp_path, body):
         ("--force", "--minimal", "--style", "prototype-first"),
     ],
 )
-def test_existing_record_not_overwritten(tmp_path, extra):  # INV-1, INV-2
-    assert _assure(tmp_path, "--style", "prototype-first").returncode == 0
-    record = tmp_path / STYLE_RECORD
-    record.write_text(_text(record) + "# kept by hand\n", encoding="utf-8")
+def test_rerun_keeps_the_settings_file(tmp_path, extra):  # one-config-file INV-1
+    assert _assure(tmp_path, "--style", "prototype-first:DEC-1").returncode == 0
+    record = tmp_path / CONF
+    override = '\n[[override]]\ncheck = "tests"\nlevel = "advisory"\n# kept by hand\n'
+    record.write_text(_text(record) + override, encoding="utf-8")
     before = record.read_bytes()
     done = _assure(tmp_path, *extra)
     assert done.returncode == 0, done.stdout + done.stderr
@@ -3394,7 +3598,7 @@ def test_style_check_installed(tmp_path, extra):  # D-5
     assert done.returncode == 0, done.stdout + done.stderr
     assert (tmp_path / STYLE_CHECK).read_bytes() == (TPL / "quality/check_style.py").read_bytes()
     assert (tmp_path / STYLE_GATE).read_bytes() == (STYLE_DATA / "gate.tsv").read_bytes()
-    assert _record(tmp_path)["style"] == "engineered"
+    assert "style" not in _record(tmp_path)  # engineered
 
 
 @needs_bash
@@ -3508,18 +3712,18 @@ def test_infra_default_follows_the_archetype(tmp_path, archetype, flags, expecte
 @needs_bash
 def test_minimal_writes_the_record_only_with_style(tmp_path):
     assert _assure(tmp_path / "plain", "--minimal").returncode == 0
-    assert not (tmp_path / "plain" / STYLE_RECORD).exists()
+    assert not (tmp_path / "plain" / CONF).exists()
     assert _assure(tmp_path / "styled", "--minimal", "--style", "prototype-first").returncode == 0
     assert _record(tmp_path / "styled")["style"] == "prototype-first"
     added = set(_snapshot(tmp_path / "styled")) - set(_snapshot(tmp_path / "plain"))
-    assert added == {STYLE_RECORD}
+    assert added == {CONF}
 
 
 @needs_bash
 def test_dry_run_with_style_writes_nothing(tmp_path):
     done = _assure(tmp_path, "--style", "low-code", "--dry-run")
     assert done.returncode == 0, done.stdout + done.stderr
-    assert f"+ create {STYLE_RECORD}" in done.stdout
+    assert f"+ create {CONF}" in done.stdout
     assert not list(tmp_path.iterdir())
 
 
@@ -3556,14 +3760,11 @@ def test_check_all_fails_on_a_style_finding_at_every_tier(
     args = ("check-all", "JOBS=1", "CHECKS=ok", "ADVISORY=")
     clean = _make_in(tmp_path, env, *args)
     assert clean.returncode == 0, clean.stdout + clean.stderr
-    record = tmp_path / STYLE_RECORD
-    record.write_text(
-        _text(record).replace('style = "engineered"', 'style = "waterfall"'), encoding="utf-8"
-    )
+    _settings(tmp_path, {CONF: 'style = "waterfall"\n'})
     out = _make_in(tmp_path, env, *args)
     assert out.returncode != 0
     assert "Full verification suite passed" not in out.stdout
-    assert STYLE_RECORD in out.stdout + out.stderr
+    assert CONF in out.stdout + out.stderr
 
 
 @needs_bash
@@ -3571,7 +3772,7 @@ def test_check_all_fails_on_a_style_finding_at_every_tier(
 def test_lighter_style_renders_the_agents_line(tmp_path, style):  # development-styles 2.3, D-3
     assert _assure(tmp_path, "--style", style).returncode == 0
     lines = _text(tmp_path / "AGENTS.md").splitlines()
-    prefix = f"- **Development style:** {style} (development-style.toml):"
+    prefix = f"- **Development style:** {style} ({CONF}):"
     [line] = [text for text in lines if text.startswith(prefix)]
     assert lines[lines.index(line) - 1].startswith("- **Assurance tier:**")
     checked = _check_style(tmp_path)
@@ -3675,7 +3876,7 @@ CRITICAL_LIBRARY = ("-a", "library", "--assurance", "critical")
     [
         ([STYLE_RECORD], (), []),
         ([STYLE_RECORD, "quality-profile.toml"], (), ["--style"]),
-        (["quality-profile.toml"], ("-a", "library"), ["--assurance"]),
+        (["quality-profile.toml"], ("-a", "library"), []),
         (["quality-profile.toml"], ("--minimal",), []),
     ],
     ids=["lost-record", "misnamed-settings", "lost-profile", "lost-profile-minimal"],
@@ -3684,7 +3885,7 @@ def test_lost_settings_named_in_agents_stop_the_run(tmp_path, lost, flags, offer
     setup, named = (CRITICAL_LIBRARY, "tier critical")
     if STYLE_RECORD in lost:
         setup, named = (("--style", "low-code"), "style low-code")
-    assert _assure(tmp_path, *setup).returncode == 0
+    _old_files(tmp_path, *setup)
     for name in lost:
         (tmp_path / name).unlink()
     if len(lost) > 1:  # a moved repository, its one settings file misnamed
@@ -3702,6 +3903,33 @@ def test_lost_settings_named_in_agents_stop_the_run(tmp_path, lost, flags, offer
     assert f"AGENTS.md names the {named} but no settings file records it" in done.stderr
     # the hint offers a flag only where the script then accepts it
     assert [flag for flag in ("--style", "--assurance") if flag in done.stderr] == offered
+    # with one old file left, the way out is the move and then the line (DD-17); older scripts refuse
+    # the move, so the upgrade steps that copy the newer ones come before it (DD-23), and git is first
+    kind, value = named.split()
+    ways = [
+        "restore it (git log",
+        "copy the newer scripts",
+        "references/modernizing-existing-projects.md",
+        f'skillery_conf.py move {tmp_path} and add the line {kind} = "{value}"',
+    ]
+    places = [done.stderr.find(way) for way in ways]
+    assert places[0] > 0
+    if len(lost) == 1:
+        assert places == sorted(places)
+    else:
+        assert places[1:] == [-1, -1, -1]
+
+
+@needs_bash
+def test_a_lone_old_file_gets_no_second_one_from_a_flag(tmp_path):  # DD-17
+    _old_files(tmp_path, *CRITICAL_LIBRARY)
+    (tmp_path / "quality-profile.toml").unlink()
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, *CRITICAL_LIBRARY, "--force")
+    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1), done.stderr
+    assert 'tier = "critical" and archetype = "library"' in done.stderr
+    assert "skillery_conf.py move" in done.stderr
+    assert _snapshot(tmp_path) == before
 
 
 @needs_bash
@@ -3711,14 +3939,146 @@ def test_lost_settings_named_in_agents_stop_the_run(tmp_path, lost, flags, offer
     ids=["tier-given", "same-values"],
 )
 def test_lost_settings_with_the_value_given_or_the_default_proceed(tmp_path, setup, flags, tier):
-    assert _assure(tmp_path, *setup).returncode == 0
-    for name in (STYLE_RECORD, "quality-profile.toml"):
+    _old_files(tmp_path, *setup)
+    for name in OLD_FILES:
         (tmp_path / name).unlink()
     agents = tmp_path / "AGENTS.md"
     agents.write_text(_text(agents) + "- **Development style:** engineered\n", encoding="utf-8")
     done = _assure(tmp_path, *flags, "--force")
     assert done.returncode == 0, done.stdout + done.stderr
-    assert f'tier = "{tier}"' in _text(tmp_path / "quality-profile.toml")
+    assert {**DEFAULTS, **_record(tmp_path)}["tier"] == tier
+
+
+def _moved(repo: Path, *setup: str) -> Path:
+    """An old repository after the real move; gives its settings file."""
+    _old_files(repo, *setup)
+    reader = [sys.executable, "scripts/quality/skillery_conf.py", "move"]
+    subprocess.run(reader, cwd=repo, check=True, capture_output=True)
+    return repo / CONF
+
+
+@needs_bash
+@pytest.mark.parametrize("mode", ["--force", "--minimal"])
+@pytest.mark.parametrize(
+    ("setup", "named"),
+    [(CRITICAL_LIBRARY, "tier critical"), (("--style", "low-code"), "style low-code")],
+    ids=["tier", "style"],
+)
+@pytest.mark.parametrize(
+    "left", [None, "skillery_conf.toml", CONF], ids=["lost", "misnamed", "cut"]
+)
+def test_lost_new_settings_named_in_agents_stop_the_run(tmp_path, setup, named, left, mode):
+    conf, flag = _moved(tmp_path, *setup), setup[-2]
+    if left == CONF:  # the file is there, without the line that AGENTS.md names
+        conf.write_text("# no key\n", encoding="utf-8")
+    elif left:
+        conf.rename(tmp_path / left)
+    else:
+        conf.unlink()
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, mode)
+    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1), done.stderr
+    assert f"AGENTS.md names the {named} but no settings file records it" in done.stderr
+    accepted = left != CONF and (flag, mode) != ("--assurance", "--minimal")
+    assert (flag in done.stderr) == accepted
+    assert _snapshot(tmp_path) == before
+
+
+@needs_bash
+@pytest.mark.parametrize("archetype", ["product", "library"])
+@pytest.mark.parametrize("state", ["new-lost", "new-misnamed", "old-lost", "old-misnamed"])
+def test_doc_only_flag_does_not_lift_the_stop_on_a_lost_tier(tmp_path, archetype, state):  # DD-19
+    generation, how = state.split("-")
+    setup = ("-a", archetype, "--assurance", "critical")
+    if generation == "new":
+        lost = [_moved(tmp_path, *setup)]
+    else:
+        _old_files(tmp_path, *setup)
+        lost = [tmp_path / name for name in OLD_FILES]
+    for path in lost:
+        if how == "misnamed":
+            path.rename(path.with_name(path.name.replace("-", "_")))
+        else:
+            path.unlink()
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, "-a", "doc-only", "--force")
+    assert _snapshot(tmp_path) == before
+    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1), done.stderr
+    assert "AGENTS.md names the tier critical but no settings file records it" in done.stderr
+    assert "--assurance" not in done.stderr  # refused with doc-only, so not offered
+
+
+@needs_bash
+def test_a_real_doc_only_repository_runs_again(tmp_path):  # DD-19
+    assert _assure(tmp_path, "-a", "doc-only").returncode == 0
+    assert "**Assurance tier:**" not in _text(tmp_path / "AGENTS.md")
+    done = _assure(tmp_path, "-a", "doc-only", "--force")
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+@needs_bash
+@pytest.mark.parametrize("generation", ["new", "old"])
+def test_the_promotion_steps_end_in_a_scaffold_that_runs(tmp_path, generation):  # DD-20
+    """The numbered steps of `development-style`, *The promotion gate*, done on a repository."""
+    if generation == "new":
+        assert _assure(tmp_path, "--style", "prototype-first").returncode == 0
+        style_file = tmp_path / CONF
+    else:  # moved first, as the text before the steps says (DD-23): older scripts need both lines
+        body = " ".join(_text(ROOT / "skills/development-style/SKILL.md").split())
+        moved_first = "A repository that still has the two old files is moved first"
+        gate = body.index("### The promotion gate")
+        assert gate < body.index(moved_first) < body.index("1. Hand over")
+        style_file = _moved(tmp_path, "--style", "prototype-first")
+    # step 2: the entry, the style line of the settings and the one of AGENTS.md
+    entry = (
+        '\n[[gate]]\noutcome = "promote"\nto = "engineered"\ndate = 2026-02-03\ndecision = "DEC-4"\n'
+        'content_approved_by = "A"\npromotion_approved_by = "B"\n'
+    )
+    settings = _text(style_file).replace('style = "prototype-first"\n', "") + entry
+    style_file.write_text(settings, encoding="utf-8")
+    agents = tmp_path / "AGENTS.md"
+    lines = [n for n in _text(agents).splitlines(True) if "**Development style:**" not in n]
+    # step 3: no tier line is written here, and the tier line of AGENTS.md names the new default
+    assert "tier =" not in settings
+    old_tier, new_tier = "**Assurance tier:** script", "**Assurance tier:** standard"
+    assert old_tier in "".join(lines)
+    agents.write_text("".join(lines), encoding="utf-8")
+    refused = _assure(tmp_path, "--skip-existing")  # what the steps gave without the tier line
+    assert refused.returncode == 2, refused.stdout + refused.stderr
+    agents.write_text("".join(lines).replace(old_tier, new_tier), encoding="utf-8")
+    # step 4
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "without the tier line" not in done.stdout
+    assert _text(style_file) == settings
+    checked = _check_style(tmp_path)
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+
+
+@needs_bash
+def test_a_lost_style_given_again_is_accepted(tmp_path):
+    _moved(tmp_path, "--style", "low-code").unlink()
+    done = _assure(tmp_path, "--style", "low-code", "--force")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert _record(tmp_path)["style"] == "low-code"
+
+
+@needs_bash
+def test_a_minimal_rerun_takes_the_tier_of_the_recorded_style(tmp_path):
+    conf = _moved(tmp_path, "--style", "low-code")
+    before = _text(conf)
+    done = _assure(tmp_path, "--minimal", "--skip-existing")  # AGENTS.md names script, as it should
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert _text(conf) == before
+
+
+@needs_bash
+@pytest.mark.parametrize(("decision", "code"), [('decision = "DEC-9"\n', 0), ("", 2)])
+def test_critical_light_style_takes_the_decision_of_the_new_file(tmp_path, decision, code):
+    gate = f'\n[[gate]]\noutcome = "setup"\nto = "low-code"\ndate = "2026-01-01"\n{decision}'
+    _settings(tmp_path, {CONF: f'style = "low-code"\ntier = "critical"\n{gate}'})
+    done = _assure(tmp_path, "--style", "low-code:DEC-1", "--dry-run")
+    assert done.returncode == code, done.stdout + done.stderr
 
 
 # --- AI attribution off from the first commit (#409) ---

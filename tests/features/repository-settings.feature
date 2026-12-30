@@ -7,17 +7,18 @@ Feature: A repository's skillery settings live in one file, written only when a 
     When the reader runs
     Then it exits 2 with one line naming the file and the key
 
-  # Proved by: tests/test_project_setup_templates.py::test_default_scaffold_has_no_settings_file
+  # Proved by: tests/test_project_setup_templates.py::test_a_default_product_has_no_settings_file_and_passes_its_checks
   Scenario: A default scaffold
     When a product is scaffolded with no --style and no --assurance
     Then no skillery-conf.toml exists and make check-all exits 0
 
-  # Proved by: tests/test_project_setup_templates.py::test_lighter_style_writes_style_and_setup_entry
+  # Proved by: tests/test_project_setup_templates.py::test_the_settings_hold_only_what_differs
+  # Proved by: tests/test_project_setup_templates.py::test_style_is_recorded
   Scenario: A lighter style
     When a product is scaffolded with --style low-code
     Then the file holds style = "low-code" and one setup entry, and no tier line
 
-  # Proved by: tests/test_project_setup_templates.py::test_critical_library_writes_tier_and_archetype
+  # Proved by: tests/test_project_setup_templates.py::test_the_settings_hold_only_what_differs
   Scenario: A tier and an archetype that differ
     When a library is scaffolded with --assurance critical
     Then the file holds tier = "critical" and archetype = "library", and no style line

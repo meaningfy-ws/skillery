@@ -3,6 +3,8 @@
 
     python3 scripts/quality/skillery_conf.py show <root>
     python3 scripts/quality/skillery_conf.py move [root]
+    python3 scripts/quality/skillery_conf.py init <root> --style <name> --tier <name> \
+--archetype <name> --date <date> [--decision <id>] --styles <style table>
 
 The settings are the keys of skillery-conf.toml at the repository root; an absent key, and an absent
 file, mean the default. While that file is absent, development-style.toml and quality-profile.toml
@@ -10,7 +12,10 @@ are read instead (until 6.0.0). `show` prints six `key=value` lines: found, styl
 archetype as written (empty when absent), decided and overrides.
 `move` writes skillery-conf.toml from the two old files, proves that it reads the same and only then
 deletes them; run again after an interruption, it finishes.
-Exit codes: 0 done, 2 cannot read or move, with one line that names the file.
+`init` is the scaffold's: it writes the keys that differ from their default, and a `setup` entry for a
+style that is not the default or has a decision; no file when there is neither, and never over a
+settings file.
+Exit codes: 0 done, 2 cannot read, move or write, with one line that names the file or the option.
 """
 
 import argparse
@@ -352,8 +357,34 @@ def move(root):
             yield f"AGENTS.md:{number}: name {CONF} here: {line.strip()}"
 
 
+def init(root, styles, **given):
+    """Write the first settings file, unless all is default with no decision; gives a line if written.
+
+    `given` holds style, tier, archetype, date and decision (None for none); `styles` is the path of
+    the style table."""
+    for key, value in given.items():
+        shown(value, f"--{key}", "init")
+    existing = read(root).files
+    if existing:
+        raise UnreadableError(f"{existing[0]}: exists: init writes over no settings file")
+    table_text = read_optional(Path(styles))
+    if table_text is None:
+        raise UnreadableError(f"{styles}: no such style table")
+    entry = ""
+    if given["style"] != DEFAULT_STYLE or given["decision"]:
+        entry = f'[[gate]]\noutcome = "setup"\nto = "{given["style"]}"\ndate = "{given["date"]}"\n'
+        if given["decision"]:
+            entry += f'decision = "{given["decision"]}"\n'
+    keys = {key: given[key] for key in ("style", "tier", "archetype")}
+    text = compose(parse(entry, None, None)._replace(**keys), entry, None, table_text)
+    if not text:
+        return []
+    write_whole(Path(root) / CONF, text)
+    return [f"written: {CONF}"]
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Read or move a repository's skillery settings.")
+    parser = argparse.ArgumentParser(description="Read, move or start the skillery settings.")
     commands = parser.add_subparsers(dest="command", required=True)
     command = commands.add_parser("show", help="print the settings as key=value lines")
     command.add_argument("root")
@@ -361,9 +392,17 @@ def main(argv=None):
     command = commands.add_parser("move", help="move the two old files into skillery-conf.toml")
     command.add_argument("root", nargs="?", default=".")
     command.set_defaults(run=move)
-    args = parser.parse_args(argv)
+    command = commands.add_parser("init", help="write the settings that differ from the default")
+    command.add_argument("root")
+    for option in ("--style", "--tier", "--archetype", "--date", "--styles"):
+        command.add_argument(option, required=True)
+    command.add_argument("--decision")
+    command.set_defaults(run=init)
+    args = vars(parser.parse_args(argv))
+    del args["command"]
+    run = args.pop("run")
     try:
-        for line in args.run(args.root):
+        for line in run(**args):
             print(line)
     except UnreadableError as error:
         print(" ".join(str(error).split()), file=sys.stderr)

@@ -164,8 +164,8 @@ which deletes two files and writes none. `read` gathers the six texts and the ba
 - It installs `skillery_conf.py` and the style table wherever it installs `check_style.py`.
 - With no settings file it calls `init` only when the style, the tier or the archetype is not the
   default. `init <target> --style --tier --archetype --date [--decision] --styles` writes the keys
-  of D-2 that differ, and one `setup` entry when the style is not `engineered`; it refuses to write
-  over a file.
+  of D-2 that differ, and one `setup` entry when the style is not `engineered` or a decision is given
+  (DD-15); it refuses to write over a file. A given decision is a reason to call it.
 - With a settings file it writes none, `--force` included, and prints `= keep`. If this run needs a
   `tier` or `archetype` line that the settings lack, it exits 2 before writing anything: for the new
   file it names the line to add at the top; for old files it names the move, to run first.

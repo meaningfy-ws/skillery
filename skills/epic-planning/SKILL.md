@@ -28,9 +28,10 @@ finds it closed: pass, logged in `evidence/clarity-gate.md`.
 
 ## Workflow (maps to the OpenSpec build-tier flow)
 
-**Read the style first.** If `development-style.toml` says `style = "low-code"`, this method does not
-apply: say so, start no EPIC or stage, and follow `development-style` (a change on the platform:
-`platform-realisation`). Only an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
+**Read the style first.** If the repository's settings (`skillery-conf.toml`, or `development-style.toml`
+in a repository not yet moved) say `style = "low-code"`, this method does not apply: say so, start no
+EPIC or stage, and follow `development-style` (a change on the platform: `platform-realisation`). Only
+an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
 
 **Mark first.** Your first reply holds on its own line `mark: change=<id> phase=shape stage=-` from
 seeds, or `phase=plan` from a shaped EPIC; write the `phase=plan` line again at step 6. In the reply,
@@ -45,18 +46,18 @@ never in a file (form: `epic-delivery`).
    the interviews below too: list the known checks and invariants as taken, with no question on them,
    never "what is wrong or missing?"; beside each list ask one open question, in the same message, for
    what you do not know. Rounds are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
-   the cap the open gaps become assumptions in the EPIC and no further round is sent.
+   the cap open gaps become assumptions in the EPIC and no further round is sent.
    Ask, and confirm what you understood inside the next round, in the form of `live-conversation`,
    *A message that waits* included. Each question, also one returned to a caller, follows
    *A question that stands alone*. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
-   scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) so the design phase
-   can author `.feature` coverage.
-   **Ask which facts must stay true** (invariants), each stated so a property test could check it, with
-   an example of it holding and one of it breaking; "none" is accepted with a reason; the answers go
-   in `inputs/qa.md`. **Include a risk question**: what could go wrong in the world around the EPIC,
-   how likely, how bad, and what we do about it (mitigate, accept, or cut scope). Each risk, a scope
+   scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) for the design
+   phase's `.feature` coverage.
+   **Ask which facts must stay true** (invariants), each testable as a property, with
+   an example holding and one breaking; "none" is accepted with a reason; the answers go
+   in `inputs/qa.md`. **Include a risk question**: what could go wrong around the EPIC,
+   how likely, how bad, and our answer (mitigate, accept, or cut scope). Each risk, a scope
    trap included, gets a `RISK-` id and goes to the PLAN's Risks. Inside a subagent (it
-   cannot ask), return the open concerns as one round to the caller.
+   cannot ask), return open concerns as one round to the caller.
 3. **Archive the seeds.** Write the seeds and the Q&A record to `changes/<id>/inputs/`, marked
    **secondary** and **never deleted or groomed**; the EPIC is the primary truth.
 4. **Shape the EPIC** (`/openspec-propose` → `proposal.md`). Use the `meaningfy` schema's
@@ -78,7 +79,7 @@ never in a file (form: `epic-delivery`).
    check (step 8).
    **No PLAN before the EPIC it starts after is archived.** If `Starts after:` names one not in
    `openspec/changes/archive/`, stop here: no `design.md`, `tasks.md` or spec deltas. Set
-   `skip_specs: true` in `.openspec.yaml` so that it validates, for the owner to commit, and release
+   `skip_specs: true` in `.openspec.yaml` so it validates, for the owner to commit, and release
    the claim. Once that EPIC is archived, a new session on a new `feature/<id>` branch removes the
    line and goes on at step 6.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.

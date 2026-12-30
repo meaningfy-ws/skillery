@@ -79,6 +79,23 @@ To upgrade, raise `QUALITY_VERSION` and copy the newer `scripts/quality/` templa
 `MODEL_DIR=model` in the `Makefile`. It compares no target, so copy three `Makefile` edits from the
 template: add `check-fit` and `records-flip`, and pass `openspec/changes` to `check-records`.
 
+## Moving to `skillery-conf.toml`
+
+`skillery-conf.toml` replaces `development-style.toml` and `quality-profile.toml`, which are read
+through every 5.x release and no longer from 6.0.0. Two pull requests, in this order:
+
+1. Copy the newer scripts from this skill's `assets/templates/quality/` to `scripts/quality/`, and
+   re-run the scaffold with `--skip-existing`, which adds the files the repository lacks. For a
+   library give `-a library`: without it the run adds a product's files. `check-integrity` reports
+   "gate config changed" for each new or changed file under `scripts/quality/`, until a commit message
+   of the branch holds one line per file with a decision id (`DEC-n`, `D-n` or `ADR-n`) and the
+   file's whole path, for example `DEC-4: scripts/quality/check_style.py`. Where the tier is not the style's default and `AGENTS.md` has
+   no `- **Assurance tier:** <tier>` line, add it; where the style is not `engineered` and there is no
+   `- **Development style:** <style>` line, add that one. The new checks report a missing line.
+2. Once the first is merged, run `python3 scripts/quality/skillery_conf.py move` and correct each line
+   of `AGENTS.md` it names. In one pull request with the new scripts, `stage-check` fails: the older
+   guard of the base branch reports the profile as deleted.
+
 ## 4. Verify
 
 After each commit, `make check-all`; never go on while red.

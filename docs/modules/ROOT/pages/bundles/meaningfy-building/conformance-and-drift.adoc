@@ -5,8 +5,12 @@ quality profile says must run really run, and whether its setup has fallen behin
 scaffold. The rules live in the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/assurance-profile/SKILL.md[`assurance-profile`]
 skill; this page only says how to run the two targets and read their lines.
 
-You need: a scaffolded repository (it has `scripts/quality/` and a `quality-profile.toml`),
+You need: a scaffolded repository with a tier (it has `scripts/quality/assurance-tiers.tsv`),
 Python 3.11 or later, and, for the second target, `curl` and network access.
+
+A tier or override that differs from the default is in `skillery-conf.toml` at the repository root,
+or in `quality-profile.toml` in a repository not yet moved. With only default settings there is
+neither file.
 
 == 1. Check that the profile is honoured
 
@@ -27,10 +31,12 @@ Makefile:335: integrity-guard: check-integrity is enforced (standard) but not in
 ----
 +
 Fix the file the line names: put the target back in `CHECKS`, or restore the config key to its
-floor. To lower a level on purpose, edit the override in `quality-profile.toml` with a `reason`
+floor. To lower a level on purpose, add or edit the `[[override]]` table in `skillery-conf.toml`
+(`quality-profile.toml` in a repository not yet moved), with a `reason`
 and a `decision` id, then move the target from `CHECKS` to `ADVISORY` by hand.
 
-* *Exit 2:* an input could not be read (a missing profile or tier file). The line names it.
+* *Exit 2:* an input could not be read (a missing tier file, a malformed settings file, or
+`skillery-conf.toml` beside an old settings file). The line names it.
 
 The exit codes are the script's (`+python3 scripts/quality/check_profile.py+`); `make` reports any
 non-zero code as its own failure.
@@ -61,7 +67,7 @@ as 404 when the release has not published it) or could not be read. To run witho
 download, give the script a manifest file yourself:
 `+python3 scripts/quality/check_setup.py MANIFEST [root] [--fan] [--rubric]+`.
 
-A doc-only repository has no quality profile. The line `ARCHETYPE = doc-only` in its `Makefile` tells
+A doc-only repository has no tier. The line `ARCHETYPE = doc-only` in its `Makefile` tells
 the check to expect only the files a doc-only scaffold gets. `RUBRIC=1` does not apply there.
 
 To bring a stale file up to date, re-run the scaffold's `scaffold.sh` for that project, with

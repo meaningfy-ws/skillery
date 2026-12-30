@@ -184,7 +184,7 @@ def test_the_written_agents_line_orders_the_skill(tmp_path: Path, style: str, or
         capture_output=True,
     )
     lines = (tmp_path / "AGENTS.md").read_text("utf-8").splitlines()
-    assert f"- **Development style:** {style} (development-style.toml): {order}" in lines
+    assert f"- **Development style:** {style} (skillery-conf.toml): {order}" in lines
 
 
 def test_the_interview_lists_the_phases_with_their_owners() -> None:
@@ -197,6 +197,12 @@ def test_the_skill_offers_no_way_past_discovery() -> None:
     body = " ".join((SKILLS / "development-style" / "SKILL.md").read_text("utf-8").split())
     assert "Never offer to skip the prototype" in body
     assert "With no prototype yet, ask what the tool is for" in body
+
+
+def test_a_promotion_names_the_new_tier_in_the_tier_line() -> None:
+    body = " ".join((SKILLS / "development-style" / "SKILL.md").read_text("utf-8").split())
+    step = body[body.index("3. Raise the assurance tier") : body.index("4. Re-run")]
+    assert "name the new tier in the tier line of `AGENTS.md`" in step
 
 
 def test_every_archetype_of_a_lighter_style_gets_the_critical_questions() -> None:

@@ -76,11 +76,13 @@ copy their rows.
 
 ### The record
 
-`development-style.toml`, at the repository root. No file reads as `engineered`.
+The `style` key and the `[[gate]]` entries of `skillery-conf.toml`, at the repository root
+(`development-style.toml` in a repository not yet moved). No file, or no `style` key, reads as
+`engineered`: write the key only for `prototype-first` or `low-code`. A setup as `engineered` writes
+no entry, unless it has a decision id; entries stay when the style returns to the default. A
+promoted repository:
 
 ```toml
-style = "engineered"
-
 [[gate]]
 outcome = "setup"
 to = "prototype-first"
@@ -95,7 +97,7 @@ content_approved_by = "<business user>"
 promotion_approved_by = "<technical owner>"
 ```
 
-`style` equals the last `to`. The first entry is `setup`; every later one has a decision id.
+The style equals the last `to`. The first entry is `setup`; every later one has a decision id.
 Append entries, never rewrite one.
 
 ### The promotion gate
@@ -111,12 +113,17 @@ does neither.
 
 A promotion needs two approvals, both named in the entry: the business user approves the content,
 the technical owner approves the promotion. One person may hold both roles. With one missing,
-nothing changes. On promotion:
+nothing changes. A repository that still has the two old files is moved first, by the upgrade steps of
+`project-setup` (`references/modernizing-existing-projects.md`). On promotion:
 
 1. Hand over the seed in `product-discovery`'s seed form; the gate has no form of its own.
-2. Append the entry, set `style`, and remove the style line from `AGENTS.md`.
-3. Raise the profile's assurance tier to the new style's default (`assurance-profile`).
-4. Re-run `project-setup`'s scaffold, keeping existing files, and apply its warnings about them.
+2. Append the entry, remove the `style` line from the settings and keep the entries, and remove the
+   style line from `AGENTS.md`.
+3. Raise the assurance tier to the new style's default: delete a written `tier` line, and name the
+   new tier in the tier line of `AGENTS.md`. A higher tier stays (`assurance-profile`).
+4. Re-run `project-setup`'s scaffold, keeping existing files, and apply its warnings about them. The
+   commit message holds, for each file `check-integrity` reports, a line with the promotion's
+   decision id and the file's whole path.
 
 **`low-code`: the re-assessment**, at the second EPIC, the first dependant and the first
 deployment: `harden`, `hand-over` or `carry-on`. A part handed over to engineered realisation goes
@@ -131,7 +138,7 @@ parts, ask the owner once and record the answer in it.
 | Question | If not | Action |
 |---|---|---|
 | Did the person say yes to the style? | it is only a proposal | write nothing |
-| Does `style` equal the last `to`? | a change without a decision | restore it, or pass the gate |
+| Does the style equal the last `to`? | a change without a decision | restore it, or pass the gate |
 | Does a `promote` entry name both approvals? | nothing was promoted | restore the style and ask |
 | Is the phase at hand owned by a skill? | it is planned | say so and stop |
 
