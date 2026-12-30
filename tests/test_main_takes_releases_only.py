@@ -16,6 +16,11 @@ def step():
     return next(s for s in steps if s.get("if") == "github.base_ref == 'main'")
 
 
+def test_the_head_names_its_repository_and_branch(step):
+    repo, branch = "github.event.pull_request.head.repo.full_name", "github.head_ref"
+    assert step["env"]["HEAD"] == f"${{{{ {repo} }}}}:${{{{ {branch} }}}}"
+
+
 @pytest.mark.parametrize(
     ("head", "allowed"),
     [

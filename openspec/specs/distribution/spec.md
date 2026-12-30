@@ -278,7 +278,7 @@ skill.
 - **WHEN** a bundled agent's `skills:` names a skill that no bundle lists
 - **THEN** `make validate` fails, naming the agent and the skill
 
-### Requirement: The default branch holds released work only
+### Requirement: The default branch takes releases and hotfixes only
 The default branch on GitHub SHALL be `main`. A pull request into `main` SHALL come from a `release/` or
 `hotfix/` branch of this repository.
 

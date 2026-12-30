@@ -97,9 +97,12 @@ The stale-hand-over guard (the `gh pr list` check before a stage starts) is the 
 
 | Repo setup command
 | `make worktree-setup`, so that a worktree Orca makes links the virtual environment and installs the roadmap hooks (D-30)
+
+| Default base ref
+| `origin/develop`, because Orca otherwise starts a new worktree from the default branch, `main`: `orca repo set-base-ref --repo <selector> --ref origin/develop`
 |===
 
-The last two are settings held in Orca (Settings, the repository's page), not files of the repository:
+The last three are settings held in Orca (Settings, the repository's page), not files of the repository:
 the repository's part is the `make worktree-setup` target. Orca 1.4.310 did not apply the Worktree
 Location to `orca worktree create` (spike L-1); until it does, a worktree Orca makes sits in Orca's
 folder, and the lead makes its own worktrees with git, as `meaningfy-git-workflow` says (P-0012).

@@ -21,7 +21,7 @@ The method is [`development/index.adoc`](docs/modules/ROOT/pages/development/ind
 - **Before a merge.** Proof that fits, one independent review, `make validate` green on the head; changed behaviour tried in a real session, because no later step tries it. The owner's yes for a breaking change (a retirement too), an irreversible step or a release.
 - **Branches.** Feature branch off `develop`, PR into `develop`; [`meaningfy-release`](skills/meaningfy-release),
   [`meaningfy-git-workflow`](skills/meaningfy-git-workflow) (conventional commits mandatory).
-- **Issues.** GitHub closes an issue only from a PR into `main`, the default branch, so whoever merges into `develop` closes the issue by hand.
+- **Issues.** `Closes #n` works only once it reaches `main`, at the release, so whoever merges into `develop` closes the issue by hand.
 - **Failure-first.** No skill or agent is written or changed without a recorded failure case.
 - **Proven triggers.** A description change ships a positive and a near-miss probe; a behavioural agent change ships a Gherkin scenario in `tests/features/`.
 - **Docs in the change.** User docs and a CHANGELOG line; issues via [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).

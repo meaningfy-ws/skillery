@@ -147,8 +147,8 @@ claude plugin eval "$P" --trust-plugin --no-publish --model <model id> \
 Use `--scaffold` for cases that seed a scratch vault (`case.yaml` `scaffold_script`), and
 `--allow-tools` for agent cases that write (`implementer`).
 
-**In CI, on demand.** Actions → `plugin-eval` → Run workflow, with the bundle, case glob, runs, cost
-ceiling, model and ablation. It needs the `ANTHROPIC_API_KEY` repository secret.
+**In CI, on demand.** Actions → `plugin-eval` → Run workflow, on the branch to test (the form
+starts at `main`), with the bundle, case glob, runs, cost ceiling, model and ablation. It needs the `ANTHROPIC_API_KEY` repository secret.
 
 ## Recording results
 
