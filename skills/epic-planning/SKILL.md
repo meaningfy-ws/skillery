@@ -100,7 +100,7 @@ never in a file (form: `epic-delivery`).
    workflow file and neither holds the riskiest task. While writing, run `openspec validate <id> --strict` and
    `make lint`; `make roadmap` after a `tasks.md` change; `make validate` once before pushing.
    The design half also holds an `## Invariants` section, which no accepted gap waives. Read `references/invariants.md` when you write it: it adds the six write-path
-   kinds, the test rule, the edge cases and an example.
+   kinds, the test rule, edge cases, an example.
    **Architecture rows.** With `components.csv` in `architecture/`, read *Rows* (`architecture`,
    `references/architecture-index-page.md`), then name under *Records touched* each component and
    interface the change adds, changes or removes, with its row's id, or what writes or deletes the
