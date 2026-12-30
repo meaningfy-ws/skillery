@@ -54,7 +54,7 @@ it out. These traces narrow it down:
 | no `+OPENSPEC_VERSION+` pin
 | before 3.23.0
 
-| no `quality-profile.toml`
+| no `scripts/quality/assurance-tiers.tsv` (a product or library)
 | before 4.5.0
 |===
 
