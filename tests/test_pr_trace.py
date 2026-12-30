@@ -26,6 +26,15 @@ def test_archive_move_counts_as_its_id():
     assert missing_traces(paths, "see openspec/changes/2026-12-15-foo") == []
 
 
+def test_an_archived_folder_named_by_its_real_path():
+    """A note archived in its own pull request: the body links the path the reader can open."""
+    paths = ["openspec/changes/archive/2026-12-15-foo/proposal.md"]
+    assert missing_traces(paths, "Note: openspec/changes/archive/2026-12-15-foo/proposal.md") == []
+    assert missing_traces(paths, "openspec/changes/archive/2026-12-15-foo-bar") == [
+        "2026-12-15-foo"
+    ]
+
+
 def test_two_folders_one_unnamed():
     paths = ["openspec/changes/a/x.md", "openspec/changes/b/y.md", "openspec/changes/b/z.md"]
     assert missing_traces(paths, "openspec/changes/a") == ["b"]

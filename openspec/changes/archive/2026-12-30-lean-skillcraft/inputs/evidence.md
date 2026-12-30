@@ -62,7 +62,10 @@ Since 20 December most acceptances rest on the owner's "accept" or on a standing
 
 What found those I read was use: an upgrade of a real project, a long session, an adversarial run. So the check that must not be lost is **using the changed thing once as its user would**, upgrade steps included.
 
-## 4. What enforces the heavy path today
+## 4. What enforced the heavy path before this change
+
+Found while building: `pr-trace` refused a pull request that named a note by its archive path. The other
+checks already accept a change without a folder, and a note written straight into the archive.
 
 - **Binding and method:** `AGENTS.md` (*Change path*, "Unsure: EPIC"); `index.adoc` §3 (change path, EPIC delivery, validation table), §7 (batch EPICs), §9 (EPIC line); `spine.adoc`, `lessons-loop.adoc`, `epic-change-memory-mapping.adoc`, the EPIC parts of `workflows.adoc`.
 - **Living specs:** `catalogue-governance`, *The repo work loop and the done-checklist are normative*; `skill-crafting-method`, which keeps the change path; `programming-partner-and-team-lead`, UC-W18.E1b.
@@ -74,10 +77,23 @@ Shipped files the lean path touches: one sentence each in `epic-planning` and `e
 
 ## 5. Questions for the owner
 
-One round. Each answer is open.
+One round, answered on 2026-12-30. The answers, in the owner's words:
+
+1. "One pull request per change, short EPIC note only for exceptions" (a).
+2. "The same, and every new skill or agent" (b, against the recommendation).
+3. "No, keep running some EPICs the full way as a test" (b, against the recommendation).
+4. "Releases, breaking changes (retired skills included), irreversible steps" (a, with retired skills named).
+5. "No, keep both for the few EPICs that remain" (b, against the recommendation).
+
+**Correction.** Questions 2 and 4 argued that nothing reaches users before a release. That is wrong: Claude
+Desktop reads `develop`, so a merge reaches its users at once
+(`docs/modules/ROOT/pages/development/releasing.adoc`). The two sentences are corrected below. The owner
+answered on the wrong text; the method now asks for the trial before the merge.
+
+The questions as put, apart from that correction (the decision ids are those of the first draft):
 
 1. **How much process do we remove?** (a) One pull request per change by default, with a short EPIC note only for the exceptions. (b) Keep the EPIC for the same work as today, with fewer documents and no closing pull requests. (c) No EPICs in skillery at all. *Recommended: a.* It removes the most without losing the planning step where a mistake breaks users. → DEC-1
-2. **Which work still gets an EPIC note?** (a) Only work that breaks something for people who installed skillery, or that cannot fit in one pull request a person can review. (b) The same, and every new skill or agent. *Recommended: a.* A small new skill is easy to review and to take back before a release. → DEC-2
+2. **Which work still gets an EPIC note?** (a) Only work that breaks something for people who installed skillery, or that cannot fit in one pull request a person can review. (b) The same, and every new skill or agent. *Recommended: a.* A small new skill is easy to review, and to take back before a release for everyone but Claude Desktop users. → DEC-2
 3. **May skillery stop using its own full method on itself?** The method stays in the product for other projects, but we would no longer test it daily by using it here. (a) Yes, and a change to that method gets one trial in a throwaway project before a release. (b) No, keep running some EPICs the full way as a test. *Recommended: a.* → DEC-5
-4. **What do you want to approve yourself?** (a) Releases, breaking changes and steps that cannot be undone. (b) The same, and each new or retired skill before its merge. *Recommended: a.* Nothing reaches users before a release, which you approve. → DEC-4
+4. **What do you want to approve yourself?** (a) Releases, breaking changes and steps that cannot be undone. (b) The same, and each new or retired skill before its merge. *Recommended: a.* Except in Claude Desktop, nothing reaches users before a release, which you approve. → DEC-4
 5. **Do we stop the lead bot and the roadmap page for skillery?** (a) Yes, once the EPICs now open are closed; GitHub issues become the only list of work. (b) Keep both for the few EPICs that remain. *Recommended: a.* Both exist to run many EPICs in stages; other projects can still use them. → DEC-6

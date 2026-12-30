@@ -82,7 +82,7 @@ archived change.
 
 The full lifecycle (grooming the durable store, brownfield delta conventions, the orientation-index
 policy) lives in link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/spec-stewardship/SKILL.md[`spec-stewardship`]; the
-mapping of nouns to files in xref:development/epic-change-memory-mapping.adoc[`epic-change-memory-mapping.adoc`].
+mapping of nouns to files in xref:development/spine.adoc#where-things-live[`spine.adoc`].
 
 '''
 

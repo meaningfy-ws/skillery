@@ -144,9 +144,6 @@ initiatives:
       - id: concept-classification
         summary: "A reliable classification of a model's classes under foundational frameworks, always with a best category and its doubt, and a run record kept in each project."
         starts_after: []
-      - id: lean-skillcraft
-        summary: "Skillery's own changes take less process: one change in one pull request by default, and a short EPIC note only for the exceptions."
-        starts_after: []
   - id: own-code-standard
     title: Skillery's own code to the house standard
     group: normal

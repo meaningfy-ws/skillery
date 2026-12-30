@@ -64,6 +64,17 @@ SHALL be proven by trigger probes (one positive, one near-miss) without a baseli
 - **WHEN** a pull request adds a new skill
 - **THEN** it records a baseline run without the skill and a run with it on the same scenarios
 
+### Requirement: Changed behaviour is tried before the merge
+
+A pull request that changes what a skill or agent does SHALL record a trial in a real session, run before
+the merge, because Claude Desktop reads `develop` and its users get a merge at once. A wording fix SHALL
+need no trial.
+
+#### Scenario: A skill gives a new instruction
+
+- **WHEN** a pull request makes a skill tell the agent to do something new
+- **THEN** its description says what a real session did with the new text before the merge
+
 ### Requirement: Descriptions say what the skill does and when to use it
 
 A skill description SHALL state what the skill does and when to use it, in the imperative form the
