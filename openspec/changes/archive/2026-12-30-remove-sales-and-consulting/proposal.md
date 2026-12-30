@@ -84,7 +84,8 @@ They can pin skillery to `v5.6.0` in Claude Code, which holds back all their ski
 
 ## Left out
 
-- Owner's questions: the future of the sales and consulting practice pages, and of the roadmap rows
-  `add-commercial-chain`, `add-business-partners`, `add-advisory-agent` and `commercial-opponents`.
+- The practice pages on sales and consulting stay for now.
+- A question for the owner: the future of the roadmap rows `add-commercial-chain`, `add-business-partners`,
+  `add-advisory-agent` and `commercial-opponents`.
 - Any edit of a moved file, their vault references included (issue 833).
 - Navigator reading a workflow from another marketplace's plugin.
