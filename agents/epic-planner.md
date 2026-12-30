@@ -8,7 +8,7 @@ description: >
   an epic, or reviewing the open epics together. Not for delegation; not for archiving or grooming
   living specs (spec-stewardship) or for writing code (implementer).
 type: lead
-model: fable
+model: opus
 color: cyan
 tools: [Read, Write, Edit, Grep, Glob, Bash, Skill, Agent]
 skills:

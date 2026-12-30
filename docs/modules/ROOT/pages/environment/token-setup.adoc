@@ -20,7 +20,7 @@ Cold re-writes (cache expired, 379 events, 22.2M tokens): idle gaps about 47 %, 
 | Lever | Setting | Measured effect
 
 | Model
-| `+"model": "sonnet"+` in `+~/.claude/settings.json+`
+| `+"model": "<model of role lead>"+` (xref:development/agent-roles.adoc[`agent-roles.adoc`]) in `+~/.claude/settings.json+`
 | Opus main threads were 75 % of use; effect on real sessions not yet re-measured
 
 | Compact window
@@ -62,7 +62,7 @@ Run once per variant, in the repo, headless:
 
 [,bash]
 ----
-claude -p "Reply with the single word ok" --model haiku --output-format json
+claude -p "Reply with the single word ok" --model <model> --output-format json
 ----
 
 First-call total = ``pass:c[cache_creation + cache_read + input]`` tokens from the `usage` block. `+--bare+`

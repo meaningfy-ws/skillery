@@ -27,8 +27,8 @@ checks:
     function: tools.repo_lint.checks.workflow_contract:workflow_phase_roles
     requirement: SK-5
     level: blocking
-  - id: workflow_phase_model
-    function: tools.repo_lint.checks.workflow_contract:workflow_phase_model
+  - id: model_named_once
+    function: tools.repo_lint.checks.model_names:model_named_once
     requirement: SK-12
     level: blocking
   - id: workflow_decision_policy

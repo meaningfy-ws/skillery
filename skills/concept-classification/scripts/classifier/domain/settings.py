@@ -39,8 +39,8 @@ QUESTION: Final = "question"
 WALK: Final = "walk"
 SCRIPTED: Final = "scripted"  # the answerers
 CLAUDE: Final = "claude"
-DEFAULT_MODEL = "haiku"
-DEFAULT_SECOND_MODEL = "sonnet"
+DEFAULT_MODEL = "sonnet"
+DEFAULT_SECOND_MODEL = "opus"
 DEFAULT_JOBS = 6
 MODEL_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@\[\]-]*")
 

@@ -31,7 +31,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/guardrails/ass
 
 | `model`
 | yes
-| a family alias (`fable`, `opus`, `sonnet`, `haiku`); never a pinned model name
+| the family alias that the agent's role has in the role inventory: copy it once, for a new agent; after that `make bundles` keeps it in step
 
 | `skills`
 | yes
@@ -275,7 +275,7 @@ name: <name>
 description: >
   <Persona> the <role> <does one job, in one sentence>. Use when <trigger>. Not for <neighbouring job> (<other agent>).
 type: delegated
-model: sonnet
+model: <the alias of the agent's role in the role inventory>
 color: blue
 tools: [Read, Grep, Glob]
 skills:

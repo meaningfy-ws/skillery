@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TypedDict
 
+from tools.bundle_gen.gen import ROLE_INVENTORY
 from tools.config_resolver import optional, require
 
 REPO = Path(__file__).resolve().parents[1]
@@ -90,6 +91,14 @@ def scratch_env(home: str) -> dict[str, str]:
     }
 
 
+def _eval_model() -> str:
+    """The model of the `catalogue-eval` run, as the role inventory states it."""
+    model: str = json.loads((REPO / ROLE_INVENTORY).read_text(encoding="utf-8"))["runs"][
+        "catalogue-eval"
+    ]
+    return model
+
+
 def run_one(home: str, max_turns: int, skill: str, query: str) -> Parsed:
     env = scratch_env(home)
     try:
@@ -99,7 +108,7 @@ def run_one(home: str, max_turns: int, skill: str, query: str) -> Parsed:
                 "-p",
                 query,
                 "--model",
-                "sonnet",
+                _eval_model(),
                 "--output-format",
                 "stream-json",
                 "--verbose",

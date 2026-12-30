@@ -3,7 +3,7 @@ kind: rule
 id: P-0021
 type: parameter
 strength: default
-status: active
+status: dropped
 scope:
   - activity:planning
 when: "starting a shaping or planning session: the epic-planner agent, or a worker a lead starts to shape an EPIC or derive its PLAN"
@@ -13,5 +13,7 @@ source: 2026-12-25 'can we add a skillery model rule that the planners and shape
 added: 2026-12-25
 approved: 2026-12-25
 last_confirmed: 2026-12-25
+retired: 2026-12-30
+retired_reason: superseded by P-0022
 private: false
 ---
