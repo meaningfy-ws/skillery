@@ -184,7 +184,7 @@ def test_the_written_agents_line_orders_the_skill(tmp_path: Path, style: str, or
         capture_output=True,
     )
     lines = (tmp_path / "AGENTS.md").read_text("utf-8").splitlines()
-    assert f"- **Development style:** {style} (development-style.toml): {order}" in lines
+    assert f"- **Development style:** {style} (skillery-conf.toml): {order}" in lines
 
 
 def test_the_interview_lists_the_phases_with_their_owners() -> None:
