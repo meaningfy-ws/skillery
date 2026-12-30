@@ -13,7 +13,8 @@ archetype as written (empty when absent), decided and overrides.
 `move` writes skillery-conf.toml from the two old files, proves that it reads the same and only then
 deletes them; run again after an interruption, it finishes.
 `init` is the scaffold's: it writes the keys that differ from their default, and a `setup` entry for a
-style that is not the default; no file when nothing differs, and never over a settings file.
+style that is not the default or has a decision; no file when there is neither, and never over a
+settings file.
 Exit codes: 0 done, 2 cannot read, move or write, with one line that names the file or the option.
 """
 
@@ -357,7 +358,7 @@ def move(root):
 
 
 def init(root, styles, **given):
-    """Write the first settings file, unless all is default; gives a line when it is written.
+    """Write the first settings file, unless all is default with no decision; gives a line if written.
 
     `given` holds style, tier, archetype, date and decision (None for none); `styles` is the path of
     the style table."""
@@ -370,7 +371,7 @@ def init(root, styles, **given):
     if table_text is None:
         raise UnreadableError(f"{styles}: no such style table")
     entry = ""
-    if given["style"] != DEFAULT_STYLE:
+    if given["style"] != DEFAULT_STYLE or given["decision"]:
         entry = f'[[gate]]\noutcome = "setup"\nto = "{given["style"]}"\ndate = "{given["date"]}"\n'
         if given["decision"]:
             entry += f'decision = "{given["decision"]}"\n'

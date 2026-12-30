@@ -597,6 +597,7 @@ def init(root: Path, *more: str, styles: Path = STYLES_FILE, **given: str):
 
 
 SETUP_LOW_CODE = '[[gate]]\noutcome = "setup"\nto = "low-code"\ndate = "2026-12-30"\n'
+SETUP_DECIDED = SETUP_LOW_CODE.replace("low-code", "engineered") + 'decision = "DEC-1"\n'
 
 
 @pytest.mark.parametrize(
@@ -614,8 +615,9 @@ SETUP_LOW_CODE = '[[gate]]\noutcome = "setup"\nto = "low-code"\ndate = "2026-12-
             (),
             'tier = "critical"\narchetype = "library"\n',
         ),
+        ({}, ("--decision", "DEC-1"), f"\n{SETUP_DECIDED}"),
     ],
-    ids=["defaults", "low-code", "low-code-critical", "critical-library"],
+    ids=["defaults", "low-code", "low-code-critical", "critical-library", "defaults-decided"],
 )
 def test_init_writes_only_what_differs_from_the_default(conf, tmp_path, given, more, keys):
     done = init(tmp_path, *more, **given)
@@ -623,6 +625,22 @@ def test_init_writes_only_what_differs_from_the_default(conf, tmp_path, given, m
     assert (done.returncode, done.stdout, done.stderr) == (0, printed, "")
     files = {name: text.decode() for name, text in settings_files(tmp_path).items()}
     assert files == ({NEW: conf.HEAD + keys} if keys else {})
+
+
+def test_show_and_move_read_a_decided_setup_as_the_default_style(tmp_path):  # INV-1
+    root = repository(tmp_path / "repo", None, None, None)
+    assert init(root, "--decision", "DEC-1").returncode == 0
+    written = settings_files(root)
+    assert show(root).stdout.splitlines()[:5] == [
+        "found=1",
+        "style=",
+        "tier=",
+        "archetype=",
+        "decided=1",
+    ]
+    (root / OLD_STYLE).write_text('style = "engineered"\n' + SETUP_DECIDED, encoding="utf-8")
+    assert move(root).returncode == 0
+    assert settings_files(root) == written
 
 
 @pytest.mark.parametrize("name", [NEW, OLD_STYLE, OLD_PROFILE])
