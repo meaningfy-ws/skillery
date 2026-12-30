@@ -30,17 +30,16 @@ Where a Meaningfy rule below differs from a source, the Meaningfy rule wins in t
 
 == Before you write
 
-. *Pick the change path*, EPIC or direct PR, by the rule in
-xref:development/index.adoc#3-lifecycle-skills[§3 of the method].
+. *Pick the change path* in xref:development/index.adoc#3-lifecycle-skills[§3 of the method]: one PR, and a
+new skill or agent also gets a note.
 . *Decide it is a skill*, not an agent, doc or binding, and that nothing in the catalogue or among
 the declared external skills already owns the job: check
 xref:development/governance.adoc[`governance.adoc`],
 xref:architecture:catalogue-map.adoc[the catalogue map] and
 link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`].
-. *Record the failure case*: the prompt, what came out, what should have. It goes in the EPIC's
-`inputs/` or the PR and becomes the acceptance test.
-. *Editing an existing skill? Name its type first* (methodology, practice, policy or template) and stay inside what it holds, per
-xref:development/index.adoc#3-lifecycle-skills[§3 of the method].
+. *Record the failure case*: the prompt, what came out, what should have. It goes in the PR or
+its note and becomes the acceptance test.
+. *Editing an existing skill? Name its type first* and stay inside what it holds (§3).
 
 == Write it
 
@@ -74,9 +73,8 @@ Follow _Optimizing descriptions_: say what the skill does and when to use it, in
 * add a `Not for …` clause only when a near-miss probe needs it to separate the skill from a
 neighbour;
 * `make lint` fails a description over its cap (320 characters for a `methodology` or `practice`
-skill, 200 for a `policy` or `template` skill; a hidden skill has none) and a listed sum over
-19,000; the numbers stand once, in `+tools/repo_lint/checks/listing.py+`. `metadata.type` names
-the skill's type. Aim a little under the cap.
+skill, 200 for a `policy` or `template` skill; none for a hidden skill,
+`disable-model-invocation: true`) and a listed sum over 19,000. Aim a little under the cap.
 
 === The lean standard
 
@@ -105,21 +103,11 @@ This section is the single statement of a skill's shape; the method and the temp
 | none
 |===
 
-A KB is 1,024 bytes: the budget is 24,576 bytes, the body target 6,144. The frontmatter is not
-counted. Less is the default. The budget is a must, with minor exceptions: `make validate` fails a
-skill over budget (`+prose_budget+`) unless the list below names it.
-
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skill-budget.yaml[`skill-budget.yaml`], at the root, lists two kinds of entry:
-
-* `pending`: a skill that waits for its lean rewrite or its trim, with the checks it is exempt from
-(`budget`, `pointers`). It is temporary: a new or changed skill meets the standard on arrival and is
-not listed. Today it is empty.
-* `+over_budget+`: the exceptions, each a skill over 24 KB for a reason recorded after its
-assessment. Exempt from the budget only.
-
-The list cannot rot: `+prose_budget+` fails an entry for a skill that no longer needs it, a name that
-is not a skill, and a malformed file. Moving prose into material to pass the budget gains nothing;
-review and the assessment record catch it.
+A KB is 1,024 bytes; the frontmatter is not counted. `make validate` fails a skill over budget
+(`+prose_budget+`) unless link:https://github.com/meaningfy-ws/skillery/blob/develop/skill-budget.yaml[`skill-budget.yaml`] names it:
+under `+over_budget+` with the reason for the exception, or, only until its trim, under `pending` with the
+checks it is exempt from. An entry a skill no longer needs fails too. Moving prose into material to
+pass the budget gains nothing; review catches it.
 
 ==== The shape of a body
 
@@ -171,11 +159,9 @@ When a skill is assessed, every passage goes to one class. Doubt goes to *keep*.
 | cut
 |===
 
-The record of one skill's sorting is an `+assessment-<skill>.md+` in the `evidence/` folder of the
-change that rewrites it (every skill's first record is in
-`openspec/changes/archive/2026-11-16-lean-skills/evidence/`):
-sizes before and after, one row per passage (passage, class, where it went), and the verdict of a
-second reader who did not make the cuts.
+The PR of a rewrite gives the sizes before and after and lists each passage cut, with its class; the
+reviewer, who did not make the cuts, checks that list. The first assessments are in
+`openspec/changes/archive/2026-11-16-lean-skills/evidence/`.
 
 ==== The five practices
 
@@ -215,17 +201,14 @@ xref:development/index.adoc#2-principles[the development method].
 
 === Activity skills
 
-There is one Skill type, in two kinds. A skill that ships a workflow file in `assets/workflows/` is
-an *activity skill*: it owns a kind of work with phases a person walks through, such as
-`meaningfy-release` (branch, bump, validate, merge, publish, back-merge). Any other skill is a
-*know-how skill*: it holds a craft that several activities use. `bdd-gherkin` is a know-how
-skill: it has no `assets/workflows/`, and its craft, writing scenarios, is used inside epic shaping
-and epic delivery, which are the activities.
+A skill that ships a workflow file in `assets/workflows/` is an *activity skill*: it owns a kind of work
+with phases a person walks through, such as `meaningfy-release` (branch, bump, validate, merge,
+publish, back-merge). Any other skill is a *know-how skill*: a craft that several activities use, such as
+`bdd-gherkin`.
 
 Give a skill a workflow when its job has phases that a person walks through in order, each phase
 with something to check (a file written, a command run), and the same phases come back each time.
-A craft used inside other people's phases stays know-how. One activity skill hosts one workflow;
-which agent leads it is set in xref:development/agent-template.adoc#workers[`agent-template.adoc` § _Workers_].
+One activity skill hosts one workflow; which agent leads it is set in xref:development/agent-template.adoc#workers[`agent-template.adoc` § _Workers_].
 
 Adding a workflow takes three edits:
 
@@ -249,10 +232,9 @@ own `LICENSE.txt`.
 
 == Prove it
 
-How much testing a change needs is set by the proportionate test rule in
-xref:development/index.adoc#2-principles[§2 of the method]: a behavioural baseline run for a new
-skill, a boundary move or a discipline rule; probes only for wording, links and descriptions. For the
-baseline and the evals, follow `writing-skills` and _Evaluating skills_.
+How much testing a change needs is in xref:development/index.adoc#2-principles[§2, principle 5] and the
+trial before the merge in xref:development/index.adoc#3-lifecycle-skills[§3] of the method. For a baseline
+and evals, follow `writing-skills` and _Evaluating skills_.
 
 Every description change ships with two probes in
 link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/trigger_probes.yaml[`+tests/trigger_probes.yaml+`]: one that should fire the skill, and one
@@ -294,9 +276,7 @@ xref:development/agent-template.adoc[`agent-template.adoc`].
 
 * *Facets.* Every skill and agent declares one value for each facet of
 link:https://github.com/meaningfy-ws/skillery/blob/develop/facets.yaml[`facets.yaml`] (`purpose`, `area`, `subject`, `stage`, `maturity`) under
-`metadata`; a skill also declares its `type` (`methodology`, `practice`, `policy` or `template`,
-from `+skill_facets.type+`), which sets its description cap (320 characters for a methodology or
-practice, 200 for a policy or template). A value that is not in the file is a one-line PR to
+`metadata`; a skill also declares its `type`, which sets its description cap. A value that is not in the file is a one-line PR to
 `facets.yaml` first.
 * *Requirements.* A skill named on another skill's `+**Delegates:**+` line in a different bundle
 needs that bundle in the delegating bundle's `requires:` list in `bundles.yaml`.
@@ -316,10 +296,8 @@ release flow (link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/
 
 == Retiring a skill
 
-Retirement is an EPIC. Remove the skill from `bundles.yaml`, run `make bundles` and
+Retirement breaks something for whoever uses the skill, so it needs a note, its attack and the owner's
+yes (xref:development/index.adoc#3-lifecycle-skills[§3]). Remove the skill from `bundles.yaml`, run `make bundles` and
 `make skill-inventory`, and name its replacement in the CHANGELOG line.
 
-== When you are done
-
-The checklist is the xref:development/index.adoc#9-definition-of-done[Definition of Done]. This
-guide carries none of its own.
+The checklist for all of this is the xref:development/index.adoc#9-definition-of-done[Definition of Done].

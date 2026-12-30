@@ -85,12 +85,8 @@ xref:development/agent-roles.adoc[`agent-roles.adoc`] from it.
 
 == Validation as guardrail
 
-A repo this method produces validates itself (see `+tools/repo_lint+`). The checks are the
-`+ALL_CHECKS+` list in `+tools/repo_lint/lint.py+`: among them `bundles.yaml`↔dirs consistency,
-strict-YAML frontmatter with `name`==dir, declared facets, no broken navigational links, skill
-size, rendered bundle files in sync with `bundles.yaml` (`+bundle_gates+`), agents conforming to
-xref:development/agent-template.adoc[`agent-template.adoc`] (`+agent_conformance+`) and a complete documentation
-register (`+doc_register_complete+`). Run it in CI. The validator is the reusable guardrail — adopt it alongside this spec.
+A repo this method produces validates itself: the checks are the `+ALL_CHECKS+` list in
+`+tools/repo_lint/lint.py+`. Adopt that validator alongside this method.
 
 === Adding a check
 
@@ -104,19 +100,10 @@ reads the working tree only, declared by one row in `+tools/repo_lint/registry.y
 per planted defect; `+tests/test_lint_fixtures.py+` runs it, so a row needs no new test code.
 * Each finding has `file`, `line`, `message` and a `fix`; each skipped file is an `Exempt`.
 
-Spec: `openspec/specs/lint-contract/spec.md` after archive;
-link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/changes/archive/2026-12-15-lint-contract/design.md#the-check-contract[`design.md`] until then.
+Spec: `openspec/specs/lint-contract/spec.md`.
 
 == Beyond verification
 
-`make validate` is *verification* (built right). For a prompt corpus, add *validation* (right
-thing built): a trigger-precision probe set (do skills fire when intended, without colliding with
-external neighbours?) and an end-to-end bootstrap walk on a scratch repo. Prefer *noun/artifact-
-anchored* skill descriptions for any skill that sits near an external one, to keep triggers crisp.
-
-== Known limits
-
-* The validator cannot detect drift in *external* skills (renamed/removed upstream) — keep a
-documented mandatory-dependency list and check it on adoption.
-* Semantic de-duplication is assisted-manual (a candidate report + a single-authority sign-off
-matrix), not fully automated.
+`make validate` shows that a skill is built right, not that it is the right thing: that takes trigger
+probes and use on real work. The validator does not see drift in *external* skills (renamed or removed
+upstream), and finds duplicated facts only partly; review does the rest.

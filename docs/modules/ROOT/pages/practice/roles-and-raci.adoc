@@ -17,10 +17,11 @@ partnership.
 * *Accountable for:* presale qualification and relationship-building (free); commercial leadership
 of Discovery & Onboarding (both tiers); partnership and account-nurture once a client becomes a
 repeat client.
-* *Skills drawn on:* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md[`skills/semantic-consulting-coach/SKILL.md`],
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/proposal-writing/SKILL.md[`skills/proposal-writing/SKILL.md`],
+* *Skills drawn on:* `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the marketplace `vaultsmith`,
+whose repository is private),
+`proposal-writing` (plugin `meaningfy-sales` of `vaultsmith`),
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`skills/executive-communication/SKILL.md`], and the
-five sales skills behind the `sales-agent` (xref:bundles/meaningfy-sales/sales-agent.adoc[`bundles/meaningfy-sales/sales-agent.adoc`]).
+five sales skills behind the `sales-agent` of `meaningfy-sales`.
 * *Artifacts produced:* qualified opportunity, commercial proposal/SoW co-ownership, account-nurture
 cadence.
 
@@ -31,8 +32,8 @@ on data governance and management.
 
 * *Accountable for:* assessment work and Decision-Package content during Discovery & Onboarding
 (both tiers); shallow Requirements & Use-Case work carried via the Proof of Value.
-* *Skills drawn on:* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`skills/decision-package/SKILL.md`],
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/estimation/SKILL.md[`skills/estimation/SKILL.md`].
+* *Skills drawn on:* `decision-package` (plugin `meaningfy-consulting` of `vaultsmith`),
+`estimation` (plugin `meaningfy-sales` of `vaultsmith`).
 * *Artifacts produced:* the Decision Package (recommendation, scope, roadmap, buy/build/defer).
 
 === Solution Architect

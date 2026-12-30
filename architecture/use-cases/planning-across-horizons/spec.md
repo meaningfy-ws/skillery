@@ -4,7 +4,7 @@
 
 **Brief Description:**
 
-Planning across horizons: daily grooming, weekly, monthly, quarterly, a life planner "including how I want to die". Day and week exist today. `vault-planning` now plans and reviews the year, quarter, month and week; the life horizon is not built.
+Planning across horizons: daily grooming, weekly, monthly, quarterly, a life planner "including how I want to die". Skillery no longer serves it: `vault-planning` (year, quarter, month and week) and `vault-daily` (the day) are in the plugin `vaultsmith`, whose repository is private. The life horizon is not built.
 
 **Trigger:** a planning moment comes due: the day, week, month, quarter or a life review
 
@@ -28,28 +28,26 @@ filing work sessions (UC-W1), and creating work folders (`vault-project`).
 
 **Evidence:**
 
-- `tests/trigger_probes.yaml`: the `vault-planning` and `vault-daily` probes.
-- Planned: `tests/features/agents/planner.feature` (`add-personal-assistants`) and an outcome suite
-  under `tests/evals/vault-assistant/` (`evaluate-catalogue`).
+- For `vault-planning` and `vault-daily`: kept in `vaultsmith`.
+- Planned: `tests/features/agents/planner.feature` (`add-personal-assistants`).
 
 **Feedback Loop:**
 
-The review session is the loop: misses and their reasons feed the next plan. Friction with the method
-becomes a `kind: skill-change` note in `00 Inbox/proposed/`, and a person opens the skillery pull
-request against `vault-planning` or `vault-daily`.
+The review session is the loop: misses and their reasons feed the next plan. A fault of
+`vault-planning` or `vault-daily` is fixed in `vaultsmith`.
 
 **Slices:**
 
-1. Year, quarter, month and week planning and review: released (`vault-planning` in
-   `vault-assistant`).
-2. The day: released (`vault-daily` in `vault-assistant`).
+1. Year, quarter, month and week planning and review: served by `vault-planning` in `vaultsmith`, not
+   by skillery.
+2. The day: served by `vault-daily` in `vaultsmith`, not by skillery.
 3. The life planner: planned (`add-personal-assistants`).
 4. A `planner` agent that prompts each planning moment when it comes due: planned
    (`add-personal-assistants`).
 
 **Open Points:**
 
-**Confidence:** high for slices 1 and 2, which restate the released skills; low for the life planner
+**Confidence:** high for slices 1 and 2, which restate the skills as skillery last shipped them (5.6.0); low for the life planner
 and the agent.
 
 - What shape has the life horizon ("including how I want to die"), and how often is it reviewed?

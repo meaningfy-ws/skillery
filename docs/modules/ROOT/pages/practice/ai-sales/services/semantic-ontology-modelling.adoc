@@ -33,7 +33,7 @@ artefacts) from the one source, on a repeatable, checkable basis rather than by 
 duplicated attributes, stable identifiers for everything) so the model stays consistent as it
 grows.
 
-Scoped per engagement, see the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[Decision Package]: this
+Scoped per engagement, see the Decision Package: this
 building block can be the whole of a small engagement or one part of a larger build.
 
 == What you get (deliverable)
@@ -58,5 +58,6 @@ work being stretched to fit.
 == Where it fits
 
 This is the foundation the other five building blocks build on; see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`+engagement-lifecycle.md#the-outcome-semantic-layer-adoption+`]
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private), section *The outcome: Semantic Layer adoption*,
 for how it composes into the whole Semantic Layer.

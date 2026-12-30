@@ -2,13 +2,14 @@
 
 Every Meaningfy engagement leads to the same place: *Semantic Layer adoption*, but no two
 clients buy the same slice of it. A client's first paid step is
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md[Discovery & Onboarding],
+Discovery & Onboarding,
 whose paid decision stage, where the package in hand has one, produces the *Decision
 Package* (a recommendation, in/out scope, a pilot-to-scale roadmap, and a buy/build/defer call);
 from there, a build contract scopes against *one* of the
 building blocks below, *several* of them, or the *whole* Semantic Layer, always as a controlled,
 priced piece of work (see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`+engagement-lifecycle.md#the-outcome-semantic-layer-adoption+`]).
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private), section *The outcome: Semantic Layer adoption*).
 This page is the sellable catalogue of those blocks: the page a salesperson or a client-facing
 consultant uses to describe what's actually on offer, one line per service, with what it includes,
 what it produces, and who in the catalogue does the work.
@@ -63,17 +64,17 @@ Three of the six blocks (data mappings & integration, analytics/BI connections, 
 framework development) have *no dedicated skill in this catalogue today*. That's stated plainly on
 each of their pages rather than papered over with a citation that doesn't hold up: Meaningfy can and
 does discuss these needs with clients (see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md[`semantic-consulting-coach`]'s service-family list),
+``semantic-consulting-coach``'s service-family list),
 but nothing here yet codifies how the work gets built. Training & capability building is in the same
 position: the RACI matrix names the activity (`CBLC-lite`/`CBLC-standalone` in
 xref:practice/roles-and-raci.adoc[`roles-and-raci.adoc`]) but no skill owns it.
 
 Prices and durations are *not stated here*. A package's stages, durations and prices live in its
 own package document, shaped by
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/assets/offering-template.md[`offering-template.md`]
+the offering template of `semantic-consulting-coach`
 and read by the steps in
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/commercial-offerings.md[`commercial-offerings.md`].
+the commercial offerings of `semantic-consulting-coach`.
 Everything downstream of Discovery & Onboarding is scoped per engagement through the
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[Decision Package] and the
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/estimation/SKILL.md[estimation] discipline, which gives the effort;
+Decision Package and the
+estimation discipline (plugin `meaningfy-sales` of `vaultsmith`), which gives the effort;
 the price comes from the package document or, for a bespoke offer, from the owner.

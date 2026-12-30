@@ -47,8 +47,6 @@ GAP_MAP_OUTPUT = f"{PAGES_DIR}/development/use-case-gap-map.adoc"
 BUNDLES_DIR = f"{PAGES_DIR}/bundles"
 PRACTICE_PAGE = f"{PAGES_DIR}/practice/index.adoc"
 HOME_PAGE = f"{PAGES_DIR}/index.adoc"
-SALES_PAGE = f"{BUNDLES_DIR}/meaningfy-sales/sales-agent.adoc"
-SALES_SKILL = "skills/sales-operations"
 DEPENDENCIES_FILE = "dependencies.yaml"
 # The docs whose tables render from the register, between GENERATED:dependencies:<table> markers.
 DEPENDENCY_DOCS = (
@@ -601,8 +599,8 @@ def render(
         "// agent's frontmatter (agents/*.md), bundles.yaml and facets.yaml.",
         "// tests/test_skill_inventory.py fails the build if this drifts.",
         "",
-        f"{total} skills and {len(agents)} agents across {len(bundles)} bundles (role bundles plus the "
-        "`vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your "
+        f"{total} skills and {len(agents)} agents across {len(bundles)} bundles. "
+        "Install `meaningfy-core` plus the bundle(s) matching your "
         "role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root "
         f"{_github('README.md', '`README.md`')}.",
         "",
@@ -1222,8 +1220,6 @@ _INSTALL_NOTES = {
     "meaningfy-architecture": "[`meaningfy-building`](../meaningfy-building/README.md) is optional, for keeping "
     "decision records: they need a repository scaffolded by its `project-setup` skill. "
     'Install it too for that, then ask Claude Code to *"scaffold a repo"*.',
-    "meaningfy-sales": "Google Workspace and Odoo serve the sales agent; "
-    "[writing your first proposal](#write-your-first-proposal) needs no Odoo connection.",
 }
 # What a bundle can use without requiring it, shown in both bundle tables.
 _OPTIONAL_NEEDS = {
@@ -1562,32 +1558,6 @@ def _splice_bundle_page(rel: str, text: str, blocks: dict[str, str]) -> str:
     return text
 
 
-def render_sales_setup(repo: Path) -> dict[str, str]:
-    """The blocks of the sales setup page: the reader of an installed bundle cannot open skill files."""
-    skill = repo / SALES_SKILL
-    config = (skill / "references/configuration.md").read_text(encoding="utf-8")
-    halt = re.search(r"Every run reads it first\..*?(?=\n\n)", config, re.DOTALL)
-    table = re.search(r"^\| Key \|.*?(?=\n\n)", config, re.DOTALL | re.MULTILINE)
-    if not (halt and table):
-        raise ValueError(
-            f"{SALES_SKILL}/references/configuration.md: needs the HALT rule and the key table"
-        )
-
-    def fenced(name: str, language: str) -> str:
-        return f"[,{language}]\n----\n{(skill / 'assets' / name).read_text(encoding='utf-8')}----\n"
-
-    cells = [
-        [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
-        for line in table[0].splitlines()
-    ]
-    heads, rows = cells[0], cells[2:]  # the second line is Markdown's delimiter
-    keys = "\n".join(_table(heads, [[_adoc(c) for c in row] for row in rows]))
-    return {
-        "sales-config": f"{_adoc(halt[0], table=False)}\n\n{keys}\n{fenced('sales-config.example.yaml', 'yaml')}",
-        "offer-catalogue": fenced("offer-catalogue.example.md", "markdown"),
-    }
-
-
 def _bundle_skeleton(name: str) -> str:
     return f"= {name}\n\n" + "\n".join(
         f"// GENERATED:bundle:{key}\n// /GENERATED\n"
@@ -1647,17 +1617,6 @@ def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
                     ),
                 )
             )
-    if (repo / SALES_PAGE).exists():
-        outs.append(
-            (
-                SALES_PAGE,
-                _splice_bundle_page(
-                    SALES_PAGE,
-                    (repo / SALES_PAGE).read_text(encoding="utf-8"),
-                    render_sales_setup(repo),
-                ),
-            )
-        )
     return outs
 
 

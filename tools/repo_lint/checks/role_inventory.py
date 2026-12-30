@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from tools.bundle_gen import gen as bundle_gen
-from tools.repo_lint.reading import ROLE_INVENTORY, _bundle_list, _read
+from tools.repo_lint.reading import ROLE_INVENTORY, _bundle_list, _own_plugins, _read
 
 _INV_TOP = (
     "bundles",
@@ -204,13 +204,18 @@ def _activity_errors(doc: dict[str, object]) -> list[str]:
 
 
 def _inventory_bundle_errors(repo: Path, doc: dict[str, object]) -> list[str]:
-    """The `bundles` key of the inventory names the bundles of bundles.yaml, no more and no fewer."""
+    """The `bundles` key of the inventory names every bundle of bundles.yaml, and beyond them only our
+    own plugins of the register, whose agents the navigator governs too."""
     p = ROLE_INVENTORY
     names = [b["name"] for b in _bundle_list(repo) or []]
     listed = doc.get(_BUNDLES_KEY)
-    if isinstance(listed, Iterable) and names and sorted(map(str, listed)) != sorted(names):
-        extra = sorted(set(map(str, listed)) - set(names))
-        absent = sorted(set(names) - set(map(str, listed)))
+    if not (isinstance(listed, Iterable) and names):
+        return []
+    own = _own_plugins(repo)
+    found = [n for n in map(str, listed) if n not in own]
+    if sorted(found) != sorted(names):
+        extra = sorted(set(found) - set(names))
+        absent = sorted(set(names) - set(found))
         return [
             f"{p}: `bundles` differs from bundles.yaml (not in bundles.yaml: {extra}; missing: {absent})"
         ]

@@ -41,7 +41,8 @@ Full list: xref:practice/roles-and-raci.adoc#solution-architect[`roles-and-raci.
 
 * The *Technical Consultant*, via the Decision Package's execution brief, or direct-to-build's
 own elicitation, hands you the decided scope for deep requirements/architecture work. See
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`../../ai-sales/engagement-lifecycle.md`].
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private), section *The outcome: Semantic Layer adoption*.
 
 == You hand off to
 

@@ -318,18 +318,12 @@ missing or not one of the values SHALL fail `make validate`.
 - **THEN** `make validate` fails and names the agent and the value
 
 ### Requirement: Bundle grouping preserved
-The Claude distribution SHALL reproduce every bundle in `bundles.yaml` (the four role bundles, the
-`vault-assistant` workflow bundle, and any bundle added later) with exactly its listed skills and
-agents.
+The Claude distribution SHALL reproduce every bundle in `bundles.yaml` with exactly its listed skills
+and agents.
 
 #### Scenario: Bundle membership matches
 - **WHEN** a skill or agent is listed under a bundle in `bundles.yaml`
 - **THEN** it is in that bundle's `bundles/<bundle>/` tree, and in no other bundle's
-
-#### Scenario: The workflow bundle is rendered
-- **WHEN** `make bundles` runs with the `vault-assistant` entry present
-- **THEN** `marketplace.json` lists `vault-assistant` with `source: "./bundles/vault-assistant"`
-  and `bundles/vault-assistant/skills/` links exactly its skills
 
 ### Requirement: Deterministic output and drift gate
 Rendering from unchanged sources SHALL produce byte-identical output, and `make validate` SHALL fail

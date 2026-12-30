@@ -42,6 +42,7 @@ a candidate rule. You answer "approve 1".
 
 If no vault is reachable, `load` says so once and the session carries on without your rules.
 
+[#where-your-rules-work]
 == Where your rules work
 
 |===
@@ -144,8 +145,8 @@ you reject the exception, because it is the weekly review's best signal.
 == Reviewing rules: `rule-steward`
 
 Rules rot: one stops matching how you work, another is never loaded, two start to disagree. In the
-weekly review (`vault-planning review week`), the steward reads the past 30 days of rule usage from
-Langfuse. Every `load`, `cite`, `check` and `override` is a tool call, and Langfuse records each one,
+weekly review (type `/meaningfy-core:rule-steward`; `vault-planning` of the plugin `vaultsmith` asks
+you to), the steward reads the past 30 days of rule usage from Langfuse. Every `load`, `cite`, `check` and `override` is a tool call, and Langfuse records each one,
 so no extra hook is needed. The steward then runs the lint and your playbooks' golden examples.
 
 It brings you only the rules that need a decision: never loaded, overridden twice, violated three
@@ -161,8 +162,8 @@ If Langfuse cannot be reached, the steward stops rather than guess which rules a
 | For | You need | Where
 
 | using and learning rules
-| `meaningfy-core` installed, and a vault of the Meaningfy shape (see `vault-setup`)
-| xref:bundles/vault-assistant/vault-assistant.adoc[`vault-assistant.adoc`], `vault-setup`
+| `meaningfy-core` installed, and a vault: a folder of Markdown notes that holds `08 How to/`, or `How to/` and `Inbox/`
+| <<where-your-rules-work,Where your rules work>>
 
 | rules in a code repository's session
 | `+MEANINGFY_VAULT+` set to your vault, on your machine only
@@ -266,5 +267,4 @@ set (or it runs in the vault); a repository's rules need no setting.
 
 The rule skills change through a pull request here, like any skill. Your rules change through the
 rule skills, never by editing a skill: agents never edit skills, and a rule that should become
-company practice goes through a `skill-change` note
-(link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-conventions/SKILL.md#staging[`vault-conventions` → Staging]).
+company practice goes through a `skill-change` note, which a person brings into skillery.

@@ -1,17 +1,13 @@
 id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,package,depends_on,runs_on
 C-1,meaningfy-core holds the cross-cutting basics everyone installs.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
-C-2,meaningfy-consulting holds the advisory role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
-C-3,meaningfy-sales holds the commercial role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,C-2,
 C-4,meaningfy-architecture holds the design and modelling role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
 C-5,meaningfy-building holds the delivery and developer role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,C-4,
-C-6,meaningfy-devops holds the operations role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,C-2,
-C-7,meaningfy-legal holds the legal role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
-C-8,vault-assistant holds the workflow for people who keep a personal Obsidian vault.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
+C-6,meaningfy-devops holds the operations role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
 C-9,meaningfy-navigator holds the hooks that keep Claude Code on the workflow.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
 C-10,"The scaffold creates a repository and copies its check scripts, templates and settings into it.",draft,,,,checked,pytest tests/test_code_records.py,skills/project-setup,,DN-1 DN-2 DN-3
 C-11,"Repo lint checks the catalogue's skills, bundles, links, budgets, workflows and plans.",draft,,,,checked,pytest tests/test_code_records.py,tools/repo_lint,,DN-1
 C-12,The navigator mod's hooks hold a Claude Code session to its workflow and show its progress.,draft,,,,checked,pytest tests/test_code_records.py,mods/navigator,,DN-3 DN-4
-C-13,"The other mods deny shell edits, poll loops, noisy reads and the lawyer agent's refused actions, load the rules and tag traces.",draft,,,,checked,pytest tests/test_code_records.py,mods/lawyer-refusals mods/no-poll-loops mods/no-shell-edits mods/quiet-tools mods/rules-first mods/trace-tag,,DN-3 DN-4
+C-13,"The other mods deny shell edits, poll loops and noisy reads, load the rules and tag traces.",draft,,,,checked,pytest tests/test_code_records.py,mods/no-poll-loops mods/no-shell-edits mods/quiet-tools mods/rules-first mods/trace-tag,,DN-3 DN-4
 C-14,"The lead and stage scripts run the lead's precheck, check a hand-over note, feed and hold a stage session and print the lead's automations.",draft,,,,checked,pytest tests/test_code_records.py,skills/epic-delivery,,DN-3 DN-4
 C-15,"The git scripts keep one writer per worktree, take the branch census and close out a change at its archive.",draft,,,,checked,pytest tests/test_code_records.py,skills/meaningfy-git-workflow,,DN-3 DN-4
 C-16,"The roadmap tool reads the roadmap file and derives each EPIC's position, the queue the lead starts from and the roadmap page.",draft,,,,checked,pytest tests/test_code_records.py,tools/roadmap,,DN-1 DN-3 DN-4

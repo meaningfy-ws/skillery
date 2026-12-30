@@ -29,8 +29,7 @@ A bundle with no page, or a stale generated block, SHALL fail validation.
 ### Requirement: User guides sit with their bundle
 These user guides SHALL sit in their bundle's folder under `docs/modules/ROOT/pages/bundles/`:
 `rules.adoc` and `communication.adoc` (`meaningfy-core`), `architecture-records.adoc` and
-`conformance-and-drift.adoc` (`meaningfy-building`), `sales-agent.adoc`, `devops-agents.adoc`,
-`navigator.adoc` and `vault-assistant.adoc`. Each bundle page SHALL carry hand-written `First use` and
+`conformance-and-drift.adoc` (`meaningfy-building`), `devops-agents.adoc` and `navigator.adoc`. Each bundle page SHALL carry hand-written `First use` and
 `Way of working` sections.
 
 #### Scenario: A reader has installed a bundle
@@ -49,14 +48,6 @@ The catalogue lists SHALL be generated, and drift SHALL fail validation: the bun
 #### Scenario: A hand edit of a generated list
 - **WHEN** a generated block is edited by hand and validation runs
 - **THEN** it fails and names the file
-
-### Requirement: The sales setup page needs no skill file
-The sales setup page SHALL carry configuration keys and two example files generated from the
-`sales-operations` skill, in `docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc`.
-
-#### Scenario: The source changes
-- **WHEN** a key or example line of the skill changes and the page is not regenerated
-- **THEN** validation fails
 
 ### Requirement: Terms have one glossary
 `docs/modules/ROOT/pages/bundles/glossary.adoc`, in the Bundles section of the site, SHALL hold the

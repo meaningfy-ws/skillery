@@ -4,7 +4,7 @@
 
 A scaffolded repository keeps its skillery settings in one file, `skillery-conf.toml`, and only those
 that differ from their default. This capability holds the file, the defaults, the one reader, the
-reading of the two older files until 6.0.0, and the command that moves them.
+reading of the two older files, and the command that moves them.
 
 ## Requirements
 
@@ -50,9 +50,9 @@ in the file whatever the keys say. The scaffold SHALL never rewrite an existing 
 - **WHEN** the scaffold runs again with `--force` on a repository that has the file
 - **THEN** the file is unchanged
 
-### Requirement: The old files are read until 6.0.0
+### Requirement: The old files are read while the new one is absent
 While `skillery-conf.toml` is absent, the reader SHALL read `development-style.toml` and
-`quality-profile.toml` with the same keys, in every 5.x release. When the new file and an old file
+`quality-profile.toml` with the same keys. When the new file and an old file
 both exist, the reader SHALL exit 2 with one line naming both. A file
 that exists and cannot be read SHALL stop the reader and SHALL NOT read as defaults.
 
@@ -67,6 +67,14 @@ that exists and cannot be read SHALL stop the reader and SHALL NOT read as defau
 #### Scenario: A file that cannot be read
 - **WHEN** `skillery-conf.toml` is a directory or holds malformed TOML
 - **THEN** the reader exits 2 with one line naming the file
+
+### Requirement: The move says why it writes no file
+When every setting is its default, `skillery_conf.py move` SHALL write no `skillery-conf.toml` and
+SHALL print one line that says so.
+
+#### Scenario: A repository with only defaults
+- **WHEN** both old files hold only defaults and the move runs
+- **THEN** it deletes both, prints a line for each, and prints that no new file is needed
 
 ### Requirement: One command moves the old files and proves the result
 `skillery_conf.py move` SHALL write `skillery-conf.toml` from the old files, keeping every gate

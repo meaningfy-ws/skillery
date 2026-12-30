@@ -2,8 +2,7 @@
 
 ## Purpose
 
-Govern how the catalogue is organised: skills grouped into role bundles, plus one workflow bundle,
-with single ownership, a
+Govern how the catalogue is organised: skills grouped into role bundles with single ownership, a
 flat skill layout, and external method skills (superpowers) landing in the spine rather than a
 parallel spec tree. The durable rules the validator and contributors hold the catalogue to.
 
@@ -12,9 +11,8 @@ parallel spec tree. The durable rules the validator and contributors hold the ca
 ### Requirement: Skills are organised into role bundles with single ownership
 
 The catalogue SHALL group skills, agents and mods into **bundles** declared in `bundles.yaml`: the
-role bundles (today `meaningfy-core`, `meaningfy-consulting`, `meaningfy-architecture`,
-`meaningfy-building`), the workflow bundle (`vault-assistant`), which only people who keep a
-personal vault install, and the Claude Code-only bundle `meaningfy-navigator`.
+role bundles (today `meaningfy-core`, `meaningfy-architecture`, `meaningfy-building`, `meaningfy-devops`) and the Claude Code-only bundle
+`meaningfy-navigator`.
 
 #### Scenario: A new bundle needs no validator change
 
@@ -80,7 +78,15 @@ their artifacts SHALL land in `openspec/changes/<id>/`. The catalogue SHALL NOT 
   tracked via `/openspec-apply-change`
 
 ### Requirement: The repo work loop and the done-checklist are normative
-The root `AGENTS.md` SHALL mandate the repo work loop — the change path (EPIC under `openspec/changes/` for a new, renamed, re-bounded or retired skill or agent; a direct PR from a feature branch for a change that moves no boundary), the branch flow (feature branch off `develop`, PR into `develop`), and the Definition of Done — and SHALL route to their substance rather than restate it.
+The root `AGENTS.md` SHALL mandate the change path (one PR per change by default; a note of at most two pages in that PR when it breaks something for installed users or adds a skill or agent; an EPIC under `openspec/changes/` only when it does not fit one PR), what must hold before a merge, the branch flow (feature branch off `develop`, PR into `develop`) and the Definition of Done, and SHALL route to their substance rather than restate it.
+
+#### Scenario: A small change needs no change folder
+- **WHEN** a pull request changes a skill, breaks nothing for installed users and adds no skill or agent
+- **THEN** no check asks for a folder under `openspec/changes/`
+
+#### Scenario: A note travels with its change
+- **WHEN** a pull request retires a skill
+- **THEN** its only planning file is `openspec/changes/archive/<date>-<id>/proposal.md`, in the same pull request, and the checks accept it
 
 #### Scenario: One checklist
 - **WHEN** a contributor looks for what "done" means for a skill or agent change
@@ -254,8 +260,8 @@ or into a required bundle.
 
 #### Scenario: An undeclared cross-bundle dependency
 
-- **WHEN** a skill in `meaningfy-consulting` names a `meaningfy-building` skill on its `**Delegates:**`
-  line and `meaningfy-consulting` does not require `meaningfy-building`
+- **WHEN** a skill in `meaningfy-architecture` names a `meaningfy-building` skill on its `**Delegates:**`
+  line and `meaningfy-architecture` does not require `meaningfy-building`
 - **THEN** validation fails, naming the edge and the missing requirement
 
 #### Scenario: A cycle between bundles
@@ -326,9 +332,9 @@ A scheduled task SHALL invoke the agent's primary skill with a run type where a 
 skills but not agent files (Claude Desktop scheduled tasks, gap G-4); the agent file SHALL remain the
 CLI entry point, and both paths SHALL produce the same run note.
 
-#### Scenario: A Desktop scheduled task runs the sales close day
-- **WHEN** the Desktop task prompt says "run sales-operations, run type close day"
-- **THEN** the run follows the same contract as `sales-agent` started from the CLI with "close day"
+#### Scenario: A Desktop scheduled task runs the daily check-up
+- **WHEN** the Desktop task prompt says "run infrastructure-operations, run type check-up"
+- **THEN** the run follows the same contract as `ops-watch` started from the CLI with "check-up"
 
 ### Requirement: A mod observes, displays and calls commands
 The catalogue SHALL have a fifth artifact type, **Mod**, home `mods/<name>/`: a Claude Code hooks
@@ -473,6 +479,14 @@ a reference file; a policy fix a rule, its id and enforcement home; a template f
 - **THEN** its frontmatter states `type: policy`, so the fix adds or changes a rule with an id and an
   enforcement home
 
+### Requirement: No package's facts stay in skillery
+No file under `skills/` SHALL state a commercial package's durations, prices or terms; the name of a
+stage alone is allowed.
+
+#### Scenario: A skill restates a duration
+- **WHEN** a skill file states "Proof of Value: 4–6 weeks, calendar-boxed" or "1–2 day workshop"
+- **THEN** `make validate` fails on the no-package-facts test
+
 ### Requirement: Required bundles are rendered into the installed manifest
 
 Every non-core bundle's generated `.claude-plugin/plugin.json` SHALL carry `dependencies`:
@@ -488,9 +502,9 @@ from its rendering SHALL fail the bundle gate (BU-2, DEC-19).
 
 #### Scenario: Core is rendered explicitly
 
-- **WHEN** `make bundles` renders `meaningfy-sales`, which requires `meaningfy-consulting`
-- **THEN** its plugin manifest declares `meaningfy-core` and `meaningfy-consulting` as dependencies,
-  while `bundles.yaml` still lists only `meaningfy-consulting`
+- **WHEN** `make bundles` renders `meaningfy-building`, which requires `meaningfy-architecture`
+- **THEN** its plugin manifest declares `meaningfy-core` and `meaningfy-architecture` as dependencies,
+  while `bundles.yaml` still lists only `meaningfy-architecture`
 
 #### Scenario: A hand-edited manifest
 
@@ -499,17 +513,17 @@ from its rendering SHALL fail the bundle gate (BU-2, DEC-19).
 
 #### Scenario: claude plugin validate accepts `dependencies` (@manual)
 
-- **WHEN** the maintainer runs `claude plugin validate bundles/<bundle>` for each of the 9 bundles
+- **WHEN** the maintainer runs `claude plugin validate bundles/<bundle>` for each of the 5 bundles
   after `make bundles`
 - **THEN** each run passes with no warning on `dependencies` and the key is kept; a warning or a
   stripped key stops the delivery stage for the owner's decision
 
 #### Scenario: A throw-away install pulls the dependencies (@manual)
 
-- **WHEN** the maintainer installs `meaningfy-sales@meaningfy-skillery` from the repository as a
+- **WHEN** the maintainer installs `meaningfy-building@meaningfy-skillery` from the repository as a
   local marketplace into an empty Claude configuration folder
-- **THEN** `claude plugin list` shows `meaningfy-sales`, `meaningfy-core` and
-  `meaningfy-consulting`; otherwise the delivery stage stops for the owner's decision
+- **THEN** `claude plugin list` shows `meaningfy-building`, `meaningfy-core` and
+  `meaningfy-architecture`; otherwise the delivery stage stops for the owner's decision
 
 #### Scenario: A synced copy keeps the bundle enabled (@manual)
 

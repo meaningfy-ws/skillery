@@ -1,7 +1,6 @@
 area: sales
-status: partial
-change: add-commercial-chain
+status: missing
+change: sales-and-consulting-in-vaultsmith
 served_by:
   agents: []
-  skills:
-  - sales-qualification
+  skills: []

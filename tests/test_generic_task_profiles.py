@@ -3,12 +3,12 @@
 Stage 1: the three guarded lines of the adversarial reader's brief occur in the reference
 `guardrails/references/adversarial-reader.md` and in no other file under `skills/` or `agents/`
 (INV-1), and the reader agent's `tools:` equals the read-only list of the tool table (INV-5).
-Stage 2: the four profile homes hold a `## Review profile` section of fixed shape (D-2), and each
+Stage 2: the two profile homes hold a `## Review profile` section of fixed shape (D-2), and each
 role name occurs only under its owner's directory (INV-2).
-Stage 3: `generic-writing.md` exists, each `ROB` owner has the section, and each of the four owners
-has an `exists` `VAL` and `ROB` row (D-10; that no row names D is `CLOSED_FAMILIES`', INV-4).
-Stage 4: `sales-conversations`' *After* section points to `executive-communication`'s profile
-(D-71), and the read step of two profile homes names the reference that holds the brief (D-70).
+Stage 3: `generic-writing.md` exists, each `ROB` owner has the section, and each of the two owners
+has an `exists` `VAL` and `ROB` row (D-10; that no row names D is `CLOSED_FAMILIES`', INV-4). The
+offer profile (CHK-159) is in the plugin `meaningfy-sales`, which this repository does not hold.
+Stage 4: the read step of a profile home names the reference that holds the brief (D-70).
 Each check is a pure function (text in, error strings out), so the passing and failing examples
 run on synthetic input; the real-repo tests run it on the tree and name the file that fails.
 """
@@ -32,16 +32,14 @@ GUARDED_LINES = (
 READER_AGENT = "agents/adversarial-reader.md"
 READER_TOOLS = ["Read", "Grep", "Glob"]
 PROFILE_HOMES = (
-    "skills/proposal-writing/SKILL.md",
-    "skills/contract-practice/SKILL.md",
     "skills/executive-communication/SKILL.md",
     "skills/meaningfy-voice/references/channels/linkedin.md",
 )
 PROFILE_LABELS = ("**Succeeds**", "**Fails**", "**Reader**", "**Attacks**")
 PROFILE_HEADING = "## Review profile"
 ROLES = (  # (pattern, owner directory)
-    (r"sceptical[\s-]buyer", "skills/proposal-writing/"),
-    (r"opposing[\s-]counsel", "skills/contract-practice/"),
+    (r"sceptical[\s-]buyer", "the plugin meaningfy-sales"),  # not a path: nothing here may name it
+    (r"opposing[\s-]counsel", "the contract repository"),  # as above
     (r"stranger[\s-]scrolling", "skills/meaningfy-voice/"),
     (r"busy[\s-]recipient", "skills/executive-communication/"),
 )
@@ -147,12 +145,7 @@ def role_errors(files: Mapping[str, str | None], roles: tuple[tuple[str, str], .
 # --- the matrix rows (stage 3, D-10) ------------------------------------------------------------
 
 MATRIX_FILE = "skills/test-strategy/references/generic-writing.md"
-OWNER_SKILLS = (
-    "proposal-writing",
-    "contract-practice",
-    "meaningfy-voice",
-    "executive-communication",
-)
+OWNER_SKILLS = ("meaningfy-voice", "executive-communication")
 OWNER_CELL, STATUS_CELL = 2, 6
 
 
@@ -284,7 +277,7 @@ def test_a_missing_profile_home_fails():
 
 def test_a_role_under_its_owner_passes_in_both_forms():
     files = {
-        "skills/proposal-writing/SKILL.md": "The Sceptical\nbuyer reads. The sceptical-buyer decides.",
+        "skills/executive-communication/SKILL.md": "The Busy\nrecipient reads. The busy-recipient decides.",
         "skills/other/SKILL.md": "unrelated",
     }
     assert role_errors(files, ROLES) == []
@@ -292,13 +285,15 @@ def test_a_role_under_its_owner_passes_in_both_forms():
 
 def test_a_role_in_a_foreign_file_fails_naming_file_and_role_in_both_forms():
     files = {
-        "skills/other/SKILL.md": "the Opposing Counsel objects",
-        "agents/x.md": "an opposing-counsel appears",
+        "skills/other/SKILL.md": "the Sceptical Buyer objects",
+        "agents/x.md": "a sceptical-buyer appears",
         "skills/executive-communication/SKILL.md": "the busy  recipient",
+        "skills/test-strategy/SKILL.md": "the Opposing Counsel reads",
     }
     assert role_errors(files, ROLES) == [
-        r"agents/x.md holds the role 'opposing[\s-]counsel', which belongs only under skills/contract-practice/",
-        r"skills/other/SKILL.md holds the role 'opposing[\s-]counsel', which belongs only under skills/contract-practice/",
+        r"agents/x.md holds the role 'sceptical[\s-]buyer', which belongs only under the plugin meaningfy-sales",
+        r"skills/other/SKILL.md holds the role 'sceptical[\s-]buyer', which belongs only under the plugin meaningfy-sales",
+        r"skills/test-strategy/SKILL.md holds the role 'opposing[\s-]counsel', which belongs only under the contract repository",
     ]
 
 
@@ -327,9 +322,9 @@ def test_a_missing_matrix_file_fails():
 
 
 def test_an_owner_without_a_rob_row_fails_naming_owner_and_question():
-    lines = [r for r in _full_rows() if not (r.startswith("| ROB") and "`contract-practice`" in r)]
+    lines = [r for r in _full_rows() if not (r.startswith("| ROB") and "`meaningfy-voice`" in r)]
     assert matrix_errors(MATRIX_FILE, _matrix(*lines), PROFILE_FILES) == [
-        f"{MATRIX_FILE}: no 'ROB' row with status exists names contract-practice"
+        f"{MATRIX_FILE}: no 'ROB' row with status exists names meaningfy-voice"
     ]
 
 
@@ -341,16 +336,13 @@ def test_a_row_that_is_still_a_gap_does_not_count():
 def test_a_rob_owner_without_the_profile_section_fails():
     files = {**PROFILE_FILES, PROFILE_HOMES[0]: "# Skill\n"}
     assert matrix_errors(MATRIX_FILE, _matrix(*_full_rows()), files) == [
-        f"{MATRIX_FILE}: the ROB owner proposal-writing has no '## Review profile' section"
+        f"{MATRIX_FILE}: the ROB owner executive-communication has no '## Review profile' section"
     ]
 
 
-# --- the sales pointer and the read steps (stage 4, D-70, D-71) ---------------------------------
+# --- the read steps (stage 4, D-70) -------------------------------------------------------------
 
-POINTER_FILE = "skills/sales-conversations/SKILL.md"
-POINTER_NAMES = ("executive-communication", "Review profile")
 READ_STEPS = (  # (path, Workflow step number), D-70's F-B
-    ("skills/proposal-writing/SKILL.md", 6),
     ("skills/executive-communication/SKILL.md", 1),
 )
 READ_STEP_NAMES = ("`guardrails`", "references/adversarial-reader.md")
@@ -362,39 +354,11 @@ def section(text: str, heading: str) -> str | None:
     return match.group(1) if match else None
 
 
-def pointer_errors(path: str, text: str | None) -> list[str]:
-    if text is None:
-        return [f"{path} is missing"]
-    after = section(text, "### After") or ""
-    return [
-        f"{path}: the After section does not name '{name}'"
-        for name in POINTER_NAMES
-        if name not in after
-    ]
-
-
 def step_text(text: str, number: int) -> str:
     """The text of item `number` of the `## Workflow` list, or ''."""
     workflow = section(text, "## Workflow") or ""
     match = re.search(rf"^{number}\. (.*?)(?=^\d+\. |\Z)", workflow, re.MULTILINE | re.DOTALL)
     return match.group(1) if match else ""
-
-
-SALES = "# Skill\n\n### After: notes\n\n2. Draft it. Then the *Review profile* of `executive-communication`.\n\n## Rules\n"
-
-
-def test_an_after_section_naming_the_profile_passes():
-    assert pointer_errors(POINTER_FILE, SALES) == []
-
-
-def test_an_after_section_missing_a_name_fails_naming_the_file():
-    assert pointer_errors(POINTER_FILE, SALES.replace("Review profile", "profile")) == [
-        f"{POINTER_FILE}: the After section does not name 'Review profile'"
-    ]
-    moved = SALES.replace("`executive-communication`.", "it.") + "`executive-communication`\n"
-    assert pointer_errors(POINTER_FILE, moved) == [
-        f"{POINTER_FILE}: the After section does not name 'executive-communication'"
-    ]
 
 
 # --- the real repository ------------------------------------------------------------------------
@@ -430,7 +394,7 @@ def test_real_repo_role_names_sit_under_their_owner_only():
     assert not errors, "\n".join(errors)
 
 
-def test_real_repo_generic_writing_rows_name_the_four_owners():
+def test_real_repo_generic_writing_rows_name_the_owners():
     files = {p: _read(REPO / p) for p in PROFILE_HOMES}
     errors = matrix_errors(MATRIX_FILE, _read(REPO / MATRIX_FILE), files)
     assert not errors, "\n".join(errors)
@@ -438,11 +402,6 @@ def test_real_repo_generic_writing_rows_name_the_four_owners():
 
 def test_real_repo_reader_agent_has_the_table_tools():
     errors = tools_errors(READER_AGENT, _read(REPO / READER_AGENT), READER_TOOLS)
-    assert not errors, "\n".join(errors)
-
-
-def test_real_repo_sales_after_section_points_to_the_profile():
-    errors = pointer_errors(POINTER_FILE, _read(REPO / POINTER_FILE))
     assert not errors, "\n".join(errors)
 
 

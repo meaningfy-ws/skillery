@@ -4,11 +4,11 @@
 
 **Brief Description:**
 
-Tolic the lawyer (`lawyer`) drafts, revises and aligns contracts and NDAs with the owner, in a
-session started in the owner's contract repository (`meaningfy-ws/legal-agreements` today). The
-repository holds the clause library, the contracts and its own rules; Tolic follows them
-(`corpus-repository`) and brings the legal judgement (`contract-practice`). Overleaf is reached
-through its connector when installed, git otherwise.
+Tolic the lawyer drafts, revises and aligns contracts and NDAs with the owner, in a session started
+in the owner's contract repository (`meaningfy-ws/legal-agreements` today), a plain git repository.
+That repository holds the agent, his contract method, the clause library, the contracts and its own
+rules. Skillery serves the work inside such a repository (`corpus-repository`) and the critical read
+of a draft (`adversarial-reader`, briefed per `guardrails`).
 
 **Trigger:** a contract or NDA is needed for a client or partner, or a counterparty sends its own draft
 
@@ -28,25 +28,21 @@ is a software EPIC in that repository.
 
 - Branches and PRs in the contract repository, read by the owner.
 - The open-point list and the qualified-lawyer list in each PR.
-- The LaTeX source in the repository and, when the connector is installed, the contract's Overleaf
-  project.
+- The LaTeX source in the repository.
 
 **Evidence:**
 
-`tests/features/agents/lawyer.feature` (draft from a mission, revise a counterparty draft, propose
-a clause from three overrides, and the refusals to send, to use Odoo and to touch HR contracts).
-Released without a live trial (`named-workers-and-legal` DEC-17).
+Kept in the contract repository, with the agent.
 
 **Feedback Loop:**
 
-What is off in real use comes back as a skillery issue through `skillery-feedback`; it ends as a fix
-in `contract-practice` or the agent, or, when it is about the repository's rules, in the contract
-repository.
+What is off in real use is fixed in the contract repository; a fault of `corpus-repository` or
+`guardrails` comes back as a skillery issue through `skillery-feedback`.
 
 **Slices:**
 
-1. Draft, revise and align in the contract repository: released, no live trial yet (`lawyer`,
-   `contract-practice`, `corpus-repository`).
+1. Draft, revise and align: served by the contract repository's own agent and skill, with
+   `corpus-repository`.
 2. The live trial on real contracts: planned.
 3. Odoo data for deals: planned.
 
@@ -66,7 +62,7 @@ The catalogue SHALL ensure that the contract or NDA is drafted, revised or align
 - **GIVEN** The contract repository exists with an `AGENTS.md` that says how to work in it. The session is
   started in that repository. The deal is known: for a contract, usually the accepted proposal (UC-W8).
 - **WHEN** 1. The owner names the document (NDA or contract type), the counterparty and the deal.
-- **AND** 2. Tolic loads `contract-practice` and reads the repository's `AGENTS.md` and docs.
+- **AND** 2. Tolic loads his contract method and reads the repository's `AGENTS.md` and docs.
 - **AND** 3. Tolic runs the intake interview and asks the open questions in one round.
 - **AND** 4. **[human]** The owner answers them.
 - **AND** 5. Tolic picks the skeleton and variants by the library's own guidance and drafts on a branch.

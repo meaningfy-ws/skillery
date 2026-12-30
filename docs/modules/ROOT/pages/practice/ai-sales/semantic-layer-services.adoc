@@ -1,7 +1,8 @@
 = Semantic Layer services
 
 Every engagement leads to Semantic Layer adoption: see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`engagement-lifecycle.md`]
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private), section *The outcome: Semantic Layer adoption*,
 for what that means and the building blocks it decomposes into (modelling/ontology, software
 development, data mappings & integration, analytics/BI connections, agentic framework development,
 training & capability building).
@@ -10,6 +11,6 @@ The sellable catalogue of those blocks (one row per purchasable line, with scope
 deliverable) lives at xref:practice/ai-sales/services/index.adoc[`index.adoc`]. This page is only the
 pointer into it; it does not restate or pre-empt that catalogue's content. A package's own stages,
 durations and prices are in its package document, never here: the rules for reading one are
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/commercial-offerings.md[`commercial-offerings.md`]
+the commercial offerings of `semantic-consulting-coach`
 and its shape is
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/assets/offering-template.md[`offering-template.md`].
+the offering template of `semantic-consulting-coach`.

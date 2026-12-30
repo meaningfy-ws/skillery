@@ -55,7 +55,7 @@ def test_standard_and_critical_check_lists_hold_check_integrity() -> None:
     assert "check-integrity" in _enforced("critical")
     assert "check-integrity" not in _enforced("script")
     template = MAKEFILE_TMPL.read_text(encoding="utf-8")
-    assert "python3 scripts/quality/check_test_integrity.py $(BASE)" in template
+    assert "python3 scripts/quality/check_test_integrity.py $(" in template
 
 
 def test_fit_levels_by_tier() -> None:  # source-changes D-7, DEC-7

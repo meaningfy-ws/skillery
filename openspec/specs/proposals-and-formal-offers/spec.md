@@ -1,11 +1,11 @@
-<!-- generated from architecture/use-cases/proposals-and-formal-offers/spec.md sha256:d9f45b9f93af418e6e4bb4ad9bdfde089b29356030d42fd1073d5cafbd765bce; edit the use case -->
+<!-- generated from architecture/use-cases/proposals-and-formal-offers/spec.md sha256:92988d5d665b421a1ebafd6e43bf9684896046d50c03b3c87d137158241a79e1; edit the use case -->
 # UC-W8 Proposals and formal offers
 
 ## Purpose
 
 **Brief Description:**
 
-Proposals and formal offers from client requirements, standard or bespoke: an assistant that asks the right questions and leads to a sendable PDF in company style, or a simpler proposal email. The `proposal-writer` agent drafts the proposal or email; the company-style PDF is not built yet.
+Proposals and formal offers from client requirements, standard or bespoke: an assistant that asks the right questions and leads to a sendable PDF in company style, or a simpler proposal email. The `proposal-writer` agent drafts the proposal or email; the company-style PDF is not built yet. The agent and the skills named here are in the plugins `meaningfy-sales` and `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** a client states requirements and asks for an offer
 
@@ -24,13 +24,12 @@ drafting (UC-W16) and sending anything to the client.
 
 - The proposal draft (Markdown) or the proposal email text, in the caller's working folder.
 - The open-questions list with recommended answers.
-- Planned: the company-style PDF rendered from the draft (`add-commercial-chain`).
+- Not built, and not planned in skillery: the company-style PDF rendered from the draft.
 
 **Evidence:**
 
-- `tests/features/agents/proposal-writer.feature`: the return and refusal scenarios.
+- The scenarios of the agent are kept in `vaultsmith`.
 - The draft names its scope boundary, its estimate range and its assumptions (checked by reading).
-- Planned: an outcome suite under `tests/evals/meaningfy-sales/` (`evaluate-catalogue`).
 
 **Feedback Loop:**
 
@@ -40,17 +39,17 @@ file. Accepted proposals are kept as examples for the PDF template slice.
 
 **Slices:**
 
-1. Draft a proposal or email from stated requirements: released (`proposal-writer`,
-   `proposal-writing`, `estimation`, `executive-communication`).
-2. Decision Phase offers: released (`decision-package`).
-3. The company-style PDF: planned (`add-commercial-chain`).
+1. Draft a proposal or email from stated requirements: served by `vaultsmith`, not by skillery
+   (`proposal-writer`, `proposal-writing`, `estimation`).
+2. Decision Phase offers: served by `vaultsmith`, not by skillery (`decision-package`).
+3. The company-style PDF: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 
 **Confidence:** high for slices 1 and 2 (the owner approved the sections on 2026-10-26); medium for
 the PDF slice.
 
-- Which PDF toolchain and template carry the company style (LaTeX on Overleaf, as UC-W16, or another)?
+- Which PDF toolchain and template carry the company style (LaTeX, as UC-W16, or another)?
 - Who may approve a price: the owner only, or the salesperson within a band?
 
 ## Requirements

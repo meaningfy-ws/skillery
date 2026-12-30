@@ -58,19 +58,13 @@ a lead whose primary skill has no workflow file SHALL be reported as exempt with
 - **THEN** its phase rule is listed as exempt with the reason "scheduled: one run per trigger"
 
 ### Requirement: An agent's MCP tools stay deferred
-An agent whose `tools` list names an `mcp__` tool SHALL also list `ToolSearch`, unless its list is a
-safety allowlist named in the check (`lawyer`), since `ToolSearch` can fetch tools outside the list;
-the lint check `agent_mcp_deferred` (BU-5) SHALL report an agent that does not, as advisory until the
+An agent whose `tools` list names an `mcp__` tool SHALL also list `ToolSearch`; the lint check `agent_mcp_deferred` (BU-5) SHALL report an agent that does not, as advisory until the
 deferral is measured (agent-contract DEC-8). Dropping a tool stays under the `role-inventory`
 requirement on audit evidence.
 
 #### Scenario: MCP tools without ToolSearch
 - **WHEN** the lint runs on an agent listing `mcp__odoo__*` and no `ToolSearch`
 - **THEN** `agent_mcp_deferred` reports the agent with the fix "add ToolSearch to tools"
-
-#### Scenario: A safety allowlist
-- **WHEN** the lint runs on `lawyer`, which names six `mcp__overleaf__` read tools and no `ToolSearch`
-- **THEN** `agent_mcp_deferred` lists it as exempt with the reason "safety allowlist"
 
 ### Requirement: Read-only opponents run without the project instructions
 The field `omitClaudeMd` SHALL be allowed on delegated agents only. When a verification on a shipped

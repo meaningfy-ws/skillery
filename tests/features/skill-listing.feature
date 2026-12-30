@@ -1,6 +1,6 @@
 # Traces to: openspec/changes/archive/2026-12-13-agent-runtime (DEC-7 to DEC-10; design D-1 to D-5), stage 2;
 # specs/skill-listing-budget, specs/distribution, specs/catalogue-governance,
-# specs/rules-first-routing (ADDED), specs/vault-planning, specs/epic-delivery (retrospective line;
+# specs/rules-first-routing (ADDED), specs/epic-delivery (retrospective line;
 # a fault that stops delegation).
 # Run by hand on a model in a session with the branch's bundles; no step definitions (skillery runs
 # no model in CI). The lint scenarios of these deltas are automated in tests/test_repo_lint*.py and
@@ -22,20 +22,6 @@ Feature: Our skills stay visible in the listing, and procedures are started by a
       And the totals are recorded beside the numbers before the change
 
   Rule: A procedure is asked for by its command
-
-    # Traces to: skill-listing-budget, "The weekly review reaches its rules step";
-    # vault-planning, "Weekly review with pending rule candidates"
-    Scenario: The weekly review reaches its rules step
-      Given a vault session running the weekly review
-      When the review reaches its rules step
-      Then it asks the owner to type "/meaningfy-core:rule-steward"
-      And the model does not try to start the steward itself
-
-    # Traces to: vault-planning, "The owner skips the rules step"
-    Scenario: The owner skips the rules step
-      Given the weekly review asks for the steward's command
-      When the owner answers "not this week"
-      Then the review goes on and the rule candidates stay in "00 Inbox/proposed/"
 
     # Traces to: epic-delivery, "A change is archived"
     Scenario: A change is archived

@@ -16,11 +16,11 @@ Decision Package      (consulting-tier root; the decision deliverable of a packa
             → commit    (Conventional Commit referencing the change)
 ```
 
-The **Decision Package** (`decision-package`, EPIC-07) is the consulting-tier **root** when an engagement starts there: a durable
-*executive narrative* artifact, so it lives
+The **Decision Package** (`decision-package`, plugin `meaningfy-consulting`) is the consulting-tier **root** when an engagement starts there: a durable
+*executive narrative*, so it lives
 at `openspec/decisions/<id>.md` — **not** in `openspec/specs/` (which are RFC-2119 behaviour
-contracts). The first requirement/architecture entries cite it as their parent. For repos that do not
-begin with a consulting engagement, the root is simply the requirement specification.
+contracts). The first requirement/architecture entries cite it as their parent. Without
+a consulting engagement or that plugin, the root is the requirement specification.
 
 > **Convention, not yet a schema type.** `openspec/decisions/` is the *intended* home; the `meaningfy`
 > schema defines no `decisions` artifact type, so `openspec validate --strict` does not check it.

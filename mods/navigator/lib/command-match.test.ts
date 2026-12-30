@@ -71,7 +71,7 @@ test('D-3 advanceOn: a typed mention moves no phase; the command moves it', () =
   assert.equal(advanceOn(w, phases, 'b', { command: 'terraform apply' }), 'c')
 })
 
-// Every pattern of the nine default files and the two of docs/navigator still matches the command it is meant for.
+// Every pattern of the seven default files and the two of docs/navigator still matches the command it is meant for.
 const MEANT: Record<string, string[]> = {
   'modelling:generate': ['make generate-models', 'cd x && make generate-models'],
   'epic-delivery:full-gates': ['make check-all', 'FOO=1 make check-all'],
@@ -102,9 +102,9 @@ function files(): { key: string; w: Workflow }[] {
   return [...defaults, ...docs]
 }
 
-test('D-3 the nine default workflow files and the two of docs/navigator: every command pattern matches what it is meant for', () => {
+test('D-3 the seven default workflow files and the two of docs/navigator: every command pattern matches what it is meant for', () => {
   const all = files()
-  assert.equal(all.length, 11)
+  assert.equal(all.length, 9)
   for (const { key, w } of all) {
     const prefix = `${key}${w.name}`
     const patterns: [string, string][] = [

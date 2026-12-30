@@ -22,13 +22,14 @@ Designing the offer (UC-W12), qualifying individual leads and partners (UC-W9), 
 
 **Artefacts:**
 
-- Planned: the market brief (target, buyer personas, sources, fit, risks), read by the owner and by
-  UC-W12; where it lives is open.
-- Planned: the `market-researcher` agent (`add-commercial-chain`).
+None is built, and none is planned in skillery:
+
+- The market brief (target, buyer personas, sources, fit, risks), read by the owner and by UC-W12;
+  where it lives is open.
+- The `market-researcher` agent.
 
 **Evidence:**
 
-- Planned: Gherkin scenarios and an outcome suite (`add-commercial-chain`).
 - Every claim in the brief has a source or is marked as an estimate (checked by reading).
 
 **Feedback Loop:**
@@ -39,7 +40,7 @@ change to the research method.
 
 **Slices:**
 
-1. A market brief from one hypothesis: planned (`add-commercial-chain`).
+1. A market brief from one hypothesis: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 

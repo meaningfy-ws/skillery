@@ -1,9 +1,7 @@
 area: consulting
 status: partial
-change: add-advisory-agent
+change: sales-and-consulting-in-vaultsmith
 served_by:
   agents: []
   skills:
-  - semantic-consulting-coach
-  - decision-package
   - executive-communication

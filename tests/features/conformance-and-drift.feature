@@ -9,6 +9,12 @@ Feature: A project's profile and setup drift are reported, not left to memory
     When "check-architecture" is removed from CHECKS in a Standard project
     Then check_profile.py exits 1 with one line naming "layers" and "check-architecture"
 
+  # Proved by: tests/test_conformance.py::test_unlogged_lowering_fails and
+  # tests/test_conformance.py::test_lowering_with_a_decision_id_passes
+  Scenario: A level lowered with no real decision id
+    When an override lowers "layers" with the decision "yes", then with "DEC-4"
+    Then the first exits 1 with one line naming "layers" and the forms DEC-n, D-n and ADR-n, the second gives no finding for the override
+
   # Proved by: tests/test_conformance.py::test_advisory_and_tester_rows_never_fail
   Scenario: Mutation in a Critical project
     When a Critical project has no mutation target in CHECKS

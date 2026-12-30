@@ -44,23 +44,35 @@
   used_by: the spine (project-setup, epic-planning, spec-stewardship)
   skills: [openspec-explore, openspec-propose, openspec-apply-change, openspec-archive-change, openspec-update-change, openspec-sync-specs]
   claude_install: '`npm i -g @fission-ai/openspec@2.4.2`'
-- name: obsidian-skills
-  kind: plugin
-  summary: '`obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)'
-  source: kepano/obsidian-skills
-  pin: 'unpinned: installed from the source head'
-  provenance: MIT, not reviewed
-  used_by: every `vault-*` skill (mandatory for `vault-assistant`)
-  claude_install: '`/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`'
 - name: vaultsmith
   optional: true
   kind: plugin
-  summary: the later home of the nine `vault-*` skills, which cannot replace them yet; its repository is private; besides the plugin it needs its `vault` command and a source of note kinds
+  summary: the home of the nine `vault-*` skills; its repository is private; besides the plugin it needs its `vault` command and a repository of note kinds
   source: meaningfy-ws/vaultsmith
-  pin: v0.1.0
+  pin: 'unpinned: installed from `main`; tested with v0.3.0'
   provenance: Meaningfy
-  used_by: nothing yet; it is to replace the bundle `vault-assistant`
-  claude_install: 'not yet: keep the bundle `vault-assistant`'
+  used_by: '`rulebook`, `rule-learner`, `rule-steward`, `meaningfy-voice` and `skill-orchestration`, which name its skills and work without them'
+  claude_install: '`/plugin marketplace add meaningfy-ws/vaultsmith#main` + `/plugin install vaultsmith@vaultsmith`'
+- name: meaningfy-consulting
+  optional: true
+  kind: plugin
+  summary: the home of the two consulting skills; its repository is private
+  source: meaningfy-ws/vaultsmith
+  pin: 'unpinned: installed from `main`; tested with v0.4.0'
+  provenance: Meaningfy
+  used_by: '`skill-orchestration`, `test-strategy`, `writing-antipatterns`, `live-conversation`, `executive-communication` and `epic-planning`, which name its skills and work without them'
+  skills: [semantic-consulting-coach, decision-package]
+  claude_install: '`/plugin marketplace add meaningfy-ws/vaultsmith#main` + `/plugin install meaningfy-consulting@vaultsmith`'
+- name: meaningfy-sales
+  optional: true
+  kind: plugin
+  summary: the home of the seven proposal and sales skills, of `proposal-writer` and of `sales-agent`; its repository is private; it needs `meaningfy-consulting`
+  source: meaningfy-ws/vaultsmith
+  pin: 'unpinned: installed from `main`; tested with v0.4.0'
+  provenance: Meaningfy
+  used_by: '`skill-orchestration`, `test-strategy`, `writing-antipatterns`, `guardrails`, `executive-communication` and `meaningfy-voice`, which name its skills and work without them'
+  skills: [proposal-writing, estimation, sales-pipeline-custody, sales-accounts, sales-qualification, sales-conversations, sales-operations]
+  claude_install: '`/plugin marketplace add meaningfy-ws/vaultsmith#main` + `/plugin install meaningfy-sales@vaultsmith`'
 - name: code-review
   optional: true
   kind: plugin
@@ -99,7 +111,7 @@
   source: 'hosted: Google''s MCP endpoint'
   pin: 'unpinned: latest at install'
   provenance: not reviewed
-  used_by: the skills and agents that query it (see `mcp-setup.md`); `sales-agent` and the five `sales-*` skills (see `sales-agent.md`)
+  used_by: the skills and agents that query it (see `mcp-setup.md`); the plugin `meaningfy-sales` of `vaultsmith`
   claude_install: a block in `.mcp.json` ([`mcp-setup.adoc`](../environment/mcp-setup.md) Step 3)
   transport: remote (OAuth)
   notes: per-product or gateway endpoint; OAuth.
@@ -110,24 +122,12 @@
   source: PyPI odoo-mcp-multi
   pin: 'unpinned: latest at install'
   provenance: not reviewed
-  used_by: the skills and agents that query it (see `mcp-setup.md`); `sales-agent` and the five `sales-*` skills (see `sales-agent.md`)
+  used_by: the skills and agents that query it (see `mcp-setup.md`); the plugin `meaningfy-sales` of `vaultsmith`
   claude_install: a block in `.mcp.json` ([`mcp-setup.adoc`](../environment/mcp-setup.md) Step 3)
   transport: local
   notes: '`odoo-mcp` CLI; credentials in its profiles (`odoo-mcp add-profile`).'
   why: ERP data access
   hosting: local (PyPI)
-- name: Overleaf
-  optional: true
-  kind: mcp-server
-  source: an Overleaf MCP server of the installer's choice (tools named `mcp__overleaf__*`)
-  pin: 'unpinned: none chosen'
-  provenance: not reviewed
-  used_by: '`lawyer` (optional: without it Tolic works through git and the repository''s Overleaf sync)'
-  claude_install: a block in `.mcp.json` ([`mcp-setup.adoc`](../environment/mcp-setup.md) Step 3)
-  transport: local
-  notes: one Overleaf project per contract; Tolic edits only the current contract's project.
-  why: edit and compile a contract's LaTeX in its Overleaf project
-  hosting: local
 - name: Neo4j
   kind: mcp-server
   summary: per DB
@@ -319,7 +319,7 @@
   source: meaningfy-ws/wondel-ai-skills (Meaningfy fork of wondelai/skills)
   pin: c5265583b1a9740f06831e1d3e89b35bba3eb430 (the commit read in full)
   provenance: 'MIT; distils third-party books (accepted risk); read in full at c5265583 on 2026-11-16; reading records in the evidence/reading/ folder of the change orchestrate-external-skills (active or archived)'
-  used_by: skill-orchestration; the sales skills point there (from stage 3)
+  used_by: skill-orchestration; the skills of the plugin `meaningfy-sales` point there
   claude_install: '`DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill negotiation hundred-million-offers mom-test obviously-awesome jobs-to-be-done influence-psychology predictable-revenue monetizing-innovation storybrand-messaging one-page-marketing made-to-stick crossing-the-chasm scorecard-marketing --agent claude-code --global --yes`'
 - name: wondel-ai-skills/meaningfy-consulting
   kind: skill

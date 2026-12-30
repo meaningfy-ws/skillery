@@ -26,6 +26,7 @@ from tools.repo_lint.checks import (
     agents,
     contract_checks,
     plan_shape,
+    role_inventory,
     roles,
     skill_types,
     workflow_contract,
@@ -752,6 +753,27 @@ def test_role_inventory_reports_the_wrong_kind_of_each_top_level_key(tmp_path):
 
 
 @pytest.mark.parametrize(
+    "provenance, listed, extra",
+    [
+        ("Meaningfy", ["b", "moved"], None),
+        ("Meaningfy", ["b", "moved", "zz"], ["zz"]),
+        ("MIT", ["b", "moved"], ["moved"]),
+    ],
+)
+def test_role_inventory_may_list_a_meaningfy_plugin_of_the_register(
+    tmp_path, provenance, listed, extra
+):
+    """The navigator governs the agents of a plugin that moved to another marketplace too."""
+    _bundles(tmp_path, [{"name": "b"}])
+    entry = {"name": "moved", "kind": "plugin", "provenance": provenance}
+    _write(tmp_path, "dependencies.yaml", yaml.safe_dump([entry]))
+    text = f"`bundles` differs from bundles.yaml (not in bundles.yaml: {extra}; missing: [])"
+    assert role_inventory._inventory_bundle_errors(tmp_path, {"bundles": listed}) == (
+        [f"{INVENTORY}: {text}"] if extra else []
+    )
+
+
+@pytest.mark.parametrize(
     "text, message",
     [
         (None, f"{INVENTORY} does not exist"),
@@ -1308,7 +1330,6 @@ def test_agent_frontmatter_without_a_usable_schema_is_one_finding(tmp_path):
 
 
 def test_agent_mcp_deferred_reports_the_agent_listing_an_mcp_tool_alone(tmp_path):
-    _agent(tmp_path, "lawyer", {"name": "lawyer", "tools": ["mcp__overleaf__read"]})
     _agent(tmp_path, "m", {"name": "m", "tools": ["mcp__x__y", "Read"]})
     _agent(tmp_path, "n", {"name": "n", "tools": ["mcp__x__y", "ToolSearch"]})
     _agent(tmp_path, "o", {"name": "o"})

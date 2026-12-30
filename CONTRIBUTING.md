@@ -38,7 +38,8 @@ Then read the method, [`development/index.adoc`](docs/modules/ROOT/pages/develop
    **Defect** for a skill or agent that misbehaved, fired wrongly or failed to install; **Request**
    for a new skill or agent. The loop they feed is
    [§7 of the development method](docs/modules/ROOT/pages/development/index.adoc#7-feedback-and-improvement-loop).
-2. **Choose the path**, EPIC or direct PR, by the change-path rule in
+2. **One change, one pull request.** A change that breaks something for installed users, or a new skill
+   or agent, also gets a note of at most two pages:
    [§3 of the development method](docs/modules/ROOT/pages/development/index.adoc#3-lifecycle-skills).
 3. **Branch from `develop`** (fork first if you are external) and follow the authoring guide,
    [`creating-skills.adoc`](docs/modules/ROOT/pages/development/creating-skills.adoc). Agents follow
@@ -46,14 +47,10 @@ Then read the method, [`development/index.adoc`](docs/modules/ROOT/pages/develop
 4. **Run `make validate`** until it is green. This local run is the gate: the CI workflow `validate`
    is switched off.
 5. **Open a pull request into `develop`** with a conventional-commit title, what changed and why,
-   the linked issue, and the before/after on the failure case. Branch naming and PR mechanics are
-   in [`meaningfy-git-workflow`](skills/meaningfy-git-workflow).
-6. **Review.** A maintainer checks the change against the Definition of Done and merges it.
-
-## When is it done?
-
-When every line of the [Definition of Done](docs/modules/ROOT/pages/development/index.adoc#9-definition-of-done) is true
-and `make validate` is green. That is the only checklist; this page has none of its own.
+   the linked issue, and the before/after on the failure case. Mechanics:
+   [`meaningfy-git-workflow`](skills/meaningfy-git-workflow).
+6. **Review.** A maintainer checks the change against the only checklist, the
+   [Definition of Done](docs/modules/ROOT/pages/development/index.adoc#9-definition-of-done), and merges it.
 
 ## Tools for the tests of `quality/`
 

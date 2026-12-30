@@ -4,7 +4,7 @@
 
 **Brief Description:**
 
-Negotiation thinking partner for difficult commercial and business situations (Chris Voss, Robert Greene, Sun Tzu and other relevant authors).
+Negotiation thinking partner for difficult commercial and business situations (Chris Voss, Robert Greene, Sun Tzu and other relevant authors). `sales-conversations`, which owns the meeting plan, is in the plugin `meaningfy-sales` of the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** a difficult commercial or business situation arises
 
@@ -22,14 +22,14 @@ Designing prices and limits (UC-W12), drafting the contract (UC-W16), business s
 
 **Artefacts:**
 
-- Planned: the negotiation brief (situation, chosen approach, questions, concessions, walk-away,
-  lesson), in the owner's private working space; read by the owner.
-- Planned: the `negotiation-partner` agent and a skill that states the frameworks in our own words,
-  with the source materials in the change's `inputs/` (`add-commercial-chain`).
+None is built, and none is planned in skillery:
+
+- The negotiation brief (situation, chosen approach, questions, concessions, walk-away, lesson), in
+  the owner's private working space; read by the owner.
+- The `negotiation-partner` agent and a skill that states the frameworks in our own words.
 
 **Evidence:**
 
-- Planned: Gherkin scenarios from past situations, told without names (`add-commercial-chain`).
 - Every framework idea in a brief names its author and is not quoted at length (checked by reading).
 
 **Feedback Loop:**
@@ -39,15 +39,15 @@ issue and ends as a change to the skill's guidance.
 
 **Slices:**
 
-1. A thinking partner for one situation: planned (`add-commercial-chain`).
+1. A thinking partner for one situation: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 
 **Confidence:** low. The owner named the goal and the authors; the steps, the brief and the lenses
 are a first guess.
 
-- `semantic-consulting-coach` already covers negotiation decisions in the consulting domain: extend
-  it, or build a separate partner for all commercial and business situations?
+- `semantic-consulting-coach`, now in `vaultsmith`, already covers negotiation decisions in the
+  consulting domain: extend it, or build a separate partner for all commercial and business situations?
 - Which authors and works beyond Voss, Greene and Sun Tzu, and is Greene used only to read motives,
   as decided for the sales agent?
 - Where may negotiation briefs be kept, given that they name real counterparts?

@@ -4,7 +4,7 @@
 
 **Brief Description:**
 
-Business coach and strategic/tactical partner: becoming a successful businessman, out of cash-flow issues, then scaling; business and lean canvases, business plans for grant schemes, angel and VC pitches. "Less is more"; specific pitch skills later. Only a client-facing coach exists.
+Business coach and strategic/tactical partner: becoming a successful businessman, out of cash-flow issues, then scaling; business and lean canvases, business plans for grant schemes, angel and VC pitches. "Less is more"; specific pitch skills later. Only a client-facing coach exists, `semantic-consulting-coach`, in the plugin `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** a strategic or tactical business question comes up, or a pitch or plan is due
 
@@ -22,14 +22,12 @@ advisory (UC-W22), proposals (UC-W8), personal growth (UC-W2), and pitch visuals
 **Artefacts:**
 
 - The coaching conversation and, on request, the synthesis (Markdown) in the owner's working folder.
-- Planned: canvases, business-plan sections and pitch outlines, and where they are kept
-  (`add-business-partners`).
+- Not built, and not planned in skillery: canvases, business-plan sections and pitch outlines, and
+  where they are kept.
 
 **Evidence:**
 
-- `tests/trigger_probes.yaml`: the `semantic-consulting-coach` probe.
-- Planned: `tests/features/agents/business-coach.feature` (`add-business-partners`) and an outcome
-  suite under `tests/evals/` (`evaluate-catalogue`).
+- None in skillery, and none planned here.
 
 **Feedback Loop:**
 
@@ -39,10 +37,11 @@ kept as examples for the pitch slice.
 
 **Slices:**
 
-1. Coaching on Meaningfy's own consulting business decisions: released (`semantic-consulting-coach`
-   in `meaningfy-consulting`).
-2. General business coaching, canvases and grant business plans: planned (`add-business-partners`).
-3. Angel and VC pitches: planned, later (`add-business-partners`).
+1. Coaching on Meaningfy's own consulting business decisions: served by `vaultsmith`, not by
+   skillery (`semantic-consulting-coach` in `meaningfy-consulting`).
+2. General business coaching, canvases and grant business plans: not planned in skillery; it belongs
+   to `vaultsmith`.
+3. Angel and VC pitches, later: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 
@@ -83,7 +82,7 @@ The catalogue SHALL ensure that the owner has a decision or artefact for the que
 #### Scenario: UC-W14.E1b The question is generic business (cash flow, scaling, funding)
 - **WHEN** at step 1 the question is generic business (cash flow, scaling, funding)
 - **THEN** outside that skill's domain;
-  planned for the `business-coach` agent.
+  a general `business-coach` agent is not planned in skillery, it belongs to `vaultsmith`.
 - **AND** The coach does not decide for the owner and does not draft before the thinking is ready unless asked.
   Every figure it did not receive is marked as an assumption.
 

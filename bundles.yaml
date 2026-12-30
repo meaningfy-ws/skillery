@@ -29,26 +29,6 @@ bundles:
       - executive-communication
     agents: [technical-writer, adversarial-reader]
     mods: [no-poll-loops, no-shell-edits, quiet-tools, rules-first, trace-tag]
-  - name: meaningfy-consulting
-    description: "The advisory role: semantic-technologies coaching and the Decision Package"
-    audience: business
-    skills:
-      - semantic-consulting-coach
-      - decision-package
-    agents: []
-  - name: meaningfy-sales
-    description: "The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent"
-    audience: business
-    skills:
-      - proposal-writing
-      - estimation
-      - sales-pipeline-custody
-      - sales-accounts
-      - sales-qualification
-      - sales-conversations
-      - sales-operations
-    agents: [proposal-writer, sales-agent]
-    requires: [meaningfy-consulting]
   - name: meaningfy-architecture
     description: "The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL)"
     audience: technical
@@ -96,27 +76,6 @@ bundles:
       - service-reliability
       - infrastructure-security
     agents: [devops-engineer, ops-watch, infra-reviewer]
-  - name: meaningfy-legal
-    description: "The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. Deprecated: its skill and its agent live in the contract repository meaningfy-ws/legal-agreements, which is private, and this bundle leaves skillery in the next major version"
-    audience: business
-    skills:
-      - contract-practice
-    agents: [lawyer]
-    mods: [lawyer-refusals]
-  - name: vault-assistant
-    description: "The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated, but keep using it: the plugin vaultsmith, whose repository is private, is to replace it and cannot do so yet; this bundle leaves skillery in a major version, once the switch works"
-    audience: business
-    skills:
-      - vault-setup
-      - vault-conventions
-      - vault-project
-      - vault-resume
-      - vault-capture
-      - vault-promote
-      - vault-tidy
-      - vault-planning
-      - vault-daily
-    agents: []
   - name: meaningfy-navigator
     description: "Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop)"
     audience: technical

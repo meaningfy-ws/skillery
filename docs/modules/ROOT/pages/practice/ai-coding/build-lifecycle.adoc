@@ -53,7 +53,8 @@ up front; they are not sub-steps of the SDLC loop.
 . *Requirements & use-case elicitation*: one capability invoked at two depths, not a pipeline
 stage. The *shallow* depth (White use cases only) feeds the paid decision stage of the package in hand and is
 documented in
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md[`skills/semantic-consulting-coach/references/engagement-lifecycle.md`]
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private)
 (cited here, not restated). The *deep* depth (White + Blue) feeds architecture below, whether
 handed off from a completed paid decision stage of the package in hand or elicited fresh when a client
 comes straight to build.
@@ -106,7 +107,7 @@ xref:practice/ai-coding/working-with-agents.adoc[working-with-agents.adoc].
 
 These map directly onto the OpenSpec build-tier loop; see xref:development/workflows.adoc#verb-roster[`workflows.adoc`]
 for the verb roster and the command→skill map. The EPIC↔change↔file mapping is defined in
-xref:development/epic-change-memory-mapping.adoc[`epic-change-memory-mapping.adoc`]. Delivery & release
+xref:development/spine.adoc#where-things-live[`spine.adoc`]. Delivery & release
 sits past the archive step, as a separate lane; see the diagram below and
 xref:practice/ai-coding/dod-quality-gates.adoc[dod-quality-gates.adoc].
 

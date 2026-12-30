@@ -81,8 +81,7 @@ the role-bundle taxonomy is unchanged.
 
 #### Scenario: A consumer skill needs writing guidance
 
-- **WHEN** a skill such as `epic-planning`, `proposal-writing`, `decision-package`, `spec-stewardship`,
-  or `bdd-gherkin` needs writing guidance
+- **WHEN** a skill such as `epic-planning`, `spec-stewardship` or `bdd-gherkin` needs writing guidance
 - **THEN** it links to the relevant writing-family skill and does not restate that guidance inline
 
 #### Scenario: A consumer skill needs antipattern guidance

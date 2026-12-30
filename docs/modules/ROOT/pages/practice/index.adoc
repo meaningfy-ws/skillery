@@ -6,7 +6,7 @@ Each xref:bundles/index.adoc[bundle] has its own page with its way of working. T
 
 *Architecture to building.* xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`] agrees the drivers, use cases, diagrams, decisions and domain model; xref:bundles/meaningfy-building/index.adoc[`meaningfy-building`] shapes them into EPICs and delivers the code.
 
-*Consulting to sales to legal.* xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`] coaches which paid path fits; xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`] qualifies the deal and writes the offer; xref:bundles/meaningfy-legal/index.adoc[`meaningfy-legal`] drafts and aligns the contract that follows an accepted offer. Inside the paid stage, consulting produces the decision package where the package document names one, and its execution brief leads into a build contract.
+*Consulting to sales.* xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`] coaches which paid path fits; xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`] qualifies the deal and writes the offer. Inside the paid stage, consulting produces the decision package where the package document names one, and its execution brief leads into a build contract.
 
 xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`] sits under all of them. Who is accountable for each activity is in xref:practice/roles-and-raci.adoc[roles and RACI].
 
@@ -36,12 +36,6 @@ Start a lead agent to work on something yourself, in a session. Use the bot to h
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/technical-writing/SKILL.md[`technical-writing`]
 | `technical-writer`
 | inventory → write → verify → cold-read → publish
-
-| Sales (simple)
-| xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`]
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-operations/SKILL.md[`sales-operations`]
-| `sales-agent`
-| research → meet → offer → pipeline
 
 | Architecture
 | xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`]
@@ -78,12 +72,6 @@ Start a lead agent to work on something yourself, in a session. Use the bot to h
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-operations/SKILL.md[`infrastructure-operations`]
 | `devops-engineer`
 | read → triage → check → plan → dry-run → card → apply → verify → record
-
-| Contract
-| xref:bundles/meaningfy-legal/index.adoc[`meaningfy-legal`]
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/contract-practice/SKILL.md[`contract-practice`]
-| `lawyer`
-| intake → draft → align → review → negotiate → sign → harvest
 |===
 
 === Documentation workflow
@@ -95,16 +83,6 @@ flowchart LR
   n1["write"] --> n2["verify"]
   n2["verify"] --> n3["cold-read"]
   n3["cold-read"] --> n4["publish"]
-....
-
-=== Sales (simple) workflow
-
-[mermaid]
-....
-flowchart LR
-  n0["research"] --> n1["meet"]
-  n1["meet"] --> n2["offer"]
-  n2["offer"] --> n3["pipeline"]
 ....
 
 === Architecture workflow
@@ -177,19 +155,6 @@ flowchart LR
   n7["verify"] --> n8["record"]
 ....
 
-=== Contract workflow
-
-[mermaid]
-....
-flowchart LR
-  n0["intake"] --> n1["draft"]
-  n1["draft"] --> n2["align"]
-  n2["align"] --> n3["review"]
-  n3["review"] --> n4["negotiate"]
-  n4["negotiate"] --> n5["sign"]
-  n5["sign"] --> n6["harvest"]
-....
-
 == Agents
 
 |===
@@ -204,16 +169,6 @@ flowchart LR
 | xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]
 | `delegated`
 | Toma the adversarial reader reads one draft in a named role and reports where it breaks, with quotations; read-only.
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/proposal-writer.md[`proposal-writer`]
-| xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`]
-| `delegated`
-| Mariana the proposal writer writes a sendable proposal or offer email from client requirements, with estimate and executive framing.
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/sales-agent.md[`sales-agent`]
-| xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`]
-| `scheduled`
-| Costel the sales agent keeps Meaningfy's Odoo sales pipelines true and moving, with logged, reversible writes and decision cards.
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/system-architect.md[`system-architect`]
 | xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`]
@@ -279,11 +234,6 @@ flowchart LR
 | xref:bundles/meaningfy-devops/index.adoc[`meaningfy-devops`]
 | `delegated`
 | Lilia the infrastructure reviewer reviews one infrastructure plan or PR and reports findings and blast radius; read-only.
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/lawyer.md[`lawyer`]
-| xref:bundles/meaningfy-legal/index.adoc[`meaningfy-legal`]
-| `lead`
-| Tolic the lawyer drafts, revises and aligns contracts and proposes clause changes, each on a branch with a PR the owner approves.
 |===
 
 // /GENERATED

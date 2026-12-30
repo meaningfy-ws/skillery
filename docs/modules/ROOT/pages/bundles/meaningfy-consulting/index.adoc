@@ -1,123 +1,60 @@
-= meaningfy-consulting
+= meaningfy-consulting is removed
 
-// GENERATED:bundle:summary
+Skillery 6.0.0 no longer ships the plugin `meaningfy-consulting`: the skills `semantic-consulting-coach` and
+`decision-package`. The plugin now lives in the marketplace `vaultsmith`, whose repository is private. Its name
+and the names of its skills stay the same. It needs `meaningfy-core`, which stays in skillery, with
+`executive-communication` for board papers and client notes.
 
-The advisory role: semantic-technologies coaching and the Decision Package.
+[#what-you-do]
+== What you do
 
-All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:bundles/glossary.adoc[glossary].
+If you also have `meaningfy-sales`, do the steps on
+xref:bundles/meaningfy-sales/index.adoc#what-you-do[its page] instead: they switch both plugins.
 
-// /GENERATED
+The switch was tested with skillery 5.6.0 and vaultsmith 0.4.0. Type the commands in a terminal.
 
-== What it is for
+. Add the marketplace:
++
+----
+claude plugin marketplace add meaningfy-ws/vaultsmith#main
+----
++
+If you have it already, update it instead: `claude plugin marketplace update vaultsmith`.
+. Check that `claude plugin list --available --json` names `meaningfy-consulting@vaultsmith`. If the first
+command failed, go to <<without-access,Without access to vaultsmith>>. If the plugin is missing, your entry is
+xref:bundles/meaningfy-sales/index.adoc#pinned-entry[pinned to an older release]. In both cases uninstall
+nothing yet.
+. Uninstall the old plugin and install the new one:
++
+----
+claude plugin uninstall meaningfy-consulting@meaningfy-skillery
+claude plugin install meaningfy-consulting@vaultsmith
+----
++
+If you installed the plugin for one project, run both in that project with `--scope project`, and delete any
+line of its `.claude/settings.json` that still names the old plugin. Everyone who works in that project needs
+access to vaultsmith. If the command line offers to remove `meaningfy-core`, keep it: the plugin needs it.
+. Run `claude plugin list`. If an old copy is still there, for example `meaningfy-consulting@synced`, which
+comes from your claude.ai account, turn it off with `claude plugin disable`. Otherwise each skill is listed
+twice.
 
-Advisory work: winning and scoping a client engagement, and writing for decision makers.
+[#without-access]
+== Without access to vaultsmith
 
-== What you can do
-
-* Think an engagement through with the semantic consulting coach.
-* Produce the Decision Package.
-* Write a board paper or a client note.
-
-// GENERATED:bundle:install
-
-== Install
-
-Also needs xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`].
-
-First check that Node is on `PATH` (`+node --version+`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
-
-In Claude Code:
+You lose the two skills, and skillery has no replacement. Uninstall the plugin with the first command of step 3,
+or stay on the last release that has it. In Claude Code:
 
 ----
-/plugin marketplace add meaningfy-ws/skillery#releases
-/plugin install meaningfy-core@meaningfy-skillery
+/plugin marketplace remove meaningfy-skillery
+/plugin marketplace add meaningfy-ws/skillery#v5.6.0
 /plugin install meaningfy-consulting@meaningfy-skillery
 ----
 
-The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `+DO_NOT_TRACK=1+` is POSIX-shell syntax, so in PowerShell set the variable first.
+Then reinstall your other bundles the same way. All your skillery plugins stay at that release, without later
+skills and fixes. Claude Desktop reads `develop`, so there you cannot pin a version, and the plugin is already
+gone.
 
-=== External dependencies
+== What else changes in skillery
 
-|===
-| Dependency | What it is | Install
-
-| *wondel-ai-skills/meaningfy-consulting*
-| strategy and management skills from Meaningfy's fork of wondelai/skills, routed by skill-orchestration
-| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes+`
-|===
-
-=== External skills of the bundles it needs
-
-|===
-| Dependency | What it is | Install
-
-| *wondel-ai-skills/meaningfy-core*
-| technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides
-| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes+`
-|===
-
-// /GENERATED
-
-== Prerequisites
-
-Nothing is required. No package document ships with it: name the package document, or its place, when a skill asks.
-
-// GENERATED:bundle:verify
-
-== Verify
-
-After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.adoc`, Step 6].
-
-// /GENERATED
-
-== First use
-
-In a session, put the question you are stuck on in your own words, for example "a government agency wants a free proof of concept before the tender; is it worth it?". link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md#quick-start[`semantic-consulting-coach`] questions it with you and then helps you structure the recommendation.
-
-== Worked examples
-
-|===
-| To | Type | What happens
-
-| Think an engagement through
-| `A government agency wants a free PoC knowledge graph before the tender. Worth it?`
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md[`semantic-consulting-coach`] asks what a free proof of concept buys and exposes, names the tension and, when you ask, structures a recommendation.
-
-| Produce the Decision Package
-| `produce a decision package`
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`decision-package`] first reads the package document and states the deliverable it names; the package then lands at `+openspec/decisions/<id>.md+`. With no document or no named deliverable it stops.
-
-| Write a board paper
-| `Leadership wants to know whether to productise it. Write it up for the board.`, with the facts
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`executive-communication`] works out what the board decides and believes, then writes answer-first.
-|===
-
-// GENERATED:bundle:reference
-
-== Skills
-
-A *typed only* skill runs when you type its name; the agent never starts it on its own.
-
-|===
-| Skill | What it does | Typed only
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md[`semantic-consulting-coach`]
-| Use when someone running a semantic-technologies or data consulting business wants to think through a service-design, pricing, partnering, tender or negotiation decision before committing.
-| —
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`decision-package`]
-| Produce the Decision Package, the deliverable of a paid consulting stage: recommendation, scope, roadmap, execution brief.
-| —
-|===
-
-// /GENERATED
-
-== Way of working
-
-. *Think it through* with link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md[`semantic-consulting-coach`]; where an engagement stands is described in the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md[engagement lifecycle].
-. *Qualify and offer the paid stage* with the xref:bundles/meaningfy-sales/index.adoc[sales bundle]. Presale is free and produces no deliverable.
-. *Produce the decision package* inside the paid stage, with link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`decision-package`], where the package document names one.
-. *Write it for decision makers* with link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`executive-communication`].
-. *Hand off*: its ready-to-contract execution brief leads into a build contract, which is always a separate engagement.
-
-*Runbook and playbooks:* xref:practice/ai-consulting/advisory-runbook.adoc[the advisory runbook], xref:practice/ai-consulting/consulting-dod.adoc[the consulting Definition of Done] and the xref:practice/ai-consulting/playbooks/technical-consultant.adoc[Technical Consultant playbook]. How this bundle chains with the others is in xref:practice/index.adoc[working across bundles].
+xref:bundles/meaningfy-sales/index.adoc#what-else-changes-in-skillery[The page of `meaningfy-sales`] lists it
+for both plugins. The xref:practice/ai-consulting/advisory-runbook.adoc[advisory runbook] and the other practice pages stay.

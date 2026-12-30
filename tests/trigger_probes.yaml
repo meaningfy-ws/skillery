@@ -6,16 +6,6 @@
 # The on-demand `claude plugin eval` workflow (.github/workflows/plugin-eval.yml) runs bundle suites
 # from tests/evals/ when a maintainer starts it.
 probes:
-  - probe: "help me decide how to price our new consulting offer"
-    expect: semantic-consulting-coach
-  - probe: "produce the decision package: recommendation, scope, buy/build/defer, execution brief"
-    expect: decision-package
-  - probe: "write the Decision Package that closes this client's Proof of Value"
-    expect: decision-package
-  - probe: "write a fixed-cost proposal and SoW with an explicit scope boundary"
-    expect: proposal-writing
-  - probe: "PERT estimate this engagement with a work breakdown and contingency"
-    expect: estimation
   - probe: "turn this rough input into a board-ready recommendation"
     expect: executive-communication
   - probe: "write the README and docstrings for this module"
@@ -117,37 +107,13 @@ probes:
   - probe: "what review set does a LARGE stage get and when does a recorded risk raise it to the deep review"
     expect: epic-delivery
     near_miss_of: meaningfy-code-review
-  - probe: "what properties does a meeting note in my vault need"
-    expect: vault-conventions
-  - probe: "create a project folder in my vault for the portal work"
-    expect: vault-project
-  - probe: "close the onboarding project in my vault and archive it"
-    expect: vault-project
-  - probe: "resume the onboarding portal project, where were we"
-    expect: vault-resume
-  - probe: "file these call notes into the onboarding portal project"
-    expect: vault-capture
-  - probe: "plan my week and set my quarterly OKRs in the vault"
-    expect: vault-planning
-  - probe: "what should I focus on this week, I want my weekly objectives in the vault"
-    expect: vault-planning
-    near_miss_of: vault-daily
   # Near-miss probes for the context-economy description cuts (stage 3), D-7.
-  - probe: "the client sent back their version of the freelance contract, align our clauses with it"
-    expect: contract-practice
-    near_miss_of: proposal-writing
   - probe: "add this call summary to the house material repository and run its checks"
     expect: corpus-repository
     near_miss_of: technical-writing
   - probe: "resize the VM, rebuild it and read the terraform plan before we apply"
     expect: infrastructure-operations
     near_miss_of: stack-operations
-  - probe: "open the sales day and run the weekly pipeline review"
-    expect: sales-operations
-    near_miss_of: sales-qualification
-  - probe: "research this lead and score the deal on the five Ps"
-    expect: sales-qualification
-    near_miss_of: sales-operations
   - probe: "an alert fired and the site is down, open an incident and check the backup"
     expect: service-reliability
     near_miss_of: infrastructure-operations
@@ -172,28 +138,10 @@ probes:
   - probe: "write the failing test first, then the minimal code, then refactor"
     expect: test-driven-development
     near_miss_of: systematic-debugging
-  - probe: "resume the portal project in my vault and summarise where we stand"
-    expect: vault-resume
-    near_miss_of: vault-capture
   - probe: "before I say it is fixed, run the command that proves it passes"
     expect: verification-before-completion
     near_miss_of: test-driven-development
   # Near-miss probes for the 2.5 description cuts (agent-runtime), part A.
-  - probe: "start a new project folder in my vault for the portal work"
-    expect: vault-project
-    near_miss_of: vault-conventions
-  - probe: "log today's session into the portal project files in my vault"
-    expect: vault-capture
-    near_miss_of: vault-project
-  - probe: "file my notes from this session under the portal project in my vault"
-    expect: vault-capture
-    near_miss_of: vault-resume
-  - probe: "write the decision package with scope and roadmap for this client"
-    expect: decision-package
-    near_miss_of: semantic-consulting-coach
-  - probe: "coach me on how to structure this engagement and where the free work ends"
-    expect: semantic-consulting-coach
-    near_miss_of: decision-package
   - probe: "add a worked example and a controlling metaphor to this blog-style explainer"
     expect: explanatory-writing
     near_miss_of: technical-writing
@@ -214,55 +162,12 @@ probes:
   - probe: "tighten the cover email for this quotation"
     expect: executive-communication
     near_miss_of: proposal-writing
-  - probe: "write the proposal and SoW for the Proof of Value"
-    expect: proposal-writing
-    near_miss_of: executive-communication
-  # commercial-portfolio 2.4 (D-8): the offer of the package in hand; offer design is the coach's.
-  - probe: "write the proposal for the Luxembourg SME package for this client"
-    expect: proposal-writing
-  - probe: "should our new package be priced per stage or fixed"
-    expect: semantic-consulting-coach
-    near_miss_of: proposal-writing
-  - probe: "produce the decision package the paid discovery stage promised this client"
-    expect: decision-package
-  - probe: "which package should we offer this prospect before any paid stage"
-    expect: semantic-consulting-coach
-    near_miss_of: decision-package
-  - probe: "is this Odoo deal rotting, and may the sales agent move it to the next stage?"
-    expect: sales-pipeline-custody
-  - probe: "write the proposal for the workshop deal in our Odoo pipeline"
-    expect: proposal-writing
-    near_miss_of: sales-pipeline-custody
-  - probe: "is this person already in our Odoo, and update her profile after today's call"
-    expect: sales-accounts
-  - probe: "file my notes from today's call with Anna into the project's session log in my vault"
-    expect: vault-capture
-    near_miss_of: sales-accounts
-  - probe: "close the sales day and apply my answers in today's grooming note"
-    expect: sales-operations
-  - probe: "close the project and move its folder to the archive in my vault"
-    expect: vault-project
-    near_miss_of: sales-operations
-  - probe: "score this deal on the five Ps and tell me who the economic buyer is"
-    expect: sales-qualification
-  - probe: "coach me on whether this prospect is ready for a Proof of Value or just exploring"
-    expect: semantic-consulting-coach
-    near_miss_of: sales-qualification
-  - probe: "prepare my meeting with Acme tomorrow and draft the follow-up email after it"
-    expect: sales-conversations
   - probe: "tighten the cover email for this quotation so it reads answer-first"
     expect: executive-communication
     near_miss_of: sales-conversations
-  - probe: "delete these two notes from my vault"
-    expect: vault-conventions
-    near_miss_of: vault-tidy
   - probe: "the copy says our method keeps data consistent, is that claim sound"
     expect: writing-antipatterns
     near_miss_of: executive-communication
-  # estimation's description no longer delegates to epic-planning (define-catalogue-model §B).
-  - probe: "give me a fixed-price estimate with contingency for this bid"
-    expect: estimation
-    near_miss_of: proposal-writing
   - probe: "break this feature into an EPIC with its tasks and acceptance criteria"
     expect: epic-planning
     near_miss_of: estimation
@@ -344,7 +249,6 @@ probes:
     near_miss_of: skillery-feedback
   - probe: "from now on, never send anything to a client without my approval; remember that as a rule"
     expect: rule-learner
-    near_miss_of: vault-capture
   - probe: "load my writing rules for this client memo and check the draft against them"
     expect: rulebook
     near_miss_of: executive-communication
@@ -362,19 +266,11 @@ probes:
   - probe: "load my own rules for agents before you write this note"
     expect: rulebook
     near_miss_of: corpus-repository
-  - probe: "draft the freelance contract for this mission and check it against the client addendum"
-    expect: contract-practice
-  - probe: "write the offer for this client with scope, estimate and price"
-    expect: proposal-writing
-    near_miss_of: contract-practice
   # design-by-contract (contracts-in-code 1.2): the skill and its two near misses.
   - probe: "add a precondition and a postcondition for INV-3 on the order repository port"
     expect: design-by-contract
   - probe: "does the order repository code belong in adapters or services"
     expect: cosmic-python
-    near_miss_of: design-by-contract
-  - probe: "review the liability clause of this supplier contract"
-    expect: contract-practice
     near_miss_of: design-by-contract
   # test-strategy D-7: the skill and its neighbours.
   - probe: "which checks does this LinkedIn post need before I publish it"
@@ -454,14 +350,8 @@ probes:
     expect: skill-orchestration
   - probe: "which skill for positioning a product"
     expect: skill-orchestration
-  - probe: "prepare my meeting with the partner and draft the follow-up email"
-    expect: sales-conversations
-    near_miss_of: skill-orchestration
   - probe: "write the README and docstrings for this module"
     expect: technical-writing
-    near_miss_of: skill-orchestration
-  - probe: "think through how to price and negotiate this ontology consulting deal before we commit"
-    expect: semantic-consulting-coach
     near_miss_of: skill-orchestration
   - probe: "shape this work into an epic and derive its plan"
     expect: epic-planning
