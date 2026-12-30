@@ -172,31 +172,60 @@ if [[ "$STYLE_GIVEN" -eq 1 ]]; then
     [[ "$DECISION_ID" =~ $DECISION_RE ]] || { echo "ERROR: the --style decision id must be letters, digits and hyphens." >&2; exit 2; }
   fi
 fi
-# Without this stop a re-run would write the two old files beside the new one. Removed by task 2.2.
-if [[ -e "$TARGET/skillery-conf.toml" || -L "$TARGET/skillery-conf.toml" ]]; then
-  echo "ERROR: this version of the scaffold does not read skillery-conf.toml yet; nothing written." >&2; exit 2
+# The settings (one-config-file D-7): skillery-conf.toml, or the two old files until they are moved. The
+# reader's `show` answers for both and stops the run on a file it cannot read. STYLE_FILE and TIER_FILE
+# are the files that exist and hold each part, empty for none: such a file is never written.
+RECORD="$TARGET/development-style.toml" ; PROFILE="$TARGET/quality-profile.toml"
+exists() { [[ -e "$1" || -L "$1" ]]; }
+STYLE_FILE="" ; TIER_FILE="" ; MOVE_COMMAND=""
+SET_STYLE="" ; SET_TIER="" ; SET_ARCHETYPE="" ; SET_DECIDED=0 ; SET_OVERRIDES=0
+exists "$RECORD" && STYLE_FILE="development-style.toml"
+exists "$PROFILE" && TIER_FILE="quality-profile.toml"
+if [[ -n "$STYLE_FILE$TIER_FILE" ]]; then
+  reader="$TARGET/scripts/quality/skillery_conf.py" ; [[ -f "$reader" ]] || reader="$TPL/quality/skillery_conf.py"
+  MOVE_COMMAND="$(printf 'python3 %q move %q' "$reader" "$TARGET")"
 fi
-# The recorded style: the record's, else engineered for a repository set up before the record.
-RECORD="$TARGET/development-style.toml" ; RECORDED="" ; HAS_RECORD=0
-if [[ -e "$RECORD" || -L "$RECORD" ]]; then
-  HAS_RECORD=1
-  [[ -f "$RECORD" ]] && RECORDED="$(sed -n -E "s/^style[[:space:]]*=[[:space:]]*[\"']([a-z-]+)[\"'][[:space:]]*(#.*)?\$/\\1/p" "$RECORD")"
-  [[ "$RECORDED" =~ $STYLE_NAME_RE ]] || { echo "ERROR: development-style.toml has no readable style: expected the line style = \"<name>\"." >&2; exit 2; }
-elif [[ -d "$TARGET/openspec" || -f "$TARGET/quality-profile.toml" ]]; then
-  RECORDED="engineered"
+exists "$TARGET/skillery-conf.toml" && { STYLE_FILE="skillery-conf.toml"; TIER_FILE="skillery-conf.toml"; }
+if [[ -n "$STYLE_FILE$TIER_FILE" ]]; then
+  shown="$(python3 -I "$TPL/quality/skillery_conf.py" show "$TARGET")" || exit 2
+  while IFS='=' read -r key value; do
+    case "$key" in
+      style) SET_STYLE="$value";; tier) SET_TIER="$value";; archetype) SET_ARCHETYPE="$value";;
+      decided) SET_DECIDED="$value";; overrides) SET_OVERRIDES="$value";;
+    esac
+  done <<<"$shown"
 fi
+case "$SET_TIER" in
+  ""|script|standard|critical) ;;
+  *) echo "ERROR: $TIER_FILE has no readable tier: expected the line tier = \"script|standard|critical\"." >&2; exit 2;;
+esac
+# named_values LABEL : the values AGENTS.md names on such lines, matched as the checks match them.
+named_values() {
+  [[ -f "$TARGET/AGENTS.md" ]] || return 0
+  LC_ALL=C sed -n -E "s/^[[:space:]]*-[[:space:]]*\*\*$1:\*\*[[:space:]]*\`?([[:alnum:]_-]+).*/\1/p" "$TARGET/AGENTS.md"
+}
+names() { grep -qxF -- "$2" <<<"$(named_values "$1")"; }   # names LABEL VALUE
+other_named() { named_values "$1" | awk -v value="$2" '$0 != value && !found++'; }   # the first other one
+# The recorded style: the settings', else engineered for a repository already set up.
+HAS_REGISTRY=0 ; [[ -f "$TARGET/scripts/quality/assurance-tiers.tsv" ]] && HAS_REGISTRY=1
+RECORDED="$SET_STYLE"
+[[ -z "$RECORDED" && ( -n "$STYLE_FILE$TIER_FILE" || -d "$TARGET/openspec" || "$HAS_REGISTRY" -eq 1 ) ]] && RECORDED="engineered"
 if [[ "$STYLE_GIVEN" -eq 1 && -n "$RECORDED" && "$STYLE" != "$RECORDED" ]]; then
-  echo "ERROR: the recorded style is $RECORDED but --style says $STYLE; a style changes only through the promotion gate (development-style)." >&2; exit 2
+  # With no settings file, a flag that agrees with AGENTS.md gives a lost value again (DD-13).
+  if [[ -n "$STYLE_FILE$TIER_FILE" ]] || ! names "Development style" "$STYLE"; then
+    echo "ERROR: the recorded style is $RECORDED but --style says $STYLE; a style changes only through the promotion gate (development-style)." >&2; exit 2
+  fi
 fi
 STYLE="${STYLE:-${RECORDED:-engineered}}"
-# The style's data lives in the sibling skill; a --minimal run without --style needs none of it.
-if [[ "$MINIMAL" -eq 0 || "$STYLE_GIVEN" -eq 1 ]]; then
+# The style's data lives in the sibling skill; a --minimal run with no style given or recorded needs none.
+DEFAULT_TIER="standard"
+if [[ "$MINIMAL" -eq 0 || "$STYLE_GIVEN" -eq 1 || -n "$STYLE_FILE$TIER_FILE" ]]; then
   for f in "$STYLES_FILE" "$STYLE_GATE_FILE"; do
     [[ -f "$f" ]] || { echo "MISSING: $f (the development-style skill; reinstall meaningfy-building)" >&2; exit 1; }
   done
   DEFAULT_TIER="$(awk -F'\t' -v style="$STYLE" '!/^#/ && $1 == style { print $3 }' "$STYLES_FILE")"
-  [[ -n "$DEFAULT_TIER" ]] || { echo "ERROR: unknown style '$STYLE' (--style or development-style.toml; see $(basename "$STYLES_FILE"))." >&2; exit 2; }
-  # The style's tier is a default: --assurance and, below, an existing profile win over it.
+  [[ -n "$DEFAULT_TIER" ]] || { echo "ERROR: unknown style '$STYLE' (--style${STYLE_FILE:+ or $STYLE_FILE}; see $(basename "$STYLES_FILE"))." >&2; exit 2; }
+  # The style's tier is a default: --assurance and, below, a written tier win over it.
   [[ "$ASSURANCE_SET" -eq 0 && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]] && ASSURANCE="$DEFAULT_TIER"
 fi
 # Assurance tier (design D-4): the default never triggers a refusal, only a given flag does.
@@ -206,46 +235,48 @@ case "$ASSURANCE" in
 esac
 [[ "$ASSURANCE_SET" -eq 1 && ( "$ARCHETYPE" == "doc-only" || "$MINIMAL" -eq 1 ) ]] \
   && { echo "ERROR: --assurance does not apply to a doc-only repository or --minimal." >&2; exit 2; }
-# An existing profile (design D-6): its tier is used when no flag is given; another tier is refused.
-PROFILE="$TARGET/quality-profile.toml"
-if [[ -f "$PROFILE" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
-  existing="$(sed -n -E 's/^tier = "(script|standard|critical)"$/\1/p' "$PROFILE")"
-  [[ -n "$existing" ]] || { echo "ERROR: quality-profile.toml has no readable tier: expected the line tier = \"script|standard|critical\"." >&2; exit 2; }
-  if [[ "$ASSURANCE_SET" -eq 1 && "$ASSURANCE" != "$existing" ]]; then
-    echo "ERROR: quality-profile.toml says tier $existing but --assurance says $ASSURANCE; edit the profile or drop the flag." >&2; exit 2
-  fi
-  ASSURANCE="$existing"
-  grep -q '^\[\[override\]\]' "$PROFILE" \
-    && echo "NOTE: quality-profile.toml has [[override]] tables: move their targets between CHECKS and ADVISORY in the Makefile by hand."
-fi
-# A value that AGENTS.md names and no settings file records (one-config-file DD-13): the file is lost
-# or misnamed, and a run would write the default over the only sign of it. A given flag is not stopped.
-# other_named LABEL VALUE : the first other value on such a line, matched as the checks match it.
-other_named() {
-  [[ -f "$TARGET/AGENTS.md" ]] || return 0
-  LC_ALL=C sed -n -E "s/^[[:space:]]*-[[:space:]]*\*\*$1:\*\*[[:space:]]*\`?([[:alnum:]_-]+).*/\1/p" "$TARGET/AGENTS.md" \
-    | awk -v value="$2" '$0 != value && !found++'
-}
-if [[ "$HAS_RECORD" -eq 0 && "$STYLE_GIVEN" -eq 0 ]]; then
+# A value that AGENTS.md names and no settings file records (one-config-file DD-13): the file, or its
+# line, is lost or misnamed, and a run would write the default over the only sign of it. A given flag is
+# not stopped, and the hint offers one only where the run then accepts it.
+if [[ -z "$SET_STYLE" && "$STYLE_GIVEN" -eq 0 ]]; then
   named="$(other_named "Development style" "$STYLE")"
-  # In a repository already set up, --style with another style is refused above: offer it only elsewhere.
-  hint="" ; [[ -z "$RECORDED" ]] && hint=", or give --style"
-  [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the style $named but no settings file records it; restore the file (git log -- development-style.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
+  hint="" ; [[ -z "$STYLE_FILE$TIER_FILE" ]] && hint=", or give --style"
+  [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the style $named but no settings file records it; restore it (git log -- development-style.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
 fi
-if [[ "$ARCHETYPE" != "doc-only" && ! -f "$PROFILE" && "$ASSURANCE_SET" -eq 0 ]]; then
-  named="$(other_named "Assurance tier" "$ASSURANCE")"
-  hint="" ; [[ "$MINIMAL" -eq 0 ]] && hint=", or give --assurance"   # refused with --minimal
-  [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the tier $named but no settings file records it; restore the file (git log -- quality-profile.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
+if [[ "$ARCHETYPE" != "doc-only" && -z "$SET_TIER" && "$ASSURANCE_SET" -eq 0 ]]; then
+  named="$(other_named "Assurance tier" "$DEFAULT_TIER")"
+  hint="" ; [[ "$MINIMAL" -eq 0 && -z "$TIER_FILE" ]] && hint=", or give --assurance"   # refused with --minimal
+  [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the tier $named but no settings file records it; restore it (git log -- quality-profile.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
+fi
+# The recorded tier: the settings', else the style's default where the registry shows that a tier
+# applies. It is used when no flag is given; another tier is refused.
+if [[ "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
+  recorded_tier="$SET_TIER"
+  if [[ -z "$SET_TIER" && "$HAS_REGISTRY" -eq 1 ]] && ! names "Assurance tier" "$ASSURANCE"; then recorded_tier="$DEFAULT_TIER"; fi
+  if [[ "$ASSURANCE_SET" -eq 1 && -n "$recorded_tier" && "$ASSURANCE" != "$recorded_tier" ]]; then
+    source="the default of the style $STYLE" ; [[ -n "$SET_TIER" ]] && source="$TIER_FILE"
+    echo "ERROR: the recorded tier is $recorded_tier ($source) but --assurance says $ASSURANCE; change the tier in the settings (assurance-profile) or drop the flag." >&2; exit 2
+  fi
+  ASSURANCE="${recorded_tier:-$ASSURANCE}"
+  # An existing file is never written, so a line this run needs must be in it already.
+  if [[ -n "$TIER_FILE" ]]; then
+    lacking=""
+    [[ -z "$SET_TIER" && "$ASSURANCE" != "$DEFAULT_TIER" ]] && lacking="tier = \"$ASSURANCE\""
+    [[ -z "$SET_ARCHETYPE" && "$ARCHETYPE" != "product" ]] && lacking="${lacking:+$lacking and }archetype = \"$ARCHETYPE\""
+    advice="add it at the top of the file" ; [[ -n "$MOVE_COMMAND" ]] && advice="first run: $MOVE_COMMAND"
+    [[ -z "$lacking" ]] || { echo "ERROR: $TIER_FILE lacks a line this run needs: $lacking; $advice; nothing written." >&2; exit 2; }
+  fi
+  [[ "$SET_OVERRIDES" -eq 0 ]] \
+    || echo "NOTE: $TIER_FILE has [[override]] tables: move their targets between CHECKS and ADVISORY in the Makefile by hand."
 fi
 # A lighter style on a critical tier needs a decision id (D-3). An existing record is never
 # rewritten, so there the id is the one its last gate entry holds, not the flag's.
 if [[ "$ASSURANCE" == "critical" && "$STYLE" != "engineered" ]]; then
-  if [[ "$HAS_RECORD" -eq 1 ]]; then
-    decided="$(awk '/^\[\[gate\]\]/ { found = 0 } /^[[:space:]]*decision[[:space:]]*=[[:space:]]*["\047][^"\047]/ { found = 1 }
-      END { if (found) print 1 }' "$RECORD")"
-  else decided="$DECISION_ID"; fi
-  [[ -n "$decided" ]] || { echo "ERROR: a critical repository takes the engineered style; $STYLE needs a decision id (--style $STYLE:<id>, or on the last entry of an existing development-style.toml)." >&2; exit 2; }
+  if [[ -n "$STYLE_FILE" ]]; then decided="$SET_DECIDED"
+  else decided=0 ; [[ -n "$DECISION_ID" ]] && decided=1 ; fi
+  [[ "$decided" -eq 1 ]] || { echo "ERROR: a critical repository takes the engineered style; $STYLE needs a decision id (--style $STYLE:<id>, or on the last gate entry of an existing settings file)." >&2; exit 2; }
 fi
+[[ -z "$MOVE_COMMAND" ]] || echo "NOTE: move the old settings files: $MOVE_COMMAND"
 # The AGENTS.md style line (D-3): a lighter style only.
 STYLE_LINE=""
 [[ "$STYLE" != "engineered" ]] && STYLE_LINE="- **Development style:** $STYLE (development-style.toml): load the **development-style** skill before you act."
@@ -392,13 +423,14 @@ render() {
   echo "  wrote ${dst#"$TARGET"/}"
 }
 
-write_record() { # development-style.toml is written once and never overwritten, --force included
-  if [[ -e "$RECORD" || -L "$RECORD" ]]; then echo "  = keep   development-style.toml"; return 0; fi
+write_record() { # a settings file is written once and never overwritten, --force included
+  if [[ -n "$STYLE_FILE" ]]; then echo "  = keep   $STYLE_FILE"; return 0; fi
   render "$TPL/root/development-style.toml.tmpl" "$RECORD"
 }
 
 write_profile() { # the same for quality-profile.toml: it holds the overrides
-  if [[ -e "$PROFILE" || -L "$PROFILE" ]]; then echo "  = keep   quality-profile.toml"; return 0; fi
+  [[ "$TIER_FILE" == "skillery-conf.toml" ]] && return 0   # write_record named it
+  if [[ -n "$TIER_FILE" ]]; then echo "  = keep   $TIER_FILE"; return 0; fi
   render "$TPL/root/quality-profile.toml.tmpl" "$PROFILE"
 }
 

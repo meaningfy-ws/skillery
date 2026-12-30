@@ -79,7 +79,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   Files: `Q/skillery_conf.py`, `T/test_skillery_conf.py`
   Steps: write failing tests that all defaults write no file, that `low-code` writes `style` and one `setup` entry, that a Critical library writes `tier` and `archetype`, and that an existing file is refused; implement `init` on `compose`.
   Reuses: `compose`, `tier_of`. Impact: additions to a file of this change. Keep: `move`. Done when: `pytest tests/test_skillery_conf.py` passes.
-- [ ] 2.2 Read the settings with `show` in the scaffold · D-7 · small 25
+- [x] 2.2 Read the settings with `show` in the scaffold · D-7 · small 25
   Files: `skills/project-setup/scripts/scaffold.sh`, `T/test_project_setup_templates.py`, `T/features/assurance-profile.feature`
   Steps:
   1. In the feature, name the settings in the scenarios of "The profile file records the choice" and add "The default tier of a set-up repository wins too".
