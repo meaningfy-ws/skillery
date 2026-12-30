@@ -37,6 +37,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `project-setup`: in `make check-integrity`, the shell no longer reads the value of `BASE`. `BASE='"--settings"'`, with quotes inside the value, compared only `ruff.toml` and `mypy.ini`, and passed on a
   branch that had removed tests. An existing project gets this when it copies the `check-integrity` target from the
   new `Makefile`.
+- `epic-delivery`: the last start of the day of the roadmap lead now does its work. Before, its session was told that
+  the limit was reached and stopped, so with the default limit of three, or a higher one, only two starts a day did
+  work, and with a limit of one none when the session was told that limit. Two starts at the same moment can no longer pass the limit together. Nothing to set up again: the installed automations and start
+  scripts use the new version after the plugin update.
 
 ### Removed
 
