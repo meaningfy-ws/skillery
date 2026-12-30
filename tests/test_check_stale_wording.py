@@ -225,6 +225,7 @@ def test_rule_changed_and_changed_back_stops_the_wording_between(repo):
 
 def test_specification_moved_here_since_stops(repo):
     repo.git("mv", "openspec/specs/pay", "openspec/specs/billing")
+    repo.commit(1)
     repo.delta(OLD)
     repo.commit(2)
     repo.living(NEW)
@@ -245,6 +246,66 @@ def test_renamed_requirement_is_compared_under_its_living_name(repo):
     repo.living(NEW, name="Old term")
     repo.commit(3)
     assert_stops(repo.check())
+
+
+def test_delta_that_only_took_over_the_new_name_stops(repo):
+    repo.delta(OLD)
+    repo.commit(2)
+    repo.living(NEW, name="Payment term")
+    repo.commit(3)
+    repo.write(DELTA, "## MODIFIED Requirements\n\n" + block("Payment term", OLD, BANK))
+    result = repo.check()
+    assert result.returncode == 1
+    assert "pay: Payment term" in result.stdout
+
+
+def test_backticks_that_open_no_fence_hide_nothing(repo):
+    first = block("Run", "```make pay``` SHALL run.", "it runs")
+    repo.write(SPEC, "## Requirements\n\n" + block("Term", OLD, "named") + "\n" + first)
+    repo.commit(1)
+    repo.write(DELTA, "## MODIFIED Requirements\n\n" + first + "\n" + block("Term", OLD, BANK))
+    repo.commit(2)
+    repo.write(SPEC, "## Requirements\n\n" + block("Term", NEW, "named") + "\n" + first)
+    repo.commit(3)
+    assert_stops(repo.check())
+
+
+def test_updated_delta_may_share_common_words_with_removed_text(repo):
+    late = "\n#### Scenario: Late\n- **WHEN** late\n- **THEN** it reminds\n"
+    repo.living(OLD + "\nIt SHALL NOT ask twice.", "it names the term\n" + late)
+    repo.commit(1)
+    repo.delta(OLD + "\nIt SHALL NOT ask twice.")
+    repo.commit(2)
+    repo.living(OLD)
+    repo.commit(3)
+    bank = "\n#### Scenario: Bank\n- **WHEN** paid\n- **THEN** it names the bank\n"
+    repo.delta(OLD + "\nIt SHALL name the bank.", "it names the term\n" + bank)
+    assert_passes(repo.check())
+
+
+def test_specification_moved_from_a_folder_git_quotes_stops(repo):
+    repo.git("mv", "openspec/specs/pay", "openspec/specs/facturación")
+    repo.commit(1)
+    repo.delta(OLD)
+    repo.commit(2)
+    repo.git("mv", "openspec/specs/facturación", "openspec/specs/pay")
+    repo.living(NEW)
+    repo.commit(3)
+    assert_stops(repo.check())
+
+
+def test_name_the_terminal_cannot_print_is_still_reported(repo, monkeypatch):
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    name = "Term → date"
+    repo.living(OLD, name=name)
+    repo.commit(1)
+    repo.write(DELTA, "## MODIFIED Requirements\n\n" + block(name, OLD, BANK))
+    repo.commit(2)
+    repo.living(NEW, name=name)
+    repo.commit(3)
+    result = repo.check()
+    assert result.returncode == 1
+    assert "pay: Term \\u2192 date" in result.stdout
 
 
 def test_layout_and_link_depth_are_not_wording(repo):

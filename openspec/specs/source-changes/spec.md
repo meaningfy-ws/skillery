@@ -313,8 +313,10 @@ archive`, and SHALL cite `living-specification` for the rule of change.
 Before a change is archived, `spec-stewardship` SHALL run `check-stale-wording.py <id>` of
 `epic-delivery`. The script SHALL compare each requirement the change modifies with the wordings its
 living requirement had since the change was written, read from the Git history. Where the delta lacks
-words added since, or keeps words removed since, it SHALL name the requirement, say what to do and exit
-1. Where it cannot tell when the change was written, it SHALL count every earlier wording.
+words added since, or keeps a passage removed since, it SHALL name the requirement, say what to do and
+exit 1, and the change SHALL NOT be archived until the delta is updated or a person who saw both
+wordings confirms it. Where it cannot tell when the change was written, it SHALL count every earlier
+wording.
 
 #### Scenario: Two changes modify one requirement
 - **WHEN** the first change is archived, and the second still holds the wording from before it

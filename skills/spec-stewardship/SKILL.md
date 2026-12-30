@@ -44,8 +44,9 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
   `epic-delivery`'s `scripts/check-stale-wording.py <id>` from the folder that holds `openspec/`: OpenSpec
   itself does not see that a requirement changed after the delta was written. On exit 1 do not archive:
   each requirement it names takes the living wording plus the change's own edit into the delta, then run
-  it again. Only the person, shown both wordings, says that the change replaces the newer one on
-  purpose. On exit 2 mend what it says first.
+  it again. One still named waits for the person, who sees both wordings and confirms that the delta is
+  right, for example because it replaces the newer wording on purpose. On exit 2 mend what it says first.
+  A change that was squashed or rebased from a branch behind the main line can pass unseen.
 - **No open plan drift at archive.** A change is archived only when what was built matches its
   EPIC and PLAN: each drift is either reconciled into the PLAN or recorded as a deviation, with its
   reason, in the change's `deviations.md`. The navigator mod's *Archive check* lists what is open, and the person, not the model, types
@@ -78,8 +79,8 @@ The use cases live in `architecture/use-cases/`, and `openspec/specs/` holds its
 that a `use-cases.csv` row names is a use case, and a change that adds a use case adds its planned
 row. To archive:
 
-1. `make check-specs` and the older-wording check above pass and all is committed; then
-   `openspec archive <change>`.
+1. `make check-specs` passes, the older-wording check above names nothing the person has not confirmed,
+   and all is committed; then `openspec archive <change>`.
 2. `make specs-absorb CHANGE=<change>`. If it says the change is not archived, restore
    `openspec/specs/` from git (new folders go), correct the delta and archive again.
 3. Read each `removed` line: an id the delta did not mean to remove is put back by a new change.

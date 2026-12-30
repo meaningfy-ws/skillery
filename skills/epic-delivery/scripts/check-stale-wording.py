@@ -7,17 +7,21 @@ OpenSpec replaces a whole requirement with the block under `## MODIFIED Requirem
 living requirement changed after that block was written, the archive undoes the change in silence.
 For each modified requirement this compares, word by word, the living wording with each wording it
 had since the change was written, and with the delta. It stops when the delta lacks a word that was
-added since, or still has one that was removed.
+added since, or still has a passage that was removed.
 
 "Since the change was written" is read from the Git history: the living text in each commit that
 touched the delta, and on the first-parent line from the day `created` in the change's
 `.openspec.yaml`. A squash or a rebase hides the first, so the second is read too. Without `created`
 the first commit gives the day; where that commit may be a squash, every earlier wording counts.
-It errs on stopping: a change that rewrites the newer words on purpose is named too.
-Not seen: a dated change, squashed, that was written on a branch behind the main line on that day.
+It errs on stopping: a change that rewrites the newer words on purpose is named too, and so is one
+whose own text shares a passage with the text that was removed.
+Not seen: a dated change, squashed or rebased, that was written on a branch behind the main line on
+that day; and a removed line that the living requirement, or the delta, also has in another place.
 
 Exit codes: 0 in order, 1 a requirement is named, 2 it cannot be checked. Standard library only.
 """
+
+from __future__ import annotations
 
 import re
 import subprocess
@@ -26,20 +30,22 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 USAGE_ARGUMENTS = 2  # the script's name and the change
+PASSAGE = 4  # removed words in a row that count as back; fewer (`It SHALL`) are in any rule
 SHALLOW = "true\n"  # what git answers
 # section titles
 LIVING, MODIFIED, RENAMED = "requirements", "modified requirements", "renamed requirements"
 SECTION = re.compile(r"^##\s+(.+?)(?:[ \t]+#+)?\s*$")
 REQUIREMENT = re.compile(r"^###\s*Requirement:\s*(.+?)(?:[ \t]+#+)?\s*$", re.IGNORECASE)
 RENAME = re.compile(r"^\s*[-*+]?\s*(?:FROM|TO):\s*`?###\s*Requirement:\s*(.+?)`?\s*$")
-FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+FENCE = re.compile(r"^\s*(`{3,}(?!.*`)|~{3,})")  # as OpenSpec reads it
 CREATED = re.compile(r"^created:\s*[\"']?(\d{4}-\d{2}-\d{2})", re.MULTILINE)
 LINK_DEPTH = re.compile(r"(?:\.\./)+")  # the archive and fix-spec-links change it, not the wording
 
 ADVICE = """\
 Not archived: the archive would undo the newer wording. For each requirement named, read what changed
 (git log -p -- {specs}) and update the delta to the living wording plus this change's own edit.
-Where this change replaces the newer wording on purpose, a person confirms it, then archive."""
+Where the delta is still named after that, or replaces the newer wording on purpose, a person who saw
+both wordings confirms it, then archive."""
 
 
 class SetupError(Exception):
@@ -102,20 +108,30 @@ def renames(text: str) -> dict[str, str]:
         if title == RENAMED and not fenced
     ]
     names = [entry[1] for entry in entries if entry]  # FROM and TO in turn; OpenSpec refuses others
-    return dict(zip(names[1::2], names[::2], strict=False))
+    return {names[i + 1]: names[i] for i in range(0, len(names) - 1, 2)}
 
 
-def kept(words: list[str], other: list[str]) -> set[int]:
-    """The positions of `words` that `other` has too, in order."""
+def kept(words: list[str], other: list[str]) -> list[set[int]]:
+    """The runs of positions of `words` that `other` has too, in order."""
     blocks = SequenceMatcher(None, words, other, autojunk=False).get_matching_blocks()
-    return {i for block in blocks for i in range(block.a, block.a + block.size)}
+    return [set(range(block.a, block.a + block.size)) for block in blocks]
+
+
+def removals(earlier: list[str], now: list[str]) -> list[set[int]]:
+    """The runs of positions of `earlier` that `now` has no more."""
+    codes = SequenceMatcher(None, earlier, now, autojunk=False).get_opcodes()
+    return [set(range(i, j)) for tag, i, j, _, _ in codes if tag in ("delete", "replace")]
 
 
 def undoes(earlier: list[str], now: list[str], delta: list[str]) -> bool:
-    """The delta lacks a word added between `earlier` and `now`, or has one removed between them."""
-    added = set(range(len(now))) - kept(now, earlier)
-    removed = set(range(len(earlier))) - kept(earlier, now)
-    return bool(added - kept(now, delta) or removed & kept(earlier, delta))
+    """The delta lacks a word added between `earlier` and `now`, or has text removed between them."""
+    added = set(range(len(now))).difference(*kept(now, earlier), *kept(now, delta))
+    back = any(
+        len(run & gone) >= min(len(gone), PASSAGE)
+        for gone in removals(earlier, now)
+        for run in kept(earlier, delta)
+    )
+    return bool(added) or back
 
 
 def commits(*args: str) -> list[str]:
@@ -138,11 +154,12 @@ def created(change: Path) -> str | None:
 def elsewhere(commit: str, change: Path, name: str) -> list[list[str]]:
     """Its words in another living file or open change then: it moved, or was not living yet."""
     paths = ("openspec/specs", "openspec/changes", ":!openspec/changes/archive", f":!{change}")
-    files = git("grep", "-lF", f"Requirement: {name}", commit, "--", *paths) or ""
+    # -z: git quotes no name; --no-full-name: from here, whatever the person's settings are
+    grep = ("grep", "-zlF", "--no-full-name", f"Requirement: {name}", commit, "--", *paths)
     titles = (LIVING, "added requirements", MODIFIED)
     return [
         words
-        for file in files.splitlines()
+        for file in (git(*grep) or "").split("\0")[:-1]
         for words in wordings(commit, file.split(":", 1)[1], name, titles)
     ]
 
@@ -160,13 +177,13 @@ def stale(change: Path) -> list[str]:
         if not Path(spec).is_file():
             continue  # OpenSpec refuses to modify what is not there
         text = file.read_text(encoding="utf-8")
-        living = Path(spec).read_text(encoding="utf-8")
+        rules = requirements(Path(spec).read_text(encoding="utf-8"), LIVING)
         written = commits("--full-history", "--", file.as_posix()) + start
         later = commits("--first-parent", since, "--", spec)
         names = renames(text)
         for name, delta in requirements(text, MODIFIED).items():
             living_name = names.get(name, name)
-            now = requirements(living, LIVING).get(living_name)
+            now = rules.get(living_name)
             if now is None:
                 continue  # as above
             earlier = []
@@ -175,6 +192,11 @@ def stale(change: Path) -> list[str]:
             for commit in written:
                 there = wordings(commit, spec, living_name, (LIVING,))
                 earlier += there or elsewhere(commit, change, living_name)
+                if (
+                    not there
+                ):  # it may have had another name: one that was living then and is not now
+                    then = requirements(git("show", f"{commit}:./{spec}") or "", LIVING)
+                    earlier += [words for old, words in then.items() if old not in rules]
             if any(undoes(old, now, delta) for old in earlier):
                 found.append(f"{capability}: {name}")
     return found
@@ -184,6 +206,9 @@ def main(argv: list[str]) -> int:
     if len(argv) != USAGE_ARGUMENTS:
         print("usage: check-stale-wording.py CHANGE", file=sys.stderr)
         return 2
+    sys.stdout.reconfigure(
+        errors="backslashreplace"
+    )  # a name the terminal cannot print is no crash
     change = Path("openspec/changes") / argv[1]
     try:
         if not argv[1] or not change.is_dir():
