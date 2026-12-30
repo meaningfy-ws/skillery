@@ -43,10 +43,10 @@ never in a file (form: `epic-delivery`).
 2. **Elicit** (`/openspec-explore`). Ask *clarifying questions*, **one concern per question, together in
    rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC.
    Never ask what is already answered (`live-conversation`, *A message that waits*). This holds for
-   the interviews below too: list known checks and invariants as taken, unquestioned,
+   the interviews below too: list the known checks and invariants as taken, with no question on them,
    never "what is wrong or missing?"; beside each list ask one open question, in the same message, for
    what you do not know. Rounds are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
-   the cap the open gaps become assumptions in the EPIC and no further round is sent.
+   the cap open gaps become assumptions in the EPIC and no further round is sent.
    Ask, and confirm what you understood inside the next round, in the form of `live-conversation`,
    *A message that waits* included. Each question, also one returned to a caller, follows
    *A question that stands alone*. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
@@ -57,7 +57,7 @@ never in a file (form: `epic-delivery`).
    in `inputs/qa.md`. **Include a risk question**: what could go wrong around the EPIC,
    how likely, how bad, and our answer (mitigate, accept, or cut scope). Each risk, a scope
    trap included, gets a `RISK-` id and goes to the PLAN's Risks. Inside a subagent (it
-   cannot ask), return the open concerns as one round to the caller.
+   cannot ask), return open concerns as one round to the caller.
 3. **Archive the seeds.** Write the seeds and the Q&A record to `changes/<id>/inputs/`, marked
    **secondary** and **never deleted or groomed**; the EPIC is the primary truth.
 4. **Shape the EPIC** (`/openspec-propose` → `proposal.md`). Use the `meaningfy` schema's
@@ -79,7 +79,7 @@ never in a file (form: `epic-delivery`).
    check (step 8).
    **No PLAN before the EPIC it starts after is archived.** If `Starts after:` names one not in
    `openspec/changes/archive/`, stop here: no `design.md`, `tasks.md` or spec deltas. Set
-   `skip_specs: true` in `.openspec.yaml` so that it validates, for the owner to commit, and release
+   `skip_specs: true` in `.openspec.yaml` so it validates, for the owner to commit, and release
    the claim. Once that EPIC is archived, a new session on a new `feature/<id>` branch removes the
    line and goes on at step 6.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
