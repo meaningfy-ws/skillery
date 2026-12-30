@@ -93,8 +93,9 @@ through every 5.x release and no longer from 6.0.0. Two pull requests, in this o
    no `- **Assurance tier:** <tier>` line, add it; where the style is not `engineered` and there is no
    `- **Development style:** <style>` line, add that one. The new checks report a missing line.
 2. Once the first is merged, run `python3 scripts/quality/skillery_conf.py move` and correct each line
-   of `AGENTS.md` it names. In one pull request with the new scripts, `stage-check` fails: the older
-   guard of the base branch reports the profile as deleted.
+   of `AGENTS.md` it names. It also names each comment it leaves out: copy those worth keeping. In
+   one pull request with the new scripts, `stage-check` fails: the older guard of the base branch
+   reports the profile as deleted.
 
 ## 4. Verify
 

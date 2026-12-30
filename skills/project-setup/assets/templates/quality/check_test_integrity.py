@@ -287,12 +287,20 @@ def lowered_rows(before, after, registry, line):
     ]
 
 
+def tier_written(*texts):
+    """Whether each of these quality-profile.toml texts has a tier line."""
+    return all(toml_of(text, PROFILE).get("tier") is not None for text in texts)
+
+
 def profile_findings(old, new, registry):
-    """An edited quality-profile.toml; settings_findings has one that is added or deleted."""
+    """An edited quality-profile.toml; settings_findings has one that is added or deleted, or has no
+    tier on a side."""
     if old is None or new is None:
         return []
     if registry is None:
         raise Unreadable(f"MISSING: {REGISTRY}")
+    if not tier_written(old, new):
+        return []
 
     def line(row, over):
         return line_of(new, rf'"{row}"' if row in over else "^tier")
@@ -932,17 +940,21 @@ def tree_text(top, path):
 def compared_settings(top, mb, paths, registry):
     """{path: findings} of the settings of both sides, on one path so that no row is found twice: the
     new file when the branch changes it, else an old profile it adds or deletes, else the old style
-    file; profile_findings has an edited old profile. Empty when no tier applied at the merge base;
-    a registry the branch deletes is a finding of its own."""
+    file; profile_findings has an edited old profile with a tier on both sides. Empty when no tier
+    applied at the merge base, which held neither a registry nor a profile the branch edits; a
+    registry the branch deletes is a finding of its own."""
     names = (CONF, OLD_STYLE, PROFILE)
-    if not set(names) & set(paths) or registry is None or base_text(mb, REGISTRY) is None:
+    if not set(names) & set(paths) or registry is None:
         return {}
     before = [base_text(mb, name) for name in names]
     after = [tree_text(top, name) for name in names]
+    edited = before[2] != after[2] and before[2] is not None and after[2] not in (None, LINK_TEXT)
+    if base_text(mb, REGISTRY) is None and not edited:
+        return {}
     if CONF in paths and before[0] != after[0]:
         path = CONF
     elif PROFILE in paths and before[2] != after[2]:
-        if before[2] is not None and after[2] not in (None, LINK_TEXT):
+        if edited and tier_written(before[2], after[2]):
             return {}
         path = PROFILE
     elif OLD_STYLE in paths:
