@@ -321,6 +321,8 @@ here too.
 . In the `Makefile`, set `+QUALITY_VERSION+` to the newest skillery release, as the template's
 `Makefile.tmpl` has it in that release, and `+OPENSPEC_VERSION = 2.4.2+`,
 <<move-to-openspec-2-4-2,move to OpenSpec 2.4.2>>, and bring `AGENTS.md` up to the template.
+. If you have `development-style.toml`, which is no longer read from 6.0.0, follow link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml[the steps of the move to `skillery-conf.toml`]
+with `-a doc-only`, from a later 5.x release than 5.5.2. Done when that file is gone and `make check-style` passes.
 . Passed when `make check-bindings`, `make validate-spine`, `make check-specs` and
 `make build-docs` each succeed.
 
