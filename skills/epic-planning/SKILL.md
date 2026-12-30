@@ -16,13 +16,13 @@ metadata:
 Architecture and human intent become **shaped EPICs**, each deriving a gated **PLAN**. The mistake
 it corrects: a spec on silent assumptions, or a parallel `EPIC.md`/`PLAN.md` beside the spine. The
 artifacts are OpenSpec-native (the `meaningfy` schema): **EPIC ≡ `proposal.md`** (the Shape-Up work
-shape), **PLAN ≡ `design.md` + `tasks.md`** (the pair the gate scores).
+shape), **PLAN ≡ `design.md` + `tasks.md`**.
 
 ## Quick Start
 
 Seed: "the lint should flag a skill over 24 KB". Intake reads the seed and `tools/repo_lint`. One
 round settles the counted files and the exception list; the answers become `DEC-1`, `DEC-2` and a
-`RISK-1` (old skills fail at once), and the round goes to `inputs/`. `proposal.md`: appetite `SMALL`,
+`RISK-1`, and the round goes to `inputs/`. `proposal.md`: appetite `SMALL`,
 no-go "no auto-trimming". The PLAN is derived, attacked and gated: run 1, 8/10, one gap; the gap check
 finds it closed: pass, logged in `evidence/clarity-gate.md`.
 
@@ -38,7 +38,7 @@ seeds, or `phase=plan` from a shaped EPIC; write the `phase=plan` line again at 
 never in a file (form: `epic-delivery`).
 
 1. **Seed intake** (`/openspec-explore`). Read every seed and supporting input and list what you read.
-   Read `references/seed-intake.md` before you start eliciting: it adds the seed sources, the
+   Read `references/seed-intake.md` before eliciting: it adds the seed sources, the
    elicitation discipline, the layout of `inputs/` and the format of the Q&A record.
 2. **Elicit** (`/openspec-explore`). Ask *clarifying questions*, **one concern per question, together in
    rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC.
@@ -46,7 +46,7 @@ never in a file (form: `epic-delivery`).
    the interviews below too: list the known checks and invariants as taken, with no question on them,
    never "what is wrong or missing?"; beside each list ask one open question, in the same message, for
    what you do not know. Rounds are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
-   the cap open gaps become assumptions in the EPIC and no further round is sent.
+   the cap open gaps become assumptions in the EPIC.
    Ask, and confirm what you understood inside the next round, in the form of `live-conversation`,
    *A message that waits* included. Each question, also one returned to a caller, follows
    *A question that stands alone*. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
@@ -72,7 +72,7 @@ never in a file (form: `epic-delivery`).
    opens a draft pull request titled with `EPIC`. The PLAN joins it; the
    roadmap lead or the owner merges it once gated and marked ready by the owner. The owner merges a
    proposal whose PLAN waits (step 5).
-5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
+5. **EPIC readiness check.** Run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
    decisions). It fails a shape with no kind, a success measure lacking inputs,
    baseline or what must not be used to reach it, or a demo nobody can see. At `TINY`, skip this
@@ -83,9 +83,9 @@ never in a file (form: `epic-delivery`).
    the claim. Once that EPIC is archived, a new session on a new `feature/<id>` branch removes the
    line and goes on at step 6.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
-   From the shaped EPIC, produce the design half (algorithm, examples, error matrix, decisions
+   Produce the design half (algorithm, examples, error matrix, decisions
    with their traps, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown,
-   acceptance). Each PLAN cites its parent EPIC id; depth follows the appetite. For every test the
+   acceptance). Depth follows the appetite. For every test the
    PLAN moves or rewrites, it lists the lane that still runs it and what it still proves.
    **Spec deltas** (`changes/<id>/specs/`): at LARGE and above one subagent writes them
    (`guardrails`, *Subagent dispatch*), also on a re-shape; at TINY to MEDIUM you write them inline,
@@ -99,9 +99,12 @@ never in a file (form: `epic-delivery`).
    adjacent stages merge only when their lines stay within `small_stage.max_added_lines` of the
    workflow file and neither holds the riskiest task. While writing, run `openspec validate <id> --strict` and
    `make lint`; `make roadmap` after a `tasks.md` change; `make validate` once before pushing.
-   The design half also holds an `## Invariants` section, which the gate checks; no accepted gap
-   waives that item. Read `references/invariants.md` when you write it: it adds the six write-path
-   kinds, the test rule, the empty and unconfirmed cases and a worked example.
+   The design half also holds an `## Invariants` section, which no accepted gap waives. Read `references/invariants.md` when you write it: it adds the six write-path
+   kinds, the test rule, edge cases, an example.
+   **Architecture rows.** With `components.csv` in `architecture/`, read *Rows* (`architecture`,
+   `references/architecture-index-page.md`), then name under *Records touched* each component and
+   interface the change adds, changes or removes, with its row's id, or what writes or deletes the
+   row: a task, or an architecture change if this one is `development` (`make check-fit`).
 7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above the named
    agent `plan-attacker` attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it
    inline. Find the input, state or order of events that breaks it, the assumption that sinks it, and an existing implementation or abstraction it missed, or a missing `need:` or `Reuses:` line. Each counterexample becomes an error-matrix row, a `RISK-` entry or a PLAN fix.
@@ -109,7 +112,7 @@ never in a file (form: `epic-delivery`).
 8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by the named agent `gate-runner` at LARGE and
    above, inline at TINY to MEDIUM; the gap check always inline; when the developer asks for subagents,
    they attack, score and check at any appetite). At `TINY`, make one unscored pass over the checklist
-   instead of the scored run and the gap check (`clarity-gate`, *Scored once*). Score the `design.md`+`tasks.md`
+   instead of the scored run and the gap check. Score the `design.md`+`tasks.md`
    pair; the `.feature` scenarios are written before the gate, and nothing goes to implementation
    until it passes. Below 9: list the gaps and **revise the PLAN**,
    never patch code to dodge a gap, then run one gap check. `clarity-gate`, *Scored once*, holds it, a
@@ -129,7 +132,7 @@ questions; next: <phase>`, and never compact yourself.
 **History leaves the shaped files.** Banners, re-shape notes, superseded DECs and re-gate notes go to
 `evidence/decisions-log.md`.
 
-The navigator mod reads these phases from [`assets/workflows/epic-shaping.workflow.json`](assets/workflows/epic-shaping.workflow.json).
+The navigator mod reads these phases from [`epic-shaping.workflow.json`](assets/workflows/epic-shaping.workflow.json).
 
 Read `references/initiative.md` when the seeds need several EPICs: it adds the
 order, `Starts after:`, the shared branch and its checks.
@@ -158,8 +161,7 @@ The EPIC **freezes once shaped**:
 
 - **PLAN-level** (the breakdown is off, the bet holds) → **revise the PLAN**.
 - **EPIC-level** (the *bet itself* is invalid) → **re-shape the EPIC as a deliberate,
-  logged event**: rewrite the DEC in place and add a line to `evidence/decisions-log.md`, never a
-  silent edit.
+  logged event**: rewrite the DEC in place and add a line to `evidence/decisions-log.md`.
 
 ### What you do NOT do
 
@@ -179,8 +181,8 @@ The EPIC **freezes once shaped**:
 
 ## Boundary & Related Skills
 
-**Owns:** the **authoring** practice — seed intake, elicitation, EPIC shaping (= `proposal.md`), the
-EPIC readiness check, and PLAN derivation (= `design.md` + `tasks.md`).
+**Owns:** seed intake, elicitation, EPIC shaping, the
+EPIC readiness check, and PLAN derivation.
 **Delegates:** PLAN scoring → `clarity-gate`; delivery of the gated PLAN → `epic-delivery`; the
 living-spec lifecycle (archive, grooming) → `spec-stewardship`; Gherkin → `bdd-gherkin`; code →
 `cosmic-python`; prose →
