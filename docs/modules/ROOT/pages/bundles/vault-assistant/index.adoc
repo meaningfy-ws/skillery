@@ -13,6 +13,7 @@ The plugin alone does not work: it also needs its `vault` command and a reposito
 too. Check that you can open `meaningfy-ws/vaultsmith` and a repository of note kinds. If you cannot, go to
 <<without-access,Without access to vaultsmith>> and uninstall nothing yet.
 
+[#what-you-do]
 == What you do
 
 The switch was tested with skillery 5.6.0 and vaultsmith 0.3.0.
@@ -78,7 +79,7 @@ before the release.
 
 *Go on without them.*
 
-. Uninstall the bundle with the first command of <<_what_you_do,What you do>>.
+. Uninstall the bundle with the first command of <<what-you-do,What you do>>.
 . Keep your folder names: the rulebook reads `08 How to/` as before.
 . In the vault's `AGENTS.md`, delete the line that tells the agent to follow `vault-conventions` of the plugin
 `vault-assistant`, or replace it with your own rules for notes. Remove the other `vault-*` names there.

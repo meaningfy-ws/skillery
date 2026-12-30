@@ -42,6 +42,7 @@ a candidate rule. You answer "approve 1".
 
 If no vault is reachable, `load` says so once and the session carries on without your rules.
 
+[#where-your-rules-work]
 == Where your rules work
 
 |===
@@ -162,7 +163,7 @@ If Langfuse cannot be reached, the steward stops rather than guess which rules a
 
 | using and learning rules
 | `meaningfy-core` installed, and a vault: a folder of Markdown notes that holds `08 How to/`, or `How to/` and `Inbox/`
-| <<_where_your_rules_work,Where your rules work>>
+| <<where-your-rules-work,Where your rules work>>
 
 | rules in a code repository's session
 | `+MEANINGFY_VAULT+` set to your vault, on your machine only

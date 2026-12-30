@@ -151,7 +151,7 @@ carries the same contract as the agent.
 * *Claude Code from a scheduler* (cron, launchd): `+claude -p --agent meaningfy-sales:sales-agent "close day"+`, following the scheduler
 pattern of the `rule-steward` skill (`references/schedule.md`). Its `--allowedTools` list fits only that skill's report:
 write your own, with the Odoo and mail tools and the note folder this run needs. Every tool not on the list is refused. Start
-`claude` once by hand in that folder first and accept the trust question.
+`claude` once by hand in the folder where the scheduler starts it (the vault root) first and accept the trust question.
 
 == Your day and your week
 

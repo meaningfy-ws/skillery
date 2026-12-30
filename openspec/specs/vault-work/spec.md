@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/vault-work/spec.md sha256:c62db415e2a69f67f141a8a246098e8548118ddfed980ed2e3700c7bbb559a8a; edit the use case -->
+<!-- generated from architecture/use-cases/vault-work/spec.md sha256:03a3b10a9dd6356f9211316102fe2fcab21235df8335369537d7bac0808df66d; edit the use case -->
 # UC-W1 Vault work
 
 ## Purpose
@@ -6,8 +6,7 @@
 **Brief Description:**
 
 Vault work with a renamed structure ("not projects but works/tasks"); colleagues' local variations anchored in one shared spine. The `vault-*` skills named here are in the
-plugin `vaultsmith`, whose repository is private; skillery serves the owner's rules in the vault
-(`rulebook`, `rule-learner`, `rule-steward`).
+plugin `vaultsmith`, whose repository is private. The rule skills of skillery also work in a vault; they serve UC-W18.
 
 **Trigger:** the colleague opens a work session in the vault
 
@@ -34,18 +33,15 @@ ingestion pipeline that carries opted-in notes into the company memory.
 
 **Evidence:**
 
-- `tests/trigger_probes.yaml` and `tests/test_rulebook.py`: the three rule skills.
-- For the vault skills: kept in `vaultsmith`.
+- Kept in `vaultsmith`.
 
 **Feedback Loop:**
 
-A fault of a `vault-*` skill is fixed in `vaultsmith`; a fault of a rule skill comes back as a skillery
-issue through `skillery-feedback`.
+A fault of a `vault-*` skill is fixed in `vaultsmith`.
 
 **Slices:**
 
-1. The owner's rules in the vault: released (`rulebook`, `rule-learner`, `rule-steward`).
-2. The shared spine (setup, conventions, the work lifecycle, resume, capture, promote and tidy), its
+1. The shared spine (setup, conventions, the work lifecycle, resume, capture, promote and tidy), its
    structure and its local variations: served by `vaultsmith`, not by skillery.
 
 **Open Points:**

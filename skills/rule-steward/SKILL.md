@@ -105,7 +105,7 @@ schedule the review: it adds the run note's properties and the weekly cron and W
 | Stale | not confirmed for more than 90 days | confirm or retire |
 | Lint | any error or warning | the fix the finding names: merge duplicates, resolve a conflict with the owner, split an oversized activity |
 | Golden | a golden example fails `check` | fix the rule, or update the example |
-| Promote | the owner marks a rule as relevant to the company | draft a `kind: skill-change` note in `00 Inbox/proposed/` naming the skill it belongs in (when `vault-conventions` is not among your available skills, give the owner the note's text to file by hand) |
+| Promote | the owner marks a rule as relevant to the company | draft a `kind: skill-change` note in the candidates' folder of step 5, naming the skill it belongs in (when `vault-conventions` is not among your available skills, give the owner the note's text to file by hand) |
 
 "Cited" is self-reported by the agent, so it is weaker than "loaded" and "overridden".
 
