@@ -192,6 +192,9 @@ initiatives:
       - id: head-to-tail-flow
         summary: "One measured walk from a story to a built product, then fixes for the breaks it records: what carries over at a promotion, and architecture records current after each change. Planned."
         starts_after: [prototype-first-workflow, low-code-realisation]
+      - id: one-config-file
+        summary: "A repository's skillery settings in one file, `skillery-conf.toml`, written only when a setting differs from its default; one reader, the old files still read, one command to move them."
+        starts_after: []
   - id: catalogue-features
     title: Features the catalogue will add
     group: deferred-epics
