@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/negotiation-thinking-partner/spec.md sha256:4a8341e8efcf497a3da20a77bbc1148651216b13b0239384845702609cab68d0; edit the use case -->
+<!-- generated from architecture/use-cases/negotiation-thinking-partner/spec.md sha256:38de782624d548059252eb5ac6a89404b9e98d7c24954895978d704e16ec63f0; edit the use case -->
 # UC-W13 Negotiation thinking partner
 
 ## Purpose
@@ -23,14 +23,14 @@ Designing prices and limits (UC-W12), drafting the contract (UC-W16), business s
 
 **Artefacts:**
 
-- Planned: the negotiation brief (situation, chosen approach, questions, concessions, walk-away,
-  lesson), in the owner's private working space; read by the owner.
-- Planned: the `negotiation-partner` agent and a skill that states the frameworks in our own words,
-  with the source materials in the change's `inputs/` (`add-commercial-chain`).
+None is built, and none is planned in skillery:
+
+- The negotiation brief (situation, chosen approach, questions, concessions, walk-away, lesson), in
+  the owner's private working space; read by the owner.
+- The `negotiation-partner` agent and a skill that states the frameworks in our own words.
 
 **Evidence:**
 
-- Planned: Gherkin scenarios from past situations, told without names (`add-commercial-chain`).
 - Every framework idea in a brief names its author and is not quoted at length (checked by reading).
 
 **Feedback Loop:**
@@ -40,7 +40,7 @@ issue and ends as a change to the skill's guidance.
 
 **Slices:**
 
-1. A thinking partner for one situation: planned (`add-commercial-chain`).
+1. A thinking partner for one situation: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 

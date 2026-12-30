@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/proposals-and-formal-offers/spec.md sha256:2f853d1c023f7f5d1f587d5ad1127ce562b02c58df9290c53d9307e98f3703f4; edit the use case -->
+<!-- generated from architecture/use-cases/proposals-and-formal-offers/spec.md sha256:92988d5d665b421a1ebafd6e43bf9684896046d50c03b3c87d137158241a79e1; edit the use case -->
 # UC-W8 Proposals and formal offers
 
 ## Purpose
@@ -24,7 +24,7 @@ drafting (UC-W16) and sending anything to the client.
 
 - The proposal draft (Markdown) or the proposal email text, in the caller's working folder.
 - The open-questions list with recommended answers.
-- Planned: the company-style PDF rendered from the draft (`add-commercial-chain`).
+- Not built, and not planned in skillery: the company-style PDF rendered from the draft.
 
 **Evidence:**
 
@@ -42,7 +42,7 @@ file. Accepted proposals are kept as examples for the PDF template slice.
 1. Draft a proposal or email from stated requirements: served by `vaultsmith`, not by skillery
    (`proposal-writer`, `proposal-writing`, `estimation`).
 2. Decision Phase offers: served by `vaultsmith`, not by skillery (`decision-package`).
-3. The company-style PDF: planned (`add-commercial-chain`).
+3. The company-style PDF: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 

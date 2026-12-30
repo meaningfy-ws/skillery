@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/sales-assistant/spec.md sha256:a7eed78a4c4880f63ddd073fc2c953bd22a25b7324449be88afb9957ce71739b; edit the use case -->
+<!-- generated from architecture/use-cases/sales-assistant/spec.md sha256:a8184db3fc2a3106161cbf539c98ba93fbd6f80119c31a2b18169a976b1c6baa; edit the use case -->
 # UC-W7 Sales assistant
 
 ## Purpose
@@ -20,8 +20,8 @@ Sales assistant: groom the CRM, keep accounts, write customised emails in a pred
 **Out of Scope:**
 
 Deciding whether a new lead or partnership deserves attention (UC-W9), qualifying a prospect in a
-conversation (UC-W10), writing proposals (UC-W8), producing sales materials such as brochures and
-case studies (a separate project), and server deployment of the agent (a named follow-up).
+conversation (UC-W10), writing proposals (UC-W8), and producing sales materials such as brochures and
+case studies (a separate project).
 
 **Artefacts:**
 
@@ -50,7 +50,7 @@ correction that repeats is fixed in `vaultsmith`.
    tasks): served by `vaultsmith`, not by skillery.
 2. The interactive mode (account review and email drafting on request; `sales-agent` in a human
    session): served by `vaultsmith`, not by skillery.
-3. Server deployment (OpenClaw): planned as a named follow-up of `add-sales-bundle`, no change yet.
+3. Server deployment (OpenClaw): not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 

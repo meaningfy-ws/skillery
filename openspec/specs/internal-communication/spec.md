@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/internal-communication/spec.md sha256:348b6f40dd67489a3ca2576340ebfe72cfae8fda31bd3c82407b654bfaa820a5; edit the use case -->
+<!-- generated from architecture/use-cases/internal-communication/spec.md sha256:cc99775fb17be7eb778a26640b480962808e76acb091817df5ceb4afb47e9128; edit the use case -->
 # UC-W15 Internal communication
 
 ## Purpose
@@ -22,15 +22,14 @@ handbook, and personal messages to one employee.
 
 **Artefacts:**
 
-- Planned: the briefing and message drafts, and the channel they are sent through
-  (`add-business-partners`).
+- Not built, and not planned in skillery: the `internal-comms` agent, the briefing and message drafts,
+  and the channel they are sent through.
 - Planned: the internal-message channel profile, today a placeholder at
   `skills/meaningfy-voice/references/channels/internal-message.md` (`add-content-creation`).
 
 **Evidence:**
 
 - `tests/trigger_probes.yaml`: the `executive-communication` probes.
-- Planned: `tests/features/agents/internal-comms.feature` (`add-business-partners`).
 
 **Feedback Loop:**
 
@@ -39,10 +38,11 @@ rule in the internal-message profile or the agent's procedure.
 
 **Slices:**
 
-1. Structure and voice for a message the owner writes: released (`executive-communication` in
-   `meaningfy-consulting`, `meaningfy-voice` in `meaningfy-core`).
+1. Structure and voice for a message the owner writes: released (`executive-communication` and
+   `meaningfy-voice` in `meaningfy-core`).
 2. The internal-message voice profile: planned (`add-content-creation`).
-3. Gathering from Odoo and the handbook, and scheduled drafts: planned (`add-business-partners`).
+3. Gathering from Odoo and the handbook, and scheduled drafts: not planned in skillery; it belongs to
+   `vaultsmith`.
 
 **Open Points:**
 
