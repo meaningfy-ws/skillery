@@ -64,7 +64,7 @@ from the style's default and an `archetype` that is `library`, beside `[[overrid
 - **THEN** the scaffold exits 2 naming both tiers and writes nothing
 
 #### Scenario: The default tier of a set-up repository wins too
-- **WHEN** the target has the registry and no settings file, and the scaffold runs with `--assurance critical`
+- **WHEN** the target has the registry and no settings file, its `AGENTS.md` does not name `critical`, and the scaffold runs with `--assurance critical`
 - **THEN** the scaffold exits 2 naming `standard` and `critical` and writes nothing
 
 #### Scenario: doc-only and minimal get no profile

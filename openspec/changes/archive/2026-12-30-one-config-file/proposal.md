@@ -108,7 +108,7 @@ As delivered, 2026-12-30.
 | EPIC and PLAN | shaped and gated; the questions taken by recommendation | #1190 |
 | One reader for three checks, the status script and the scaffold; the guard's own copy | as planned; the scaffold reads through it since stage 2. The reader also stops on a setting written inside a gate or override table (DD-5) | #1192, #1193 |
 | The fallback for the old files, and the command `move` | as planned; `move` also refuses a new file that is a link and any table it would leave out (DD-4), and names each comment it leaves out (DD-25) | #1192, #1195 |
-| The check of the style and tier lines of `AGENTS.md` | as planned; the scaffold also stops when `AGENTS.md` names a value that no settings file records (DD-13, DD-19) | #1192, #1193 |
+| The check of the style and tier lines of `AGENTS.md` | as planned; the scaffold also stops when `AGENTS.md` names a value that no settings file records and no flag gives (DD-13, DD-16, DD-19) | #1192, #1193 |
 | The guard compares the settings of both sides | as planned; an old profile that loses its tier is a finding, not exit 2 (DD-25) | #1192, #1195 |
 | A settings file only for what differs; the two templates go | as planned; `init` also keeps a decision id given with `engineered` (DD-15) | #1193 |
 | The texts that name the files | as planned, and in the docs stage the way from the upgrade page to the move | #1193, #1196 |
@@ -117,4 +117,4 @@ As delivered, 2026-12-30.
 
 Not got: no real repository has been moved, which is its owner's to do, and no release is out, so
 `make check-setup` in a repository scaffolded from unreleased code still expects the two old files.
-The findings left open are in issue #1191.
+The scaffold's stop on a lost setting has tests but no scenario in `openspec/specs/`. The findings left open are in issue #1191.

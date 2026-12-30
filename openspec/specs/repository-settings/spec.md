@@ -22,8 +22,9 @@ stop, exit 2, on a top-level key of that file it does not know.
 ### Requirement: A setting is written only when it differs from its default
 An absent `style` SHALL read as `engineered`, an absent `tier` as the default tier of the style, an
 absent `archetype` as `product`. The scaffold SHALL write a key only when its value differs from
-that default, and SHALL write no file when nothing differs. A written default SHALL be read without
-a finding.
+that default, and SHALL write no file when nothing differs and no decision id is given; a decision id
+given with `engineered` SHALL be kept in a `setup` entry. A written default SHALL be read without a
+finding.
 
 #### Scenario: A default scaffold
 - **WHEN** a product is scaffolded with no `--style` and no `--assurance`
