@@ -272,8 +272,8 @@ An *agent* is an LLM given specific instructions plus access to data and tools, 
 guardrails*. Meaningfy agents are _thin wrappers_: role + model tier + scoped tools + a skill
 list; the knowledge lives in skills.
 
-The model tier matches cost and capability to the role: a larger model for shaping, planning and other
-high-judgement work, a smaller one for implementation, docs and summaries. The model of each role is in
+The model tier matches cost and capability to the role: a larger model for shaping, planning, leading,
+reviewing and other high-judgement work, a smaller one for implementation and lookups. The model of each role is in
 xref:development/agent-roles.adoc[`agent-roles.adoc`].
 
 '''

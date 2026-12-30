@@ -56,12 +56,10 @@ never among your available skills. If `vault-conventions` is listed there, which
 from, these four are installed too: when the goal needs one, tell the person to type it, for example
 `/vault-tidy`, and do not offer to install the vault skills.
 
-If `vault-conventions` is not among your available skills, the vault skills are not installed: they
-ship in the plugin `vaultsmith`, which needs `meaningfy-core` from the marketplace
-`meaningfy-ws/skillery#releases`. Offer its install
-(`/plugin marketplace add meaningfy-ws/vaultsmith#main`, then
-`/plugin install vaultsmith@vaultsmith`); if the person declines or cannot reach the plugin, go on
-without it and say what is lost: routing for a vault goal.
+If the goal needs a vault skill and `vault-conventions` is not among your available skills, the vault
+skills are not installed: they ship in the bundle `vault-assistant`. Offer its install
+(`/plugin install vault-assistant@meaningfy-skillery`); if the person declines, go on without it and
+say what is lost: routing for a vault goal.
 
 ## Overrides
 

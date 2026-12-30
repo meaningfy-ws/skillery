@@ -19,10 +19,6 @@ Cold re-writes (cache expired, 379 events, 22.2M tokens): idle gaps about 47 %, 
 |===
 | Lever | Setting | Measured effect
 
-| Model
-| `+"model": "<model of role lead>"+` (xref:development/agent-roles.adoc[`agent-roles.adoc`]) in `+~/.claude/settings.json+`
-| Opus main threads were 75 % of use; effect on real sessions not yet re-measured
-
 | Compact window
 | `+CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000+` (env)
 | Caps context growth; effect to re-measure
@@ -85,4 +81,4 @@ instruction split, restore the copy and delete `+~/.claude/rules/git-and-spine.m
 
 Which skillery agents can drop the project instructions without losing behaviour (the measurement
 used a scratch agent, not a shipped one); the cost of a scoped rule once loaded; whether the 100k
-window and Sonnet lower real-session consumption. Re-measure in a week with `+evidence/token_anatomy.py+`.
+window lowers real-session consumption. Re-measure in a week with `+evidence/token_anatomy.py+`.

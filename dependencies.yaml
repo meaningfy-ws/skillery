@@ -55,12 +55,12 @@
 - name: vaultsmith
   optional: true
   kind: plugin
-  summary: the nine `vault-*` skills; its repository is private; loads only with `meaningfy-core` from the marketplace `meaningfy-ws/skillery#releases`
+  summary: the later home of the nine `vault-*` skills, which cannot replace them yet; its repository is private; besides the plugin it needs its `vault` command and a source of note kinds
   source: meaningfy-ws/vaultsmith
   pin: v0.1.0
   provenance: Meaningfy
-  used_by: '`rulebook`, `rule-learner`, `rule-steward`, `meaningfy-voice`, `skill-orchestration`, `sales-operations`, `sales-pipeline-custody`, `sales-qualification`'
-  claude_install: '`/plugin marketplace add meaningfy-ws/vaultsmith#main` + `/plugin install vaultsmith@vaultsmith`'
+  used_by: nothing yet; it is to replace the bundle `vault-assistant`
+  claude_install: 'not yet: keep the bundle `vault-assistant`'
 - name: code-review
   optional: true
   kind: plugin

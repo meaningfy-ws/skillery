@@ -91,7 +91,7 @@ already exists; this skill is the map.
     coordinator passes the model of the role nearest the task's shape: `explorer` for a lookup or a
     search, `builder` for a mechanical edit or a well-specified task, `reviewer-single` for one
     lens, `reviewer-merged` for design, judgement, unclear scope, or a second read where a miss is
-    costly. When unsure, take the next model up. When a cheaper model's report fails the check,
+    costly. When unsure, take the next model up that the inventory lists. When a cheaper model's report fails the check,
     re-run one model up, not patch its output. `model_rank` orders the models from cheapest.
     `assets/role-inventory.json` alone states models: per role, and in `runs` for other work.
     Everything else names the role.
