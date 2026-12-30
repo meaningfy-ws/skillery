@@ -1,6 +1,6 @@
 {
   "name": "meaningfy-core",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "description": "Cross-cutting basics everyone installs: technical, explanatory and executive writing, the Meaningfy voice, the git and pull-request workflow, guardrails for agents, talking with a person in a session, your own rules for agents, working from a repository of house material, test strategy, test-first development, systematic debugging, verification before completion, reporting a problem to skillery, and finding which skill serves a goal",
   "author": {
     "name": "Meaningfy"

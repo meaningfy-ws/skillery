@@ -495,7 +495,7 @@
     ]
   },
   "openspec_version": "2.4.2",
-  "quality_version": "v6.0.0",
+  "quality_version": "v6.0.1",
   "scripts": {
     "scripts/quality/artefact_checks.py": "68dd86cfee73d0f0ac9cfa5d044e9ece73dec79c1bc8194b34c6f64d37812368",
     "scripts/quality/assurance-limits.tsv": "96747ebddfd449a576e4a2fa0f5000d437ebef7a2a9c4da1f46dabcea98e7fbd",
@@ -529,5 +529,5 @@
     "scripts/quality/tools.sha256": "5f014255afeb3555dd7fee703c801475e5cfaebe5df5d4777dbe9bdad406e1cb"
   },
   "template_version": "3.1.0",
-  "version": "6.0.0"
+  "version": "6.0.1"
 }
