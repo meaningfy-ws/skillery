@@ -94,7 +94,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   2. Call `init` where the two templates were rendered; name `skillery-conf.toml` in the two `AGENTS.md` lines (`scaffold.sh` lines 228 and 234), match only the prefix `- **Assurance tier:** <tier>` in the warning of line 734, with a failing test that a kept line naming the old file gets no warning, and name the new file in the assertion of `T/test_development_style.py` line 187; correct each existing test that expects an old file to expect the settings of D-2. Such a test still proves the style or the tier the scaffold recorded.
   Reuses: `skillery_conf.py init`. Impact: as 2.2.
   Keep: the decision id rule for a lighter style on Critical. Done when: `pytest tests/test_project_setup_templates.py tests/test_development_style.py tests/test_setup_manifest.py` passes.
-- [ ] 2.4 Delete the two old templates and correct the Makefile's help texts · D-7 · small 3
+- [x] 2.4 Delete the two old templates and correct the Makefile's help texts · D-7 · small 3
   Files: `skills/project-setup/assets/templates/root/development-style.toml.tmpl`, `skills/project-setup/assets/templates/root/quality-profile.toml.tmpl`, `skills/project-setup/assets/templates/root/Makefile.tmpl`
   Steps: delete both templates; in the `##` help texts that name an old file, name `skillery-conf.toml`.
   Reuses: none. Keep: every recipe line. Done when: `pytest tests/test_project_setup_templates.py` passes and a search of `skills/project-setup/assets/templates/root` for the two old names finds nothing.

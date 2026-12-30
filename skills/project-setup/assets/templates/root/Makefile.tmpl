@@ -200,7 +200,7 @@ check-architecture: ## Check architecture constraints with import-linter
 	@ python3 scripts/quality/check_contracts.py $(REPO_ROOT)/.importlinter
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Architecture checks passed$(END_BUILD_PRINT)"
 
-check-port-contracts: ## Check each port has a shared contract suite (quality-profile.toml)
+check-port-contracts: ## Check each port has a shared contract suite (skillery-conf.toml)
 	@ python3 scripts/quality/check_port_contracts.py $(PACKAGE_NAME) $(TEST_PATH)
 
 # A gate prints its result: one summary line, the failures, and coverage.xml (no coverage table;
@@ -429,7 +429,7 @@ check-models: ## Check that $(MODEL_DIR)/generated/ is what the generators give 
 
 .PHONY: check-profile
 
-check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (quality-profile.toml)
+check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (skillery-conf.toml)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the quality profile$(END_BUILD_PRINT)"
 	@ python3 scripts/quality/check_profile.py
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The profile is honoured$(END_BUILD_PRINT)"
@@ -456,7 +456,7 @@ reindex: ## Re-index the code for GitNexus (the lead runs it at stage start and 
 .PHONY: check-style check-quality check-all ci-quick ci-full
 
 # A prerequisite of check-all, not a row of CHECKS: no tier switches it off.
-check-style: ## Check the development style record (development-style.toml)
+check-style: ## Check the development style record (skillery-conf.toml)
 	@ python3 scripts/quality/check_style.py
 
 check-quality: lint typecheck check-architecture check-bindings check-semgrep check-layout check-makefile ## Static checks: lint, types, architecture, bindings, Semgrep, layout, Makefile
@@ -471,7 +471,7 @@ check-quality: lint typecheck check-architecture check-bindings check-semgrep ch
 CHECKS = <<CHECKS>>
 ADVISORY = <<ADVISORY>>
 
-check-all: check-style ## Full local gate: CHECKS block, ADVISORY reports (quality-profile.toml); JOBS=n to change; put its result line in the PR body
+check-all: check-style ## Full local gate: CHECKS block, ADVISORY reports (skillery-conf.toml); JOBS=n to change; put its result line in the PR body
 	@ $(MAKE) -k -O -j$(JOBS) $(CHECKS)
 	@ $(if $(strip $(ADVISORY)),$(MAKE) -k -O -j$(JOBS) $(ADVISORY) || echo "$(ICON_WARNING) advisory checks failed: $(ADVISORY) (not blocking)")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
