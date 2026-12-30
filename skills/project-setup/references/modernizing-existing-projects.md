@@ -95,6 +95,9 @@ through every 5.x release and no longer from 6.0.0. Two pull requests, in this o
      settings file records. Otherwise the run adds a product's files. Repeat the flags the
      repository was scaffolded with, such as `--no-docs`, `--no-infra` or `--no-ci`, or the run adds
      what they left out.
+   - Replace `scripts/quality/setup-rubric.tsv` with the one of the skill `assurance-profile`
+     (`assets/setup-rubric.tsv`), and set `QUALITY_VERSION` in the `Makefile` to the release of
+     skillery that the new files come from, for example `v5.6.0`.
    - `check-integrity` reports "gate config changed" for each new or changed file under
      `scripts/quality/`, until a commit message of the branch holds one line per file with a decision
      id (`DEC-n`, `D-n` or `ADR-n`) and the file's whole path, for example

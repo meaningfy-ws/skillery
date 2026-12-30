@@ -22,10 +22,6 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `lint_skills` in `tools/repo_lint/skills.py` (#690): another repository runs skillery's skill checks on its own
   skills folder, from a release it pins. The page `callable-skill-lint.adoc` gives the arguments, the result and
   what it does not cover.
-- The plugin `vaultsmith`, whose repository is private, is an optional external dependency of `rulebook`,
-  `rule-learner`, `rule-steward`, `meaningfy-voice`, `skill-orchestration`, `sales-operations`,
-  `sales-pipeline-custody` and `sales-qualification`
-  ([external dependencies](docs/modules/ROOT/pages/development/external-dependencies.adoc)).
 - The page `standing-bot.adoc` (#1199): how to make an installed agent a standing bot in Orca, with `ops-watch`
   as the example. `orca-bot-new-project.adoc` links to it and keeps what is specific to delivery.
 
@@ -33,12 +29,17 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - `project-setup`: the settings of a scaffolded repository are in one file, `skillery-conf.toml`, which replaces
   `development-style.toml` and `quality-profile.toml`. An absent key means its default, and the scaffold writes the
-  file only for what differs from a default. The old files are read through every 5.x release; from 6.0.0 an old
-  file without the new one stops the checks. `skillery_conf.py move` writes the new file and deletes the old ones,
-  naming each comment it leaves out, in a pull request of its own after the newer scripts are merged
-  (`references/modernizing-existing-projects.md`). The checks now hold `AGENTS.md` to the settings: a repository
-  whose tier is not its style's default and has no tier line there, or whose style is lighter than `engineered` and
-  has no style line there, gets one new finding per missing line when it takes the new scripts.
+  file only for what differs from a default.
+  - *An existing repository has nothing to do now:* the old files are read through every 5.x release. From 6.0.0 an
+    old file without the new one stops the checks, so move before you take 6.0.0.
+  - *To move*, make two pull requests, one after the other. The first brings in the newer scripts of
+    `scripts/quality/`. The second runs `python3 scripts/quality/skillery_conf.py move`, which writes the new file,
+    deletes the old ones and names each comment it leaves out and each line of `AGENTS.md` to correct. When every
+    setting is a default, it writes no new file: that is correct. The exact steps are in
+    [*Moving to `skillery-conf.toml`*](skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml).
+  - *With the newer scripts*, `make check-profile` and `make check-style` also compare `AGENTS.md` with the settings.
+    They report a missing tier line when the tier is not the default of the style, and a missing style line when the
+    style is not `engineered`: add the line they name.
 - `project-setup`: the scaffolded `LICENSE` is now the official Apache 2.0 text, word for word; the earlier template
   altered it. The copyright line moved to the licence section of the scaffolded `README.md`. A scaffold run with
   `--skip-existing` keeps an existing `LICENSE`, so an existing project replaces it by hand
@@ -49,8 +50,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   repository, without the job `artefacts`; pass the new `--public` to keep that job. An existing private project
   deletes the job `artefacts` and every test job from its workflows, following *CI of a private repository* in
   `references/modernizing-existing-projects.md`. The other skills that put tests on CI now point to the rule.
-- Five skills say what to do when a vault skill is missing, and name the plugin `vaultsmith` as its home;
-  `epic-planning` no longer cites `vault-conventions`.
+- `rulebook`, `rule-learner`, `rule-steward`, `meaningfy-voice` and `skill-orchestration`: when a vault skill they
+  need is not installed, they say so and offer to install the bundle `vault-assistant`. `epic-planning` no longer
+  cites `vault-conventions`.
 - `conceptual-modelling` (#386): in a UML model, a class is linked to a controlled list by a dependency with the
   property as its target role name, not by an attribute typed by the enumeration, as in the SEMIC style guide. An attribute typed
   `Code` or `skos:Concept` stays for a list the model leaves open on purpose.
@@ -59,9 +61,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Deprecated
 
-- The bundle `vault-assistant`: its nine skills move to the plugin `vaultsmith`, whose repository is private, and the
-  bundle leaves in a major release, not before vaultsmith 0.2.0. Until then there is nothing to do
-  ([what to do at the removal](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc)).
+- The bundle `vault-assistant`: keep using it for now and do not switch yet. The plugin `vaultsmith`, whose
+  repository is private, is to replace it, but cannot do so yet: besides the plugin it needs its `vault` command and
+  a source of note kinds, and some kinds of notes are still missing there. The bundle leaves in a major version, once
+  the switch works ([details](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc)).
 - The bundle `meaningfy-legal`: its skill `contract-practice` and its agent `lawyer` live in the contract repository
   `meaningfy-ws/legal-agreements`, which is private, and the bundle leaves in the next major version. Until then it
   goes on working as it is. If you work on contracts in that repository, you need nothing from the bundle and
@@ -70,7 +73,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
-- `epic-planning`, `epic-delivery` (#1168): in a repository whose `development-style.toml` says `low-code`, both
+- `epic-planning`, `epic-delivery` (#1168): in a repository whose development style is `low-code`, both
   say that the EPIC method does not apply and follow `development-style`, which gives a change on the platform to
   `platform-realisation`. To keep the EPIC method in such a repository, record the owner's decision in its
   `AGENTS.md`. `development-style`: the decision of a `harden` names the parts and the checks it adds; any other
