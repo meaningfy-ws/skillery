@@ -344,7 +344,7 @@ check-bindings: ## Check that CLAUDE.md carries no GitNexus block and AGENTS.md 
 
 check-integrity: ## Check that no test, scenario, contract or gate was weakened without a decision
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking test integrity$(END_BUILD_PRINT)"
-	@ python3 scripts/quality/check_test_integrity.py $(BASE)$(if $(filter -%,$(BASE)),$(error BASE names a branch or commit, not an option: $(BASE)))
+	@ python3 scripts/quality/check_test_integrity.py $(patsubst %,'%',$(subst ','\'',$(BASE)))$(if $(filter -%,$(BASE)),$(error BASE names a branch or commit, not an option: $(BASE)))
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
 
 .PHONY: check-records page-read records-rdf
