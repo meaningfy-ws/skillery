@@ -19,10 +19,6 @@ Cold re-writes (cache expired, 379 events, 22.2M tokens): idle gaps about 47 %, 
 |===
 | Lever | Setting | Measured effect
 
-| Model
-| `+"model": "<model of role lead>"+` (xref:development/agent-roles.adoc[`agent-roles.adoc`]) in `+~/.claude/settings.json+`
-| No saving since 5.6: the owner put the role `lead` on Opus on 2026-12-30. Opus main threads were 75 % of use
-
 | Compact window
 | `+CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000+` (env)
 | Caps context growth; effect to re-measure

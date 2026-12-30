@@ -32,12 +32,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   The new `concept-classification` asks `sonnet` by default and `opus` for the second look; `--model` and
   `--second-look-model` name another. The pinned Sonnet is `claude-sonnet-5-6`. The schemas still accept all four
   names, so no other repository has to change.
-- **Reviews and lead sessions now cost more:** they run on Opus instead of Sonnet. This covers the seven agents that
+- **Reviews and lead sessions now cost more:** these agents now run on Opus instead of Sonnet. They are the seven that
   lead a session (`team-lead`, `release-manager`, `system-architect`, `conceptual-modeller`, `devops-engineer`,
-  `technical-writer`, `lawyer`), the reviewers (`code-reviewer`, `infra-reviewer`, `verifier`, `adversarial-reader`),
-  the opponents of a plan (`plan-attacker`, `gate-runner`) and the gap check. The roadmap lead does too: the default
-  of `lead-automation.py --model` is now `claude-opus-5-6`; an automation you have already created keeps its model.
-  Builders, lookups, `ops-watch`, `proposal-writer` and `sales-agent` stay on Sonnet.
+  `technical-writer`, `lawyer`), the reviewers (`code-reviewer`, `infra-reviewer`, `verifier`, `adversarial-reader`)
+  and the opponents of a plan (`plan-attacker`, `gate-runner`). A review that joins several lenses ran on Opus before.
+  The default of `lead-automation.py --model` is now `claude-opus-5-6`; an automation you have already created keeps
+  its model. Builders, lookups, `ops-watch`, `proposal-writer` and `sales-agent` stay on Sonnet.
+  In a session that itself runs on Sonnet, all of these agents still start by name. But the navigator refuses a
+  `general-purpose` helper that is asked for Opus, which now includes one for a single review lens: use
+  `code-reviewer` by name, or run the session on Opus.
 - One file states which model does what: `role-inventory.json`, shown on the page
   [Agent roles](docs/modules/ROOT/pages/development/agent-roles.adoc). Skills, workflows, templates and pages name the
   role instead, and a phase of a default workflow no longer carries `model`. `make bundles` writes the copies that an

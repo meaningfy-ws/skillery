@@ -1,7 +1,8 @@
 """Text invariants of lead-economy (openspec/changes/lead-economy, design.md Invariants, T-1).
 
 INV-1: the compaction number is written only in guardrails' session-thresholds.json. INV-2: the
-planner role runs above the lead role, and each agent of the two matches its role (rule P-0022).
+roles that plan, lead or judge run above the builder, and each planner and lead agent matches its
+role (rule P-0022).
 INV-3: guardrails section 5 owns the lead's model rule; epic-delivery only points to it. The
 handover Prompt names the role whose model to start on.
 """
@@ -54,9 +55,16 @@ def test_who_plans_leads_or_judges_runs_above_the_builder_and_each_agent_on_its_
     roles = json.loads(INVENTORY.read_text(encoding="utf-8"))["roles"]
     rank = json.loads(THRESHOLDS.read_text(encoding="utf-8"))["model_rank"]
     judging = (
-        "planner lead reviewer-single reviewer-merged verifier cold-reader attacker gate-reader"
-        " gap-check"
-    ).split()
+        "planner",
+        "lead",
+        "reviewer-single",
+        "reviewer-merged",
+        "verifier",
+        "cold-reader",
+        "attacker",
+        "gate-reader",
+        "gap-check",
+    )
     builder = rank.index(roles["builder"]["model"])
     low = [role for role in judging if rank.index(roles[role]["model"]) <= builder]
     assert not low, f"roles that judge, not above the builder: {low}"
