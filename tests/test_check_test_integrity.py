@@ -1388,6 +1388,33 @@ SETTINGS_CASES = {
         [],
         [f"{OLD_PROFILE}:{TO_SCRIPT}"],
     ),
+    "old-profile-loses-its-default-tier": (
+        {OLD_PROFILE: 'archetype = "product"\ntier = "standard"\n'},
+        {OLD_PROFILE: 'archetype = "product"\n'},
+        [],
+        [],
+    ),
+    "old-profile-loses-a-critical-tier": (
+        {OLD_PROFILE: 'archetype = "product"\ntier = "critical"\n'},
+        {OLD_PROFILE: 'archetype = "product"\n'},
+        [],
+        [
+            f"{OLD_PROFILE}:1: level lowered: r1 enforced -> advisory: {NO}",
+            f"{OLD_PROFILE}:1: level lowered: r2 enforced -> off: {NO}",
+        ],
+    ),
+    "old-profile-gains-a-lower-tier": (
+        {OLD_PROFILE: 'archetype = "product"\n'},
+        {OLD_PROFILE: 'tier = "script"\n'},
+        [],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+    "old-profile-with-no-tier-gains-an-override": (
+        {OLD_PROFILE: 'archetype = "product"\n'},
+        {OLD_PROFILE: '# no tier\n[[override]]\ncheck = "r1"\nlevel = "off"\n'},
+        [],
+        [f"{OLD_PROFILE}:2: level lowered: r1 advisory -> off: {NO}"],
+    ),
     "old-profile-deleted-beside-a-lighter-style": (
         {OLD_STYLE: LOW_CODE, OLD_PROFILE: profile("standard")},
         {},
@@ -1465,10 +1492,19 @@ def test_settings_of_both_sides_are_compared(tmp_path, base, edits, remove, line
     assert run(tmp_path, "develop") == (1 if lines else 0, lines, "")
 
 
-def test_an_old_profile_that_loses_its_tier_beside_a_lighter_style_exits_2(tmp_path):
+def test_an_old_profile_that_loses_its_tier_beside_a_lighter_style_is_a_finding(tmp_path):
     make_repo(tmp_path, {**TIERED, OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")})
     commit(tmp_path, "no tier", {OLD_STYLE: LOW_CODE, OLD_PROFILE: 'archetype = "product"\n'})
-    assert run(tmp_path, "develop") == (2, [], f"{OLD_PROFILE}: cannot parse\n")
+    assert run(tmp_path, "develop") == (1, [f"{OLD_PROFILE}:{TO_SCRIPT}"], "")
+
+
+def test_an_old_profile_that_loses_its_tier_as_the_registry_arrives_is_a_finding(tmp_path):
+    make_repo(tmp_path, {STYLES_PATH: STYLES, OLD_PROFILE: profile("critical")})
+    edits = {REGISTRY_PATH: TIERED[REGISTRY_PATH], OLD_PROFILE: 'archetype = "product"\n'}
+    commit(tmp_path, "no tier", edits)
+    code, out, _err = run(tmp_path, "develop")
+    assert code == 1
+    assert f"{OLD_PROFILE}:1: level lowered: r1 enforced -> advisory: {NO}" in out
 
 
 def test_a_first_scaffold_lowers_nothing(tmp_path):

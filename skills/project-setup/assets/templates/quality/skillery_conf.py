@@ -11,7 +11,7 @@ file, mean the default. While that file is absent, development-style.toml and qu
 are read instead (until 6.0.0). `show` prints six `key=value` lines: found, style, tier and
 archetype as written (empty when absent), decided and overrides.
 `move` writes skillery-conf.toml from the two old files, proves that it reads the same and only then
-deletes them; run again after an interruption, it finishes.
+deletes them, naming each comment it leaves out; run again after an interruption, it finishes.
 `init` is the scaffold's: it writes the keys that differ from their default, and a `setup` entry for a
 style that is not the default or has a decision; no file when there is neither, and never over a
 settings file.
@@ -49,6 +49,7 @@ OVERRIDE_HEADER = re.compile(r"\s*\[\[\s*override\s*\]\]")
 NAME = re.compile(r"[\w-]+")
 STYLE_FIELDS = 3
 TABLE_HEADER = re.compile(r"^[ \t]*\[", re.MULTILINE)
+COMMENT = "#"
 HEAD = "# The skillery settings of this repository; an absent key means its default.\n"
 # The text that shows a check script can work with the new file.
 MOVE_NEEDS = {
@@ -96,7 +97,7 @@ def table_of(text, name):
     """The TOML table of a text, empty for an absent file."""
     try:
         return tomllib.loads(text or "")
-    except tomllib.TOMLDecodeError as error:
+    except (ValueError, RecursionError) as error:  # malformed, a huge integer, deep nesting
         raise UnreadableError(f"{name}: cannot read: {error}") from error
 
 
@@ -322,7 +323,8 @@ def delete(path):
 
 
 def move(root):
-    """Move the old files into the new one; yields a line per file written or deleted."""
+    """Move the old files into the new one; yields a line per file written or deleted, and per
+    comment left out."""
     root = Path(root)
     old_style = read_optional(root / OLD_STYLE, newline="")
     old_profile = read_optional(root / OLD_PROFILE, newline="")
@@ -347,11 +349,19 @@ def move(root):
             yield f"written: {CONF}"
     prove_written(root, old, styles, interrupted)
     texts = {OLD_STYLE: old_style, OLD_PROFILE: old_profile}
+    carried = (read_optional(root / CONF) or "").splitlines()
+    comments = [
+        f"{name}:{number}: comment not moved: {line.strip()}"
+        for name in old.files
+        for number, line in enumerate(texts[name].splitlines(), start=1)
+        if COMMENT in line and line not in carried
+    ]
     for name in old.files:
         refuse_changed(root, texts)  # both before the first delete, the second again before its own
         delete(root / name)
         del texts[name]
         yield f"deleted: {name}"
+    yield from comments
     for number, line in enumerate(agents, start=1):
         if OLD_STYLE in line or OLD_PROFILE in line:
             yield f"AGENTS.md:{number}: name {CONF} here: {line.strip()}"

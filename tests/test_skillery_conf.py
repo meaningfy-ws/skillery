@@ -259,6 +259,14 @@ def test_show_stops_on_a_value_its_line_cannot_hold(tmp_path, value):
     assert_stopped(show(tmp_path), f"{NEW}: style: ")
 
 
+@pytest.mark.parametrize(
+    "value", ["9" * 5000, "[" * 50_000 + "]" * 50_000], ids=["huge-integer", "deep-nesting"]
+)
+def test_a_value_the_parser_gives_up_on_stops(tmp_path, value):
+    (tmp_path / NEW).write_text(f"tier = {value}\n", encoding="utf-8")
+    assert_stopped(show(tmp_path), f"{NEW}: cannot read: ")
+
+
 SETUP = (
     'style = "engineered"\n\n[[gate]]\noutcome = "setup"\nto = "engineered"\ndate = "2026-01-05"\n'
 )
@@ -335,6 +343,26 @@ def test_move_prints_each_file_and_the_line_to_correct(tmp_path):
         f"AGENTS.md:2: name {NEW} here: - **Development style:** low-code ({OLD_STYLE}): load it.",
     ]
     assert (root / "AGENTS.md").read_text(encoding="utf-8") == agents
+
+
+def test_move_names_each_comment_it_leaves_out(tmp_path):
+    """Above the first table, beside a key, and below the header of the setup entry it drops."""
+    style = "# agreed with Ana\r\n" + SETUP.replace("\n", "\r\n") + "# set up by hand\r\n"
+    profile = 'tier = "critical" # the client asks\n\n' + OVERRIDE + "# until May\n"
+    root = repository(tmp_path / "repo", None, style, profile)
+    done = move(root)
+    assert (done.returncode, done.stdout.splitlines()) == (
+        0,
+        [
+            f"written: {NEW}",
+            f"deleted: {OLD_STYLE}",
+            f"deleted: {OLD_PROFILE}",
+            f"{OLD_STYLE}:1: comment not moved: # agreed with Ana",
+            f"{OLD_STYLE}:8: comment not moved: # set up by hand",
+            f'{OLD_PROFILE}:1: comment not moved: tier = "critical" # the client asks',
+        ],
+    )
+    assert "# until May\n" in (root / NEW).read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(
