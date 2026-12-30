@@ -60,7 +60,7 @@ def test_the_two_argvs_are_pinned_whole():
         "--agent",
         "claude",
         "--model",
-        "claude-sonnet-5-5",
+        "claude-sonnet-5-6",
         "--runs-in",
         "new",
         "--results-to",

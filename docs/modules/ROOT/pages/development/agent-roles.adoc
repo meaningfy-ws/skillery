@@ -211,5 +211,5 @@ The only models the catalogue chooses. A script that needs a pinned id carries a
 | claude-opus-5-6
 
 | sonnet
-| claude-sonnet-5-5
+| claude-sonnet-5-6
 |===

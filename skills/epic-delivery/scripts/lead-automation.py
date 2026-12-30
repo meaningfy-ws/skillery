@@ -149,7 +149,7 @@ def main(argv=None) -> int:
         help="absolute path of the checkout of the repository the lead delivers",
     )
     p.add_argument("--bot", default="skillery-lead")
-    p.add_argument("--model", default="claude-sonnet-5-5")
+    p.add_argument("--model", default="claude-sonnet-5-6")
     p.add_argument("--github", default="meaningfy-ws/skillery")
     p.add_argument("--max-per-day", type=positive, default=3)
     p.add_argument("--max-live", type=positive, default=2)
