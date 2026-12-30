@@ -264,10 +264,9 @@ skill whose frontmatter does not parse.
 ### Requirement: Only released items are installable
 A skill or agent SHALL be released only when `bundles.yaml` lists it in a bundle; one listed in no
 bundle is work in progress, MAY exist on `develop`, and SHALL NOT be published or installable by any
-route. The release branch `releases` SHALL omit work-in-progress skills and agents, every
-documented install route SHALL read `releases`, except claude.ai's, which reads the default branch, and
-validation SHALL fail when a released skill delegates to, or a released agent loads, a work-in-progress
-skill.
+route. The release branch `releases` SHALL omit work-in-progress skills and agents, Claude
+Code's documented install route SHALL read `releases`, and validation SHALL fail when a released skill
+delegates to, or a released agent loads, a work-in-progress skill.
 
 #### Scenario: A draft skill on develop
 - **WHEN** `skills/<draft>/` exists on `develop` and no bundle lists it
@@ -279,7 +278,7 @@ skill.
 - **THEN** `make validate` fails, naming the agent and the skill
 
 ### Requirement: The default branch takes releases and hotfixes only
-The default branch on GitHub SHALL be `main`. A pull request into `main` SHALL come from a `release/` or
+The default branch on GitHub, which claude.ai reads, SHALL be `main`. A pull request into `main` SHALL come from a `release/` or
 `hotfix/` branch of this repository.
 
 #### Scenario: A feature branch aims at main
