@@ -22,6 +22,8 @@ ARCHETYPES = ("product", "library")
 TIERS = ("script", "standard", "critical")
 DOC_ONLY = "doc-only"  # no tier: one key of its own
 EXCLUDED_ROOTS = ("pkg", "tests", ".git")
+# check-setup downloads the newest manifest: an unmoved repository must not miss the new file.
+SETTINGS_FILES = ("skillery-conf.toml", "development-style.toml", "quality-profile.toml")
 SCRIPTS = "scripts/quality"
 
 
@@ -62,7 +64,9 @@ def _files(target: Path) -> list[str]:
     return sorted(
         p.relative_to(target).as_posix()
         for p in target.rglob("*")
-        if p.is_file() and p.relative_to(target).parts[0] not in EXCLUDED_ROOTS
+        if p.is_file()
+        and p.relative_to(target).parts[0] not in EXCLUDED_ROOTS
+        and p.relative_to(target).as_posix() not in SETTINGS_FILES
     )
 
 

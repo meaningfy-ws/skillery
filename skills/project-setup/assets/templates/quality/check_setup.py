@@ -7,8 +7,10 @@ MANIFEST is skillery's quality/setup-manifest.json (`make check-setup` downloads
 (default: the current folder) it reports, as `file:line: topic: reason`, sorted: files the scaffold
 lays down and the repository lacks, pins (QUALITY_VERSION, OPENSPEC_VERSION, the AGENTS.md template
 version) behind the manifest, scripts under scripts/quality/ whose bytes differ from the
-manifest's, and a CODE_OF_CONDUCT.md whose address for reports was never set. A pin ahead is not a finding. Where check_profile.py and the profile exist, its lines are
-repeated once. Silent when current. `--fan` adds one `fan: <pkg>/<sub>: in <n>, out <n>` line per
+manifest's, and a CODE_OF_CONDUCT.md whose address for reports was never set. A pin ahead is not a
+finding. The archetype and the tier, which choose the manifest's list of files, come from the
+settings (through skillery_conf.py, beside this file). Where check_profile.py and
+scripts/quality/assurance-tiers.tsv exist, the lines of that check are repeated once. Silent when current. `--fan` adds one `fan: <pkg>/<sub>: in <n>, out <n>` line per
 direct subpackage (how many other components import it, and it imports); it never changes the exit
 code. `--rubric` prints the gap rubric of scripts/quality/setup-rubric.tsv: `rubric: <id>: ...` per
 row (exit 2 when it cannot be read). Exit codes: 0 current, 1 a finding, 2 cannot read, an unknown
@@ -24,6 +26,14 @@ import sys
 from itertools import zip_longest
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # a report leaves no __pycache__ in the repository
+sys.path.insert(0, str(Path(__file__).parent))
+try:
+    import skillery_conf
+except ImportError:
+    print("needs skillery_conf.py beside it", file=sys.stderr)
+    sys.exit(2)
+
 USAGE = "usage: check_setup.py MANIFEST [root] [--fan] [--rubric]"
 FAN = "--fan"
 RUBRIC = "--rubric"
@@ -31,6 +41,7 @@ FLAGS = (FAN, RUBRIC)
 VERSION_KEYS = ("version", "quality_version", "template_version", "openspec_version")
 MANIFEST_KEYS = (*VERSION_KEYS, "files", "scripts")
 DOC_ONLY = "doc-only"
+REGISTRY = "scripts/quality/assurance-tiers.tsv"  # there exactly where a tier applies
 NO_CONTACT = "CONDUCT-CONTACT-NOT-SET"  # what scaffold.sh writes without --conduct-contact
 PARENT = ".."
 RUBRIC_FIELDS = 3
@@ -119,10 +130,10 @@ def behind(label, path, line, have, want):
     return [f"{path}:{line}: versions: {label} {have} is behind {want}"] if late else []
 
 
-def expected_files(manifest, key):
+def expected_files(manifest, key, source):
+    """The files of the key, which `source` gave; without a key, those of every code key."""
     files = manifest["files"]
     if key is not None:
-        source = "Makefile" if key == DOC_ONLY else "quality-profile.toml"
         if key not in files:
             raise Unreadable(f"{source}:1: manifest: has no key {key}")
         if not files[key]:
@@ -133,16 +144,20 @@ def expected_files(manifest, key):
 
 
 def profile_key(root):
-    """The manifest key: `<archetype>/<tier>` of the profile. A doc-only repository has no profile:
-    its Makefile says `ARCHETYPE = doc-only`. None when neither says."""
-    text = read_text(root / "quality-profile.toml")
-    if text is None:
-        makefile = read_text(root / "Makefile") or ""
-        _, archetype = pin_line(makefile.splitlines(), r"ARCHETYPE\s*[:?]?=\s*(\S+)")
-        return DOC_ONLY if archetype == DOC_ONLY else None
-    archetype = re.search(r'^archetype\s*=\s*"([^"]*)"', text, re.MULTILINE)
-    tier = re.search(r'^tier\s*=\s*"([^"]*)"', text, re.MULTILINE)
-    return f"{archetype.group(1)}/{tier.group(1)}" if archetype and tier else None
+    """(manifest key, the file that gives it): doc-only when the Makefile says so, None without the
+    registry, else `<archetype>/<tier>` of the settings, as written or the default."""
+    makefile = read_text(root / "Makefile") or ""
+    _, archetype = pin_line(makefile.splitlines(), r"ARCHETYPE\s*[:?]?=\s*(\S+)")
+    if archetype == DOC_ONLY:
+        return DOC_ONLY, "Makefile"
+    if not (root / REGISTRY).is_file():
+        return None, REGISTRY
+    answer = skillery_conf.read(root)
+    tier = skillery_conf.tier_of(answer, skillery_conf.read_optional(root / skillery_conf.STYLES))
+    archetype = answer.archetype
+    if archetype is None:  # an empty or unknown name is no product: the manifest has no such key
+        archetype = skillery_conf.KEYS["archetype"]
+    return f"{archetype}/{tier}", answer.profile_file
 
 
 def unset_contact(root):
@@ -197,10 +212,12 @@ def problems(manifest, root):
     found = []
     for path in (*(p for paths in manifest["files"].values() for p in paths), *manifest["scripts"]):
         inside(root, path)
-    key = profile_key(root)
+    key, source = profile_key(root)
+    expected = expected_files(manifest, key, source)
     if key is None:
-        found.append("quality-profile.toml:1: files: missing")
-    for path in sorted(expected_files(manifest, key)):
+        found.append(f"{REGISTRY}:1: files: missing")
+        expected.discard(REGISTRY)  # one line, also when every key lists it
+    for path in sorted(expected):
         if not (root / path).exists() and not (root / path).is_symlink():
             found.append(f"{path}:1: files: missing")
     found += _pin_findings(manifest, root)
@@ -210,9 +227,9 @@ def problems(manifest, root):
 
 
 def profile_lines(root):
-    """(lines, exit code) of check_profile.py when it and the profile exist; else ([], 0)."""
+    """(lines, exit code) of check_profile.py when it and the registry exist; else ([], 0)."""
     script = root / "scripts/quality/check_profile.py"
-    if not script.is_file() or not (root / "quality-profile.toml").is_file():
+    if not script.is_file() or not (root / REGISTRY).is_file():
         return [], 0
     done = subprocess.run([sys.executable, str(script), str(root)], capture_output=True, text=True)
     if done.stderr:
@@ -298,14 +315,13 @@ def rubric_rows(root):
 
 
 def effective_levels(root):
-    """{registry id: level} from the profile and the registry, or {} when either is absent."""
-    if (
-        not (root / "quality-profile.toml").is_file()
-        or not (root / "scripts/quality/check_profile.py").is_file()
-    ):
+    """{registry id: level} from the settings and the registry, or {} when the registry or the
+    profile check is absent."""
+    if not (root / REGISTRY).is_file() or not (root / "scripts/quality/check_profile.py").is_file():
         return {}
+    answer = skillery_conf.read(root)
+    tier = skillery_conf.tier_of(answer, skillery_conf.read_optional(root / skillery_conf.STYLES))
     sys.path.insert(0, str(root / "scripts/quality"))
-    sys.dont_write_bytecode = True  # a report leaves no __pycache__ in the repository
     try:
         try:
             import check_profile
@@ -314,18 +330,17 @@ def effective_levels(root):
                 f"{root}/scripts/quality/check_profile.py:1: rubric: cannot load "
                 f"({type(error).__name__})"
             ) from error
-        rows = check_profile.registry(root / "scripts/quality/assurance-tiers.tsv")
-        data, _ = check_profile.profile(root / "quality-profile.toml")
-        column = check_profile.TIER_COLUMN[data["tier"]]
+        rows = check_profile.registry(root / REGISTRY)
+        column = check_profile.TIER_COLUMN[tier]
         levels = {id_: row[column] for id_, row in rows.items()}
-        levels.update(
-            {o["check"]: o["level"] for o in data.get("override", []) if o.get("check") in rows}
-        )
+        levels.update({o["check"]: o["level"] for o in answer.override if o.get("check") in rows})
         return levels
     except Unreadable:
         raise
     except (KeyError, check_profile.Unreadable) as error:
-        raise Unreadable(f"{root}/quality-profile.toml:1: rubric: cannot rate ({error})") from error
+        raise Unreadable(
+            f"{root}/{answer.profile_file}:1: rubric: cannot rate ({error})"
+        ) from error
     finally:
         sys.path.pop(0)
 
@@ -355,8 +370,8 @@ def main(argv=None):
     root = Path(args[1] if len(args) > 1 else ".")
     try:
         found = problems(read_manifest(args[0]), root)
-    except Unreadable as error:
-        print(error, file=sys.stderr)
+    except (Unreadable, skillery_conf.UnreadableError) as error:
+        print(" ".join(str(error).split()), file=sys.stderr)
         return 2
     lines, profile_exit = profile_lines(root)
     found = sorted(found + lines)
@@ -367,8 +382,8 @@ def main(argv=None):
             print("\n".join(fan_lines(root)))
         if RUBRIC in flags:
             print("\n".join(rubric_lines(root, lines)))
-    except Unreadable as error:
-        print(error, file=sys.stderr)
+    except (Unreadable, skillery_conf.UnreadableError) as error:
+        print(" ".join(str(error).split()), file=sys.stderr)
         return 2
     return max(1 if found else 0, profile_exit)
 

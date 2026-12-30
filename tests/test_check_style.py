@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/check_style.py"
 GATE = ROOT / "skills/development-style/assets/gate.tsv"
 RECORD = "development-style.toml"
+CONF = "skillery-conf.toml"
 PROMOTION = {"decision": "DEC-4", "content_approved_by": "Ana", "promotion_approved_by": "Dan"}
 
 
@@ -88,14 +89,18 @@ def test_no_record(tmp_path):
     assert_clean(tmp_path)
 
 
-@pytest.mark.parametrize("text", [record("waterfall"), entry("setup", "engineered")])
-def test_unknown_style(repo, text):
-    put(repo, RECORD, text)
+def test_unknown_style(repo):
+    put(repo, RECORD, record("waterfall"))
     assert_finding(repo, RECORD, "unknown")
 
 
-def test_style_edited_without_entry(repo):
-    put(repo, RECORD, record("engineered", entry("setup", "low-code")))
+@pytest.mark.parametrize(
+    "text",
+    [record("engineered", entry("setup", "low-code")), entry("setup", "low-code")],
+    ids=["edited", "no-key"],
+)
+def test_style_edited_without_entry(repo, text):
+    put(repo, RECORD, text)
     assert_finding(repo, RECORD, "last")
 
 
@@ -257,6 +262,80 @@ def test_unreadable_input(repo, name, text):
     assert Path(name).name in line
 
 
+# ---- the settings, read through skillery_conf.py ----------------------------------------------------
+
+
+def test_new_file_alone(repo):
+    put(repo, CONF, record("low-code"))
+    assert_clean(repo)
+    put(repo, CONF, 'tier = "critical"\n' + record("low-code"))
+    assert_finding(repo, CONF, "critical")
+
+
+@pytest.mark.parametrize("old", [RECORD, "quality-profile.toml"])
+def test_new_and_old_file_together(repo, old):
+    put(repo, CONF, record("low-code"))
+    put(repo, old, "")
+    result = run(repo)
+    assert (result.returncode, result.stdout) == (2, "")
+    (line,) = result.stderr.splitlines()
+    assert line == f"{old} and {CONF} both exist: run skillery_conf.py move"
+
+
+def test_lighter_style_with_no_entry(repo):
+    put(repo, CONF, 'style = "low-code"\n')
+    assert run(repo).stdout == f"{CONF}: gate: a lighter style has no setup entry\n"
+
+
+def test_agents_file_names_no_style(repo):
+    put(repo, CONF, record("low-code"))
+    assert_clean(repo)
+    put(repo, "AGENTS.md", "# Manual\n")
+    assert (
+        run(repo).stdout == "AGENTS.md: development style: names none, the record holds low-code\n"
+    )
+
+
+def test_misnamed_settings_file(repo):
+    put(repo, "skillery_conf.toml", record("low-code"))
+    put(repo, "AGENTS.md", agents_line("low-code"))
+    result = run(repo)
+    assert (result.returncode, result.stdout) == (
+        1,
+        "AGENTS.md: development style: names low-code, the record holds engineered\n",
+    )
+
+
+def test_promoted_repository_keeps_its_entries(repo):
+    entries = entry("setup", "prototype-first") + entry("promote", "engineered", **PROMOTION)
+    put(repo, CONF, entries)
+    put(repo, "AGENTS.md", "# Manual\n")
+    assert_clean(repo)
+
+
+def copy_scripts(root: Path, *names: str) -> subprocess.CompletedProcess:
+    """Run a copy of the check in `root`, with the named scripts only."""
+    for name in names:
+        shutil.copy(SCRIPT.parent / name, root / "scripts/quality" / name)
+    script = root / "scripts/quality" / SCRIPT.name
+    return subprocess.run([sys.executable, str(script), str(root)], capture_output=True, text=True)
+
+
+def test_reader_not_beside_the_check(repo):
+    result = copy_scripts(repo, SCRIPT.name)
+    assert (result.returncode, result.stdout, result.stderr) == (
+        2,
+        "",
+        "needs skillery_conf.py beside it\n",
+    )
+
+
+def test_check_leaves_no_bytecode(repo):
+    result = copy_scripts(repo, SCRIPT.name, "skillery_conf.py")
+    assert result.returncode == 0, result.stderr
+    assert not list(repo.rglob("__pycache__"))
+
+
 # ---- adversarial: odd import lines (INV-3) ----------------------------------------------------------
 
 
@@ -270,7 +349,7 @@ def test_non_utf8_source_with_a_huge_import_line_is_still_read(repo):
 # ---- adversarial: malformed records (INV-1, INV-2) --------------------------------------------------
 
 
-@pytest.mark.parametrize("style", ['["low-code"]', "{ a = 1 }", "7", "2026-01-01"])
+@pytest.mark.parametrize("style", ['["low-code"]', "{ a = 1 }", "7", "2026-01-01", '""'])
 def test_non_string_style(repo, style):
     put(repo, RECORD, f"style = {style}\n" + entry("setup", "low-code"))
     assert_finding(repo, RECORD, "unknown")

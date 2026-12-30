@@ -4,6 +4,8 @@ import importlib.util
 import itertools
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -174,6 +176,54 @@ def test_an_unknown_phase_or_unreadable_file_exits_2_naming_the_line(
     assert out == ""
     assert named in err
     assert len(err.strip().splitlines()) == 1
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "style"),
+    [
+        ("skillery-conf.toml", 'style = "low-code"\n', "low-code"),
+        ("development-style.toml", 'style = "low-code"\n', "low-code"),
+        ("skillery-conf.toml", 'tier = "standard"\n', "engineered"),
+    ],
+)
+def test_show_reads_the_style_from_either_generation(tmp_path, capsys, name, text, style) -> None:
+    (tmp_path / name).write_text(text, "utf-8")
+    code, out, _ = _show(capsys, tmp_path)
+    assert code == 0
+    assert f"{style} style" in _parts(out)["Where you are"]
+
+
+def test_both_generations_together_are_one_error_line(tmp_path, capsys) -> None:
+    root = _repo(tmp_path, "low-code")
+    (root / "skillery-conf.toml").write_text('style = "low-code"\n', "utf-8")
+    code, out, err = _show(capsys, root)
+    assert (code, out) == (2, "")
+    assert "development-style.toml and skillery-conf.toml both exist" in err
+    assert len(err.strip().splitlines()) == 1
+
+
+def _installed(root: Path, *skills: str) -> subprocess.CompletedProcess:
+    """`show` run from a copy of the skills, as installed."""
+    for skill in skills:
+        ignore = shutil.ignore_patterns("__pycache__")
+        shutil.copytree(SKILL.parent / skill, root / "skills" / skill, ignore=ignore)
+    script = root / "skills" / "development-style" / "scripts" / "progress.py"
+    # -E: an inherited PYTHONDONTWRITEBYTECODE must not hide a written cache.
+    command = [sys.executable, "-E", str(script), "--root", str(root), "show"]
+    return subprocess.run(command, capture_output=True, text=True)
+
+
+def test_a_missing_reader_is_one_error_line(tmp_path) -> None:
+    done = _installed(tmp_path, "development-style")
+    assert (done.returncode, done.stdout) == (2, "")
+    assert "reinstall meaningfy-building" in done.stderr
+    assert len(done.stderr.strip().splitlines()) == 1
+
+
+def test_loading_the_reader_writes_nothing_into_the_installed_skill(tmp_path) -> None:
+    done = _installed(tmp_path, "development-style", "project-setup")
+    assert done.returncode == 0, done.stderr
+    assert not list(tmp_path.rglob("__pycache__"))
 
 
 @pytest.mark.parametrize("args", [("set", "platform/9"), ("set", "setup/1", "--skip", "x/1")])

@@ -9,6 +9,7 @@ Exit 0; 2 on an unknown phase or style, or an unreadable file, with the line to 
 """
 
 import argparse
+import importlib.util
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,8 +17,10 @@ from pathlib import Path
 import tomllib
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
+# The settings reader ships with the sibling skill project-setup.
+READER = ASSETS.parents[1] / "project-setup" / "assets" / "templates" / "quality"
+READER /= "skillery_conf.py"
 PROGRESS = "development-progress.toml"
-STYLE = "development-style.toml"
 PLANNED = "planned"  # the owner of a phase that no skill owns yet
 REASSESSMENT = "reassessment"  # the block whose phases offer the gate outcomes
 SET = "set"  # the subcommand that records a phase
@@ -129,16 +132,30 @@ def _fault(name: str, text: str, key: str, problem: str) -> SetupError:
     return SetupError(f"{name}: {problem}")
 
 
+def _load_reader():
+    sys.dont_write_bytecode = True  # nothing is written into the installed skill
+    spec = importlib.util.spec_from_file_location("skillery_conf", READER)
+    reader = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(reader)
+    except FileNotFoundError as error:
+        raise SetupError(f"{READER}: missing; reinstall meaningfy-building") from error
+    return reader
+
+
 def read_style(root: Path, data: Data) -> str:
-    found = _read_toml(root / STYLE)
-    if found is None:
-        return "engineered"
-    text, record = found
-    style = record.get("style")
-    if style not in list(data.paths):
+    reader = _load_reader()
+    try:
+        answer = reader.read(root)
+    except reader.UnreadableError as error:
+        raise SetupError(str(error)) from error
+    if answer.style is None:
+        return reader.DEFAULT_STYLE
+    if answer.style not in list(data.paths):
         known = ", ".join(data.paths)
-        raise _fault(STYLE, text, "style", f"set style to one of {known}")
-    return style
+        text = (root / answer.style_file).read_text(encoding="utf-8")
+        raise _fault(answer.style_file, text, "style", f"set style to one of {known}")
+    return answer.style
 
 
 def read_progress(root: Path, data: Data) -> tuple[str | None, list[str]]:

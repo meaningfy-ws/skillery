@@ -3,13 +3,14 @@
 
     python3 scripts/quality/check_style.py [root]
 
-Reads development-style.toml, scripts/quality/style-gate.tsv, quality-profile.toml and AGENTS.md
-under `root` (default: the current folder); a repository with no record is `engineered`. Fails when
-the style is unknown or is not the one the last gate entry gives, when the entries do not start at
-`setup`, lack a decision id, take a transition the gate table does not hold or promote without both
-approvals, when a critical repository takes a lighter style without a decision id, when AGENTS.md
-names another style, when a prototype-first repository has a PLAN, and when code outside prototype/
-imports from it.
+Reads the settings (through skillery_conf.py, beside this file), scripts/quality/style-gate.tsv and
+AGENTS.md under `root` (default: the current folder); a repository with no style is `engineered`.
+Fails when the style is unknown or is not the one the last gate entry gives, when a lighter style has
+no entry, when the entries do not start at `setup`, lack a decision id, take a transition the gate
+table does not hold or promote without both approvals, when a critical repository takes a lighter
+style without a decision id, when AGENTS.md names another style or none for a style that is not
+`engineered`, when a prototype-first repository has a PLAN, and when code outside prototype/ imports
+from it.
 Prints `file: what: reason` per finding, sorted. Exit codes: 0 clean, 1 a finding, 2 cannot read.
 """
 
@@ -18,15 +19,16 @@ import re
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # a check leaves no __pycache__ in the repository
+sys.path.insert(0, str(Path(__file__).parent))
 try:
-    import tomllib
-except ImportError:
-    print("needs Python 3.11", file=sys.stderr)
+    import skillery_conf
+    from skillery_conf import DEFAULT_STYLE, UnreadableError, read_optional
+except ModuleNotFoundError:
+    print("needs skillery_conf.py beside it", file=sys.stderr)
     sys.exit(2)
 
-RECORD = "development-style.toml"
 GATE = "scripts/quality/style-gate.tsv"
-DEFAULT_STYLE = "engineered"
 APPROVALS = ("content_approved_by", "promotion_approved_by")
 AGENTS_LINE = re.compile(r"^\s*-\s*\*\*Development style:\*\*\s*`?([\w-]+)", re.MULTILINE)
 PY_IMPORT = re.compile(
@@ -45,10 +47,6 @@ PYTHON_SUFFIX = ".py"
 PROTOTYPE_FIRST = "prototype-first"
 
 
-class UnreadableError(Exception):
-    """An input cannot be read; the message is one line naming the file."""
-
-
 Unreadable = UnreadableError  # the name before the rename
 
 
@@ -56,22 +54,6 @@ def read_text(path, errors="strict"):
     try:
         return Path(path).read_text(encoding="utf-8", errors=errors)
     except (OSError, ValueError) as error:
-        raise UnreadableError(f"{path}: cannot read: {error}") from error
-
-
-def read_optional(path):
-    """The file's text, or None when there is no such file."""
-    return read_text(path) if path.exists() or path.is_symlink() else None
-
-
-def read_toml(path):
-    """The file's table, or None when there is no such file."""
-    text = read_optional(path)
-    if text is None:
-        return None
-    try:
-        return tomllib.loads(text)
-    except tomllib.TOMLDecodeError as error:
         raise UnreadableError(f"{path}: cannot read: {error}") from error
 
 
@@ -89,24 +71,17 @@ def gate_table(path):
     return rows
 
 
-def entries_of(record, path):
-    entries = record.get("gate", [])
-    if not isinstance(entries, list) or not all(isinstance(item, dict) for item in entries):
-        raise UnreadableError(f"{path}: cannot read: gate must be a list of [[gate]] tables")
-    return entries
-
-
 def filled(entry, key):
     value = entry.get(key)
     return isinstance(value, str) and bool(value.strip())
 
 
-def entry_findings(entries, table):
-    """Findings (b), (c) and (d): the history of the record."""
-    if not entries or entries[0].get("outcome") != SETUP:
-        yield f"{RECORD}: gate: the first entry is not setup"
+def entry_findings(entries, table, name):
+    """Findings (b), (c) and (d): the history of the record, held in the file `name`."""
+    if entries and entries[0].get("outcome") != SETUP:
+        yield f"{name}: gate: the first entry is not setup"
     for number, (before, entry) in enumerate(zip(entries, entries[1:], strict=False), start=2):
-        what = f"{RECORD}: gate entry {number}"
+        what = f"{name}: gate entry {number}"
         step = (before.get("to"), entry.get("outcome"), entry.get("to"))
         if not filled(entry, "decision"):
             yield f"{what}: no decision id"
@@ -118,23 +93,30 @@ def entry_findings(entries, table):
                     yield f"{what}: promotion without {key}"
 
 
-def record_findings(record, entries, table, tier):
+def record_findings(answer, style, table):
     """Findings (a) to (e)."""
-    style = record.get("style")
-    known = {DEFAULT_STYLE} | {name for row in table for name in (row[0], row[2])}
+    name, entries = answer.style_file, answer.gate
+    known = {DEFAULT_STYLE} | {named for row in table for named in (row[0], row[2])}
     if style not in tuple(known):
-        yield f"{RECORD}: style: unknown style {style!r}"
+        yield f"{name}: style: unknown style {style!r}"
     elif entries and entries[-1].get("to") != style:
-        yield f"{RECORD}: style: {style!r} is not what the last gate entry gives ({entries[-1].get('to')!r})"
-    yield from entry_findings(entries, table)
+        yield f"{name}: style: {style!r} is not what the last gate entry gives ({entries[-1].get('to')!r})"
+    yield from entry_findings(entries, table, name)
     lighter = style in tuple(known) and style != DEFAULT_STYLE
-    if tier == CRITICAL and lighter and not (entries and filled(entries[-1], "decision")):
-        yield f"{RECORD}: style: {style!r} on a critical tier needs a decision id on the last entry"
+    if lighter and not entries:
+        yield f"{name}: gate: a lighter style has no setup entry"
+    if answer.tier == CRITICAL and lighter and not (entries and filled(entries[-1], "decision")):
+        yield f"{name}: style: {style!r} on a critical tier needs a decision id on the last entry"
 
 
 def agents_findings(text, style):
-    """Finding (f)."""
-    for named in AGENTS_LINE.findall(text):
+    """Finding (f); `text` is None when there is no AGENTS.md."""
+    if text is None:
+        return
+    named_styles = AGENTS_LINE.findall(text)
+    if not named_styles and style != DEFAULT_STYLE:
+        yield f"AGENTS.md: development style: names none, the record holds {style}"
+    for named in named_styles:
         if named != style:
             yield f"AGENTS.md: development style: names {named}, the record holds {style}"
 
@@ -208,15 +190,12 @@ def import_findings(root):
 
 def problems(root):
     root = Path(root)
-    record = read_toml(root / RECORD)
-    style, found = DEFAULT_STYLE, []
-    if record is not None:
-        style = record.get("style")
-        profile = read_toml(root / "quality-profile.toml") or {}
-        found += record_findings(
-            record, entries_of(record, root / RECORD), gate_table(root / GATE), profile.get("tier")
-        )
-    found += agents_findings(read_optional(root / "AGENTS.md") or "", style)
+    answer = skillery_conf.read(root)
+    style = DEFAULT_STYLE if answer.style is None else answer.style
+    found = []
+    if answer.style is not None or answer.gate:
+        found += record_findings(answer, style, gate_table(root / GATE))
+    found += agents_findings(read_optional(root / "AGENTS.md"), style)
     if style == PROTOTYPE_FIRST:
         found += plan_findings(root)
     found += import_findings(root)

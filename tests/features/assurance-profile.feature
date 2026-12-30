@@ -52,6 +52,16 @@ Feature: A project's assurance tier decides which checks block
     When a doc-only repository, or a --minimal one, is scaffolded without the flag
     Then no quality-profile.toml is written and AGENTS.md has no tier line
 
+  # Proved by: tests/test_conformance.py::test_agents_names_the_tier_of_the_settings
+  Scenario: A Critical repository loses its settings file
+    When AGENTS.md names the Critical tier and no settings file exists
+    Then check_profile.py exits 1 with one line saying that AGENTS.md names "critical" and the settings give "standard"
+
+  # Proved by: tests/test_conformance.py::test_unreadable_inputs_exit_2[no-tier-and-no-style-table]
+  Scenario: No tier written and no style table
+    When the settings hold no tier and scripts/quality/development-styles.tsv is absent
+    Then check_profile.py exits 2 with one line naming that file and the scaffold re-run
+
   # Proved by: tests/test_project_setup_templates.py::test_script_skeleton and
   # test_script_agents_has_no_spine_or_layers
   Scenario: Script has no spine and no test tiers
