@@ -30,8 +30,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 ### Fixed
 
 - `epic-planning`, `clarity-gate`: in a project with architecture tables, a plan now names each component and
-  interface the change adds, changes or removes, with its row in `components.csv` or `contracts.csv`, and the clarity
-  gate reports one left out. Before, planning never read that rule, and a system could be approved with empty tables.
+  interface the change adds, changes or removes, with its row in `components.csv` or `contracts.csv` or what writes that
+  row, and the clarity gate looks for one left out. In a `development` change an architecture change writes the row,
+  because `make check-fit` keeps the tables out of it. Before, planning never read that rule, and a system could be approved with empty tables.
 - `project-setup`: in `make check-integrity`, the shell no longer reads the value of `BASE`. `BASE='"--settings"'`, with quotes inside the value, compared only `ruff.toml` and `mypy.ini`, and passed on a
   branch that had removed tests. An existing project gets this when it copies the `check-integrity` target from the
   new `Makefile`.

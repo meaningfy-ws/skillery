@@ -155,8 +155,9 @@ open change in `openspec/changes/`, and the <<record-a-reading-of-the-page,readi
 * *Only the two progress lines, exit 0:* all records pass. A missing folder or a table with no
 rows also passes; the check never asks for a full set. So it does not report a missing row. The plan
 of a change names, under _Records touched_ in its `design.md`, each component and interface it adds,
-changes or removes, with its row, and the clarity gate looks for one left out. No program compares the
-tables with the code, so an agent may still leave a row out. Before you accept a change, look for two
+changes or removes, with its row or what writes it: a task, or, for a `development` change, an
+architecture change. The clarity gate looks for one left out. No program compares the tables with the
+code, so an agent may still leave a row out. Before you accept a change, look for two
 kinds of row and ask the agent to add what is missing: in `components.csv`, one for each module or package directly in the product
 package, also an empty one and the start command `+__main__.py+`; in `contracts.csv`, one for each
 HTTP server, also one with no specification. Once `.importlinter` is generated from the table,

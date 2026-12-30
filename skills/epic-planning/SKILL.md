@@ -22,7 +22,7 @@ shape), **PLAN ≡ `design.md` + `tasks.md`**.
 
 Seed: "the lint should flag a skill over 24 KB". Intake reads the seed and `tools/repo_lint`. One
 round settles the counted files and the exception list; the answers become `DEC-1`, `DEC-2` and a
-`RISK-1` (old skills fail at once), and the round goes to `inputs/`. `proposal.md`: appetite `SMALL`,
+`RISK-1`, and the round goes to `inputs/`. `proposal.md`: appetite `SMALL`,
 no-go "no auto-trimming". The PLAN is derived, attacked and gated: run 1, 8/10, one gap; the gap check
 finds it closed: pass, logged in `evidence/clarity-gate.md`.
 
@@ -85,7 +85,7 @@ never in a file (form: `epic-delivery`).
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
    Produce the design half (algorithm, examples, error matrix, decisions
    with their traps, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown,
-   acceptance). Depth follows the appetite. For every test the
+   acceptance). For every test the
    PLAN moves or rewrites, it lists the lane that still runs it and what it still proves.
    **Spec deltas** (`changes/<id>/specs/`): at LARGE and above one subagent writes them
    (`guardrails`, *Subagent dispatch*), also on a re-shape; at TINY to MEDIUM you write them inline,
@@ -99,13 +99,12 @@ never in a file (form: `epic-delivery`).
    adjacent stages merge only when their lines stay within `small_stage.max_added_lines` of the
    workflow file and neither holds the riskiest task. While writing, run `openspec validate <id> --strict` and
    `make lint`; `make roadmap` after a `tasks.md` change; `make validate` once before pushing.
-   The design half also holds an `## Invariants` section, which the gate checks; no accepted gap
-   waives it. Read `references/invariants.md` when you write it: it adds the six write-path
+   The design half also holds an `## Invariants` section, which no accepted gap waives. Read `references/invariants.md` when you write it: it adds the six write-path
    kinds, the test rule, the empty and unconfirmed cases and an example.
    **Architecture rows.** With `components.csv` in `architecture/`, read *Rows* (`architecture`,
    `references/architecture-index-page.md`), then name under *Records touched* each component and
-   interface the change adds, changes or removes, with its row's id or the task that writes or
-   deletes the row.
+   interface the change adds, changes or removes, with its row's id, or what writes or deletes the
+   row: a task, or an architecture change if this one is `development` (`make check-fit`).
 7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above the named
    agent `plan-attacker` attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it
    inline. Find the input, state or order of events that breaks it, the assumption that sinks it, and an existing implementation or abstraction it missed, or a missing `need:` or `Reuses:` line. Each counterexample becomes an error-matrix row, a `RISK-` entry or a PLAN fix.

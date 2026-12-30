@@ -175,11 +175,12 @@ def test_planning_lists_the_architecture_rows_and_the_gate_looks_for_them():
     assert (
         "**Architecture rows.** With `components.csv` in `architecture/`, read *Rows* (`architecture`, "
         "`references/architecture-index-page.md`), then name under *Records touched* each component and "
-        "interface the change adds, changes or removes, with its row's id or the task that writes or "
-        "deletes the row."
+        "interface the change adds, changes or removes, with its row's id, or what writes or deletes "
+        "the row: a task, or an architecture change if this one is `development` (`make check-fit`)."
     ) in step
     assert (
-        "with a `components.csv`, a touched component or interface with no row under *Records touched*"
+        "with a `components.csv`, a touched component or interface (`architecture`, *Rows*) not named "
+        "with its row under *Records touched*."
     ) in item
 
 

@@ -66,9 +66,9 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
   # Proved by: tests/test_head_to_tail_text.py::test_planning_lists_the_architecture_rows_and_the_gate_looks_for_them
   Scenario: planning lists the architecture rows and the gate looks for them
     Given a repository with architecture tables and a change that adds, changes or removes a component or an interface
-    When the PLAN is derived and gated
-    Then the PLAN names each of them with its row
-    And the gate reports one that has no row as a gap
+    When the texts for deriving and gating a PLAN are read
+    Then planning asks to name each of them with its row, or with what writes or deletes the row
+    And the gate asks to report one that is not named with its row
 
   # Proved by: tests/test_head_to_tail_text.py::test_a_refused_hand_written_importlinter_is_replaced_in_the_same_change
   Scenario: a refused hand-written importlinter is replaced in the same change
