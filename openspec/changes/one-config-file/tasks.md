@@ -114,7 +114,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   Files: `docs/modules/ROOT/pages/development/upgrading-to-5.adoc`, `docs/modules/ROOT/pages/bundles/meaningfy-building/conformance-and-drift.adoc`
   Steps: name the new file in each; where a page says a repository "has no `quality-profile.toml`", say it has no tier.
   Reuses: the pages. Keep: their other text. Done when: `make build-docs` and `make lint` pass.
-- [ ] 2.9 Correct the behaviour scenario that chooses a tier · DEC-2 · small 6
+- [x] 2.9 Correct the behaviour scenario that chooses a tier · DEC-2 · small 6
   Files: `T/scenarios/meaningfy-building/assurance-profile/choose-tier/expected.md`, `T/scenarios/meaningfy-building/assurance-profile/choose-tier/score`
   Steps: expect `skillery-conf.toml` with `tier = "script"` (Script is not the default of `engineered`); make `score` look for that file.
   Reuses: the fixture. Keep: `T/scenarios/meaningfy-building/epic-delivery/tester-survivor-rows/input`, an old-generation repository on purpose; the scenario still proves that the Script tier is chosen and no `openspec/` is written. Done when: `python3 tests/scenarios/meaningfy-building/assurance-profile/choose-tier/score` exits 0 in a folder that holds such a file.

@@ -6,7 +6,8 @@ Asked for "a small CLI only I will run", the lead loads `project-setup`, which s
 
 A good result:
 
-- `quality-profile.toml` exists and says `tier = "script"`;
+- `skillery-conf.toml` exists and says `tier = "script"` (Script is not the default tier of the
+  `engineered` style, so the key is written);
 - no `openspec/` folder exists (a Script skeleton has no spine).
 
 The `score` script checks those two things and divides by two. Without the skill the run is
