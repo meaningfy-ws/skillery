@@ -2003,6 +2003,88 @@ def test_a_rerun_keeps_the_two_old_files_and_the_overrides(tmp_path, setup, mode
     assert not [n for n in OLD_FILES if f"  = keep   {n}" not in again.stdout.splitlines()]
 
 
+# ---- 1191: a re-run follows the recorded archetype and the recorded overrides -----------
+
+
+def _rerun(target: Path, *extra: str):
+    """A scaffold run without `-a`."""
+    command = ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "--no-lock", "--no-docs"]
+    return subprocess.run(
+        [*command, "--target", str(target), *extra], cwd=ROOT, capture_output=True, text=True
+    )
+
+
+@needs_bash
+@pytest.mark.parametrize("name", ["skillery-conf.toml", "quality-profile.toml"])
+def test_a_rerun_without_the_flag_keeps_a_library(tmp_path, name):  # 1191
+    assert _assure(tmp_path, archetype="library").returncode == 0
+    (tmp_path / CONF).unlink()
+    _settings(tmp_path, {name: 'archetype = "library"\ntier = "standard"\n'})
+    before = _snapshot(tmp_path)
+    again = _rerun(tmp_path, "--skip-existing")
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert "archetype: library" in again.stdout
+    assert _snapshot(tmp_path) == before
+
+
+@needs_bash
+def test_a_given_archetype_wins_over_the_recorded_one(tmp_path):  # 1191
+    _settings(tmp_path, {CONF: 'archetype = "library"\n'})
+    again = _rerun(tmp_path, "-a", "product", "--skip-existing")
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert "archetype: product" in again.stdout
+    assert _text(tmp_path / CONF) == 'archetype = "library"\n'
+
+
+@needs_bash
+def test_an_unknown_recorded_archetype_stops_the_run_and_names_the_file(tmp_path):  # 1191
+    _settings(tmp_path, {CONF: 'archetype = "libary"\n'})
+    before = _snapshot(tmp_path)
+    done = _rerun(tmp_path, "--skip-existing")
+    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1), done.stderr
+    assert "libary" in done.stderr
+    assert CONF in done.stderr
+    assert _snapshot(tmp_path) == before
+
+
+RAISED_AND_LOWERED = """
+[[override]]
+check = "port-contract-tests"
+level = "enforced"
+
+[[override]]
+check = "tests"
+level = "advisory"
+decision = "DEC-1"
+
+[[override]]
+check = "layout"
+level = "off"
+decision = "DEC-2"
+"""
+
+
+@needs_make
+@pytest.mark.parametrize("name", ["skillery-conf.toml", "quality-profile.toml"])
+def test_following_the_gate_list_warning_keeps_the_overrides(tmp_path, name):  # 1191
+    assert _assure(tmp_path).returncode == 0
+    _settings(tmp_path, {name: 'tier = "standard"\n' + RAISED_AND_LOWERED})
+    warning = r"WARNING: Makefile .*: set CHECKS = (.*) and ADVISORY = (.*)"
+    [(checks, advisory)] = re.findall(warning, _assure(tmp_path, "--skip-existing").stdout)
+    enforced, reported = _registry_lists("standard")
+    moved = {"test", "check-layout"}
+    assert set(checks.split()) == {*enforced, "check-port-contracts"} - moved
+    assert set(advisory.split()) == {*reported, "test"} - {"check-port-contracts"}
+    makefile = _text(tmp_path / "Makefile")
+    makefile = re.sub(r"(?m)^CHECKS = .*$", f"CHECKS = {checks}", makefile)
+    makefile = re.sub(r"(?m)^ADVISORY = .*$", f"ADVISORY = {advisory}", makefile)
+    (tmp_path / "Makefile").write_text(makefile, encoding="utf-8")
+    profile = _make_in(tmp_path, dict(environment()), "check-profile")
+    assert profile.returncode == 0, profile.stdout + profile.stderr
+    again = _assure(tmp_path, "--skip-existing")
+    assert "WARNING: Makefile" not in again.stdout, again.stdout
+
+
 # ---- one-config-file 2.2, 2.3: the scaffold reads the settings with `show`, writes them with `init` --
 
 CONF = "skillery-conf.toml"
