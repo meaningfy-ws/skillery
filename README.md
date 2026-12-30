@@ -28,10 +28,11 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 - **Architects / modellers** — system design and the living conceptual (domain) model.
 - **Operators** — servers and stacks as code, daily checks and incidents.
 
-The bundle `vault-assistant`, for a personal Obsidian vault, is removed in 6.0.0:
-[what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc). So are the bundles `meaningfy-sales`
-([what to do](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc)) and `meaningfy-consulting`
-([what to do](docs/modules/ROOT/pages/bundles/meaningfy-consulting/index.adoc)).
+Release 6.0.0 removed four bundles; each page says what to do:
+[`vault-assistant`](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc), for a personal Obsidian vault,
+[`meaningfy-sales`](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc),
+[`meaningfy-consulting`](docs/modules/ROOT/pages/bundles/meaningfy-consulting/index.adoc) and
+[`meaningfy-legal`](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc).
 
 ## What's inside
 

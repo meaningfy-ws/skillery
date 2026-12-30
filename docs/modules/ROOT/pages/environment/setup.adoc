@@ -136,7 +136,7 @@ In Claude Code, load what you installed, then open the list of plugins:
 Confirm `meaningfy-core` (and any other bundle you installed) shows as *enabled*, and that each
 bundle loads exactly its own skills and agents. The first number counts skills, the second agents:
 `meaningfy-core` 18 / 2,
-`meaningfy-architecture` 6 / 2,
+`meaningfy-architecture` 7 / 2,
 `meaningfy-building` 20 / 8, `meaningfy-devops` 4 / 3,
 `meaningfy-navigator` 0 / 0 (`+claude plugin details <bundle>+` lists them).
 With `meaningfy-building`, the `/openspec-…` skills work only after a repository is prepared: check them

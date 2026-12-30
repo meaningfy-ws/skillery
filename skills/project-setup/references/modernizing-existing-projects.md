@@ -101,7 +101,7 @@ this order. A documentation-only repository has no `check-integrity`, `check-pro
      workflows of a new project, and in an existing one they can break a check.
    - Replace `scripts/quality/setup-rubric.tsv` with the one of the skill `assurance-profile`
      (`assets/setup-rubric.tsv`), and set `QUALITY_VERSION` in the `Makefile` to the release of
-     skillery that the new files come from, for example `v5.6.0`.
+     skillery that the new files come from, for example `v6.0.0`.
    - `check-integrity` reports "gate config changed" for each new or changed file under
      `scripts/quality/`, until a commit message of the branch holds one line per file with a decision
      id (`DEC-n`, `D-n` or `ADR-n`) and the file's whole path, for example
