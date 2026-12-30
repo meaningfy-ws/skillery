@@ -287,7 +287,7 @@ if [[ "$ASSURANCE" == "critical" && "$STYLE" != "engineered" ]]; then
   else decided=0 ; [[ -n "$DECISION_ID" ]] && decided=1 ; fi
   [[ "$decided" -eq 1 ]] || { echo "ERROR: a critical repository takes the engineered style; $STYLE needs a decision id (--style $STYLE:<id>, or on the last gate entry of an existing settings file)." >&2; exit 2; }
 fi
-[[ -z "$MOVE_COMMAND" ]] || echo "NOTE: move the old settings files: $MOVE_COMMAND"
+[[ -z "$MOVE_COMMAND" ]] || echo "NOTE: optional, in a pull request of its own: move the old settings files: $MOVE_COMMAND"
 # The AGENTS.md style line (D-3): a lighter style only.
 STYLE_LINE=""
 [[ "$STYLE" != "engineered" ]] && STYLE_LINE="- **Development style:** $STYLE (skillery-conf.toml): load the **development-style** skill before you act."

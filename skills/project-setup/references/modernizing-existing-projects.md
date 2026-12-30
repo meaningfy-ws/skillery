@@ -81,20 +81,24 @@ template: add `check-fit` and `records-flip`, and pass `openspec/changes` to `ch
 
 ## Moving to `skillery-conf.toml`
 
-`skillery-conf.toml` replaces `development-style.toml` and `quality-profile.toml`, which are read
-through every 5.x release and no longer from 6.0.0. Two pull requests, in this order:
+`skillery-conf.toml` replaces `development-style.toml` and `quality-profile.toml`. The move is
+recommended, not required: without the new file, the checks read the old ones. Two pull requests, in
+this order. A documentation-only repository has no `check-integrity`, `check-profile` or
+`setup-rubric.tsv`: skip what concerns them.
 
 1. Bring in the newer scripts:
    - Replace each `*.py` file in `scripts/quality/` with the one of the same name in this skill's
      `assets/templates/quality/`.
-   - From the project root, run this skill's `scripts/scaffold.sh` with
-     `-p <package> -n "<project name>"`, which it requires, and `--skip-existing`, which adds the
-     files the repository lacks. A library recorded in the settings stays one; for a library whose
-     settings have no `archetype` line, first add `archetype = "library"` at the top of
-     `quality-profile.toml`. Give `-a doc-only` for a documentation-only repository, which no
-     settings file records. Otherwise the run adds a product's files. Repeat the flags the
-     repository was scaffolded with, such as `--no-docs`, `--no-infra` or `--no-ci`, or the run adds
-     what they left out.
+   - For a library whose settings have no `archetype` line, add `archetype = "library"` at the top of
+     `quality-profile.toml`: without it, the project is read as a product.
+   - From the project root, run this skill's `scripts/scaffold.sh -p <package> -n "<project name>"
+     --dry-run`, with `-a doc-only` for a documentation-only repository. Copy only the files it lists
+     as `+ create scripts/quality/…`, each from the file of the same name in
+     `assets/templates/quality/`. Four have another source: `development-styles.tsv` is
+     `assets/styles.tsv` and `style-gate.tsv` is `assets/gate.tsv` of the skill `development-style`;
+     `assurance-tiers.tsv` is `assets/tiers.tsv` and `assurance-limits.tsv` is `assets/limits.tsv` of
+     `assurance-profile`. Leave out the other files it lists: they are the samples, pages and
+     workflows of a new project, and in an existing one they can break a check.
    - Replace `scripts/quality/setup-rubric.tsv` with the one of the skill `assurance-profile`
      (`assets/setup-rubric.tsv`), and set `QUALITY_VERSION` in the `Makefile` to the release of
      skillery that the new files come from, for example `v5.6.0`.
@@ -109,7 +113,8 @@ through every 5.x release and no longer from 6.0.0. Two pull requests, in this o
    - Where an `[[override]]` lowers a level, its `decision` holds an id of the form `DEC-n`, `D-n` or
      `ADR-n`: `check-profile` refuses any other value.
 2. Once the first is merged, run `python3 scripts/quality/skillery_conf.py move` and correct each line
-   of `AGENTS.md` it names. It also names each comment it leaves out: copy those worth keeping.
+   of `AGENTS.md` it names. When every setting is its default, it writes no new file and says so. It
+   also names each comment it leaves out: copy those worth keeping.
    In an existing `Makefile` the help texts (after `##`) of `check-port-contracts`, `check-profile`,
    `check-style` and `check-all` can still name the old files, and neither the move nor a check
    reports them: write `skillery-conf.toml` there instead. A `Makefile` from before 5.2.0 has no

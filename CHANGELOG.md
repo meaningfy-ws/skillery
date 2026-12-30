@@ -12,6 +12,34 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+**Action needed**
+
+- **If you have `meaningfy-sales`, `meaningfy-consulting`, `meaningfy-legal` or `vault-assistant`:** after the update
+  the plugin shows as `failed to load`, because skillery no longer ships it. Its page, linked under *Removed*, says
+  what to do. Your other plugins are not affected.
+- **The notice in 5.6.0 about old settings files is withdrawn.** 6.0.0 still reads `development-style.toml` and
+  `quality-profile.toml` while there is no `skillery-conf.toml`; no date is set for the end. The move is recommended,
+  not required.
+
+*To bring an existing project up to this release*
+
+Updating the plugins changes no file of your projects. A project that has not done the steps of 5.6.0 does them
+first, with the files of this release and without its step 3 if you do not want to move. Then, in one pull request:
+
+1. Replace the `*.py` files of `scripts/quality/` with the newer ones in `project-setup`'s
+   `assets/templates/quality/`. Four changed since 5.6.0: `check_profile.py`, `check_setup.py`,
+   `check_test_integrity.py` and `skillery_conf.py`. In a commit message, name each changed file with a decision id, for example
+   `DEC-4: scripts/quality/check_profile.py`, or `make check-integrity` reports it.
+2. In the `Makefile`, take the `check-integrity` recipe from the new template and set `QUALITY_VERSION` to this
+   release.
+3. Run `make check-profile`. If it names an override without a decision id, write one: see *Changed*.
+4. Optional, if the project still has `development-style.toml` or `quality-profile.toml`: in a second pull request,
+   run `python3 scripts/quality/skillery_conf.py move`
+   ([details](skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml)).
+
+A documentation-only project has no `check-integrity` and no `check-profile`. It replaces the `*.py` files it has,
+sets `QUALITY_VERSION` and runs `make check-style`.
+
 ### Changed
 
 - For contributors to skillery: one change is one pull request. Only a change that breaks something for installed
@@ -26,9 +54,17 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
     fails with `skillery-conf.toml:3: layers: lowered without a decision id (DEC-n, D-n or ADR-n)` for each such
     override. Record the decision where the project keeps its decisions, and write its id in `decision`.
   - `check_profile.py` now needs `check_test_integrity.py` beside it: take the files of `scripts/quality/` together.
+- `project-setup`: the old settings files `development-style.toml` and `quality-profile.toml` are still read. This
+  withdraws the notice in 5.6.0 that they stop the checks from 6.0.0.
 
 ### Fixed
 
+- `project-setup`: the steps that bring an existing project the newer `scripts/quality/` no longer add the sample
+  code, pages and workflows of a new project, which made `make check-architecture` fail. The scaffold now only lists
+  the missing files, and you copy those of `scripts/quality/`. The message for a missing `development-styles.tsv`
+  names the file to copy, and the scaffold's note on the old settings files calls the move optional.
+- `project-setup`: when every setting is its default, `skillery_conf.py move` now says that it writes no
+  `skillery-conf.toml`, and why. Before, it only said that it deleted the old files.
 - `epic-planning`, `clarity-gate`: in a project with architecture tables, a plan now names each component and
   interface the change adds, changes or removes, with its row in `components.csv` or `contracts.csv` or what writes
   that row, and the clarity gate looks for one left out. Before, planning was not told to, and a system could be

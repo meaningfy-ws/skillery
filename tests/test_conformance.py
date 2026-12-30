@@ -232,7 +232,7 @@ def _break_file(name, text=None):
 UNREADABLE = {
     "no-tier-and-no-style-table": (
         lambda root: _break_profile(root),
-        "scripts/quality/development-styles.tsv: missing, and no tier is written: re-run the scaffold",
+        "scripts/quality/development-styles.tsv: missing, and no tier is written: copy",
     ),
     "profile-malformed": (lambda root: _break_profile(root, "tier = \n"), "quality-profile.toml"),
     "tier-not-a-name": (

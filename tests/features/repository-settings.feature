@@ -34,7 +34,7 @@ Feature: A repository's skillery settings live in one file, written only when a 
     When the scaffold runs again with --force
     Then the file is unchanged
 
-  # Proved by: tests/test_skillery_conf.py::test_old_files_are_read_until_6
+  # Proved by: tests/test_skillery_conf.py::test_old_files_are_read
   Scenario: A repository scaffolded before this change
     Given a repository that holds only the two old files
     When the skills are updated

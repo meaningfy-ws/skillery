@@ -343,8 +343,16 @@ select `meaningfy-skillery` and choose *Update marketplace*. Source:
 https://code.claude.com/docs/en/discover-plugins[Claude Code, discover and install plugins], read
 2026-12-23.
 
-Before a major upgrade, read the link:https://github.com/meaningfy-ws/skillery/blob/develop/CHANGELOG.md[CHANGELOG]'s "Action required" notes; a project
-on the spine also has xref:development/upgrading-to-5.adoc[`upgrading-to-5.adoc`].
+Before a major upgrade, read the "Action needed" notes at the top of the release in the
+link:https://github.com/meaningfy-ws/skillery/blob/develop/CHANGELOG.md[CHANGELOG]. A project set up
+before 5.0.0 also follows xref:development/upgrading-to-5.adoc[`upgrading-to-5.adoc`].
+
+*A plugin shows `failed to load`, with `not found in marketplace meaningfy-skillery`?* Skillery no
+longer ships it, and the update message does not say so. Your other plugins are not affected. Its page
+says what to do: xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`],
+xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`],
+xref:bundles/meaningfy-legal/index.adoc[`meaningfy-legal`],
+xref:bundles/vault-assistant/index.adoc[`vault-assistant`].
 
 *Upgrading from 2.11 or earlier?* Since 3.0.0 an agent comes only with its own bundle: to keep
 `epic-planner`, `implementer` and `code-reviewer`, also install `meaningfy-building`.
