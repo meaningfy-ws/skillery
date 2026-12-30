@@ -64,7 +64,7 @@ The four entries this skill owns; `cosmic-python` owns the rest of the catalogue
 aggregate rule for an invariant's home.
 
 **Does not own:** the layers and the rest of the catalogue (`cosmic-python`); the invariant table of
-a PLAN (`epic-planning`); legal contracts (`contract-practice`); a port's exception set and shared
+a PLAN (`epic-planning`); legal contracts; a port's exception set and shared
 suites (`port-contract-tests`); the review itself (`meaningfy-code-review`).
 
 **Related:** `cosmic-python`, `epic-planning`, `meaningfy-code-review`, `test-strategy`.

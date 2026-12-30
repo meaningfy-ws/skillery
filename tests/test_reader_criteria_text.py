@@ -37,10 +37,6 @@ FORBIDDEN = {
             "no confirmed criteria",
         ),
     },
-    "2.4": {
-        "skills/contract-practice/SKILL.md": ("which you propose and the owner confirms",),
-        "tests/features/agents/lawyer.feature": ("drafts after the owner confirms them",),
-    },
     "2.5": {
         "skills/executive-communication/SKILL.md": (
             "confirms them before you draft",

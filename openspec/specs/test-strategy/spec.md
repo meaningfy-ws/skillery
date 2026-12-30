@@ -13,8 +13,8 @@ that keep them honest (inventory coverage, one home per fact, the trigger probes
 The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns four things, two of them the loop every activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it against those criteria, decide, revise) and the definition of a test (a criterion agreed before the work, a pass or fail result, and its evidence) (EPIC DEC-1..DEC-4, DEC-7).
 
 #### Scenario: Looking up what a test is
-- **WHEN** a contributor asks what counts as a test for a contract review
-- **THEN** `test-strategy` defines it, and `contract-practice` states no competing definition
+- **WHEN** a contributor asks what counts as a test for an offer review
+- **THEN** `test-strategy` defines it, and `proposal-writing` states no competing definition
 
 #### Scenario: A review finding without a criterion
 - **WHEN** a reviewer reports "this section feels weak" with no criterion
@@ -283,20 +283,20 @@ D-7, D-17).
 - **THEN** its summary says so, and the tool is not adopted
 
 ### Requirement: The generic-writing matrix holds the profiles as rows
-`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the four profiles (offer,
-contract, public post, and message, which covers sales messages), one `VAL` row for the criteria stated before
+`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the three profiles (offer,
+public post, and message, which covers sales messages), one `VAL` row for the criteria stated before
 drafting, decided by the owner, and one `ROB` row for the adversarial reader.
 
 #### Scenario: Two rows for each profile
 - **WHEN** a contributor reads `generic-writing.md`
-- **THEN** each of the four profiles has one `VAL` row and one `ROB` row
+- **THEN** each of the three profiles has one `VAL` row and one `ROB` row
 
 ### Requirement: The profile rows carry a status, a check id and an owner
-`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the four profiles (offer, contract, public post, and message), that `VAL` row and that `ROB` row each with status `exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as technique owner (`proposal-writing`, `contract-practice`, `meaningfy-voice`, `executive-communication`, in that order; design D-38).
+`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the three profiles (offer, public post, and message), that `VAL` row and that `ROB` row each with status `exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as technique owner (`proposal-writing`, `meaningfy-voice`, `executive-communication`, in that order; design D-38).
 
-#### Scenario: Looking up the check for a contract
+#### Scenario: Looking up the check for an offer
 - **WHEN** a contributor reads the `ROB` rows of `generic-writing.md`
-- **THEN** one row names `contract-practice` as technique owner and a subagent briefed per `guardrails` as the tool, with status `exists`
+- **THEN** one row names `proposal-writing` as technique owner and a subagent briefed per `guardrails` as the tool, with status `exists`
 
 #### Scenario: A row whose owning skill holds no profile
 - **WHEN** a `ROB` row of `generic-writing.md` names `executive-communication` and that skill has no `## Review profile` section

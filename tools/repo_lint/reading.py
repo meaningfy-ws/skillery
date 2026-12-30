@@ -41,7 +41,6 @@ ALL_AGENT_NAMES = {
     "team-lead",
     "release-manager",
     "technical-writer",
-    "lawyer",
 }
 # Non-namespaced skills that legitimately live in OTHER plugins (so an agent may load them
 # without a local skills/<name>/ dir). Namespaced skills (e.g. `superpowers:tdd`) are external by form.

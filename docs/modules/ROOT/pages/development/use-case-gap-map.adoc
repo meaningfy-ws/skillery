@@ -264,7 +264,7 @@ Contracts, NDAs and other legal documents.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/contracts-and-ndas/spec.md[UC-W16] Contracts and NDAs
 | the owner
 | `partial`
-| `lawyer` _(agent)_, `adversarial-reader` _(agent)_, `contract-practice`, `corpus-repository`, `test-strategy`, `guardrails`
+| `corpus-repository`, `guardrails`
 | `named-workers-and-legal`
 | medium
 |===
@@ -321,7 +321,7 @@ How sure each use case's text is (its Open Points) and the first question only t
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/proposals-and-formal-offers/spec.md[UC-W8]
 | high / medium
-| Which PDF toolchain and template carry the company style (LaTeX on Overleaf, as UC-W16, or another)?
+| Which PDF toolchain and template carry the company style (LaTeX, as UC-W16, or another)?
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-leads-and-partnerships/spec.md[UC-W9]
 | medium

@@ -37,7 +37,7 @@ issues:
     group: deferred-issues
     initiative: catalogue-features
   - id: named-workers-and-legal
-    title: "Legal documents (UC-W16): Odoo access, and the live trial in the contract repository (`meaningfy-ws/legal-agreements`)."
+    title: "Legal documents (UC-W16): served by the contract repository's own agent (`meaningfy-ws/legal-agreements`); Odoo access and the live trial follow there."
     group: deferred-issues
     initiative: catalogue-features
 # Open work only. An archived EPIC leaves the file once no open proposal names it in

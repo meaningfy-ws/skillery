@@ -6,7 +6,7 @@
 # Matching: an entry matches when its tool pattern matches and, if given, the model, method and fields match;
 # an entry with fields_unless_with does not match when the write also touches one of those fields (a conversion is judged by odoo-convert alone).
 # Tool names are normalised, connector-neutral: odoo.* = the Odoo MCP server; gmail.*, calendar.*, drive.* =
-# the Google Workspace connectors; slack.*, atlassian.*, miro.*, overleaf.* = those connectors; memory.* = the
+# the Google Workspace connectors; slack.*, atlassian.*, miro.* = those connectors; memory.* = the
 # company memory server; browser.* = a browser-control connector; docs.* = a document-editing connector;
 # trigger.* = any scheduler; vault.write = the run-note folder. Entries for a connector that is not installed
 # never match and cost nothing; they stay so that installing one never loosens its tier.
@@ -252,16 +252,13 @@ entries:
   tool: ["atlassian.create*", "atlassian.update*", "atlassian.edit*", "atlassian.add*", "atlassian.transition*"]
   tier: ask
 
-# ---------------- Miro, Overleaf ----------------
+# ---------------- Miro ----------------
 - id: miro-write
   tool: ["miro.*_create*", "miro.*_update*", "miro.*_move*", "miro.*_sync*", "miro.*_restore", "miro.*_resolve", "miro.*_reply", "miro.*_role_update", "miro.create_*", "miro.import*", "miro.record_ui_feedback"]
   tier: ask
 - id: miro-share-delete
   tool: ["miro.*_share", "miro.*_delete"]
   tier: never
-- id: overleaf-write
-  tool: [overleaf.write_file, overleaf.write_section]
-  tier: ask
 
 # ---------------- Meaningfy memory ----------------
 - id: memory-write

@@ -223,7 +223,6 @@ Feature: The navigator follows the work, not the launch directory
         | workflow       | lead              | skill                   |
         | architecting   | system-architect  | architecture            |
         | modelling      | conceptual-modeller | conceptual-modelling  |
-        | contract       | lawyer            | contract-practice       |
         | epic-delivery  | team-lead         | epic-delivery           |
         | epic-shaping   | epic-planner      | epic-planning           |
         | devops         | devops-engineer   | infrastructure-operations |

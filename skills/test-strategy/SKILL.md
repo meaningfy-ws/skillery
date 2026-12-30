@@ -25,7 +25,7 @@ Input: "write a LinkedIn post announcing our new SHACL service."
 1. **State success and failure first.** Succeeds: a cold reader given only the post says in one
    sentence what the service does. Fails: the reader cannot, or the antipattern check flags an advert.
 2. **Take the checks from the matrix.** Read `references/generic-writing.md` and
-   `references/cross-cutting.md` when the work is a post, an offer, a contract, a sales run or a
+   `references/cross-cutting.md` when the work is a post, an offer, a sales run or a
    note: it gives the rows below, each with its check, owner and who decides.
    - `CLR`, can a stranger act on it: the cold reader, CHK-33 (`technical-writing`).
    - `CLR`, genre defects: the writing antipatterns, CHK-86 and CHK-103 (`writing-antipatterns`).
@@ -123,8 +123,8 @@ the owner of each technique and never restates its steps.
   the model-validation, schema-gate and engine-checked rule rows.
 - Read `references/architecture.md` when the work is system design, an ADR or a diagram: it adds
   the walkthrough, diagram and conformance rows.
-- Read `references/generic-writing.md` when the work is a post, an offer, a contract, a sales run
-  or a note: it adds the writing, voice, estimate, contract, sales and vault rows.
+- Read `references/generic-writing.md` when the work is a post, an offer, a sales run
+  or a note: it adds the writing, voice, estimate, sales and vault rows.
 - Read `references/cross-cutting.md` whenever a family file is read: it adds the checks every
   family shares (agent reports, house rules, archive, the repository's gates), with no six-question
   rule.

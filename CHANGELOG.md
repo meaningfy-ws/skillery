@@ -21,6 +21,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-planning`, `epic-delivery`: if a repository's `AGENTS.md` has a *Change path*, it says which work needs an
   EPIC, not only for a bug fix. Without one, nothing changes.
 
+### Removed
+
+- **BREAKING:** the bundle `meaningfy-legal`, with the skill `contract-practice`, the agent `lawyer`, the mod
+  `lawyer-refusals` and navigator's built-in contract workflow; they live in the contract repository now. Uninstall
+  the plugin, and complete a contract workflow file that extends the built-in one
+  ([what to do](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc)). The optional dependency Overleaf,
+  which only the lawyer used, is no longer listed, and `test-strategy` no longer lists the contract checks CHK-92,
+  CHK-93 and CHK-160.
+
 ## [5.6.0] - 2026-12-30
 
 This release adds a skill that classifies the classes of a model, puts a project's settings in one file and runs
