@@ -19,11 +19,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   Code. If you added the marketplace without a branch, your next update moves you to `main`; at `#develop` you stay
   until you add it again: [Setup, *Update*](docs/modules/ROOT/pages/environment/setup.adoc#4-update).
 
+## [6.0.1] - 2026-12-30
+
 ### Fixed
 
-- The description of `meaningfy-core` is at most 500 characters again, the limit Claude warned about when it synced
-  the marketplace. The plugin holds the same skills and agents as before. `make lint` now fails when a plugin
-  description is longer than that.
+- Claude showed the warning "Plugin description must be at most 500 characters." for `meaningfy-core` when it synced
+  the marketplace. The description is now 436 characters long. The skills and agents are those of 6.0.0, and you need
+  to do nothing beyond the normal update.
+- For contributors: `make lint` in this repository now fails when a plugin description is over 500 characters.
 
 ## [6.0.0] - 2026-12-30
 
