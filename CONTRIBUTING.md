@@ -7,9 +7,12 @@ Thank you for contributing. This page is the entry point; the detail lives in th
 Clone the repository; if you are external, fork it first and clone your fork:
 
 ```bash
-git clone https://github.com/meaningfy-ws/skillery        # maintainers
-git clone https://github.com/<your-account>/skillery      # external, your fork
+git clone --branch develop https://github.com/meaningfy-ws/skillery        # maintainers
+git clone --branch develop https://github.com/<your-account>/skillery      # external, your fork
 ```
+
+The default branch, `main`, holds the last release; changes start from `develop`. When you fork, clear
+*Copy the `main` branch only*, or your fork has no `develop`.
 
 In the clone, with Python 3.11 or later and Node 23.6 or later (or 22.18 or later in the 22 line) on your machine:
 

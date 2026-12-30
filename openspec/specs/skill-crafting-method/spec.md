@@ -67,7 +67,7 @@ SHALL be proven by trigger probes (one positive, one near-miss) without a baseli
 ### Requirement: Changed behaviour is tried before the merge
 
 A pull request that changes what a skill or agent does SHALL record a trial in a real session, run before
-the merge, because Claude Desktop reads `develop` and its users get a merge at once. A wording fix SHALL
+the merge, because no later step tries the behaviour before a release delivers it. A wording fix SHALL
 need no trial.
 
 #### Scenario: A skill gives a new instruction

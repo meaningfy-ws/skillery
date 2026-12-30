@@ -12,6 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- **The default branch on GitHub is now `main`, the last release, instead of `develop`.** Claude Desktop, and a
+  marketplace added without a branch, get released work only. `#releases` stays the recommended source in Claude
+  Code. If you added the marketplace without a branch, your next update moves you to `main`; at `#develop` you stay
+  until you add it again: [Setup, *Update*](docs/modules/ROOT/pages/environment/setup.adoc#4-update).
+
 ## [6.0.0] - 2026-12-30
 
 This release removes four bundles, for sales, consulting, contracts and a personal vault. The other five stay, with

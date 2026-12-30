@@ -4,7 +4,7 @@ on:
   push:
     branches: [develop, main]
   pull_request:
-  # advisory nightly run: a red night opens or comments on one issue (nightly-issue); it blocks no merge
+  # advisory nightly run on the default branch, main: a red night opens or comments on one issue (nightly-issue); it blocks no merge
   schedule:
     - cron: "0 3 * * *"
 jobs:

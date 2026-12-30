@@ -68,13 +68,13 @@ In Claude Code:
 /plugin marketplace add meaningfy-ws/skillery#releases
 ----
 
-Keep the `+#releases+`: it is the only branch that holds released bundles. Without it the marketplace
-tracks `develop`, which carries unreleased work. To pin one release, use `+#vX.Y.Z+`.
+Keep the `+#releases+`: that branch holds the bundles as real files. Without it the marketplace follows
+the default branch, `main`. That is released work too, but its bundles are symbolic links: where Git on
+Windows does not create them, no skill loads. To pin one release, use `+#vX.Y.Z+`.
 See xref:development/releasing.adoc[`releasing.adoc`].
 
 *Claude Desktop:* claude.ai, which Claude Desktop uses, has no branch field and reads the default
-branch, `develop`, which carries unreleased work. For released bundles, install in Claude Code with
-`+#releases+`, as above.
+branch, `main`, which holds the last release. You cannot pin a release there.
 
 === Step 3 — Install the bundle(s) for your role
 
@@ -357,9 +357,13 @@ xref:bundles/vault-assistant/index.adoc[`vault-assistant`].
 *Upgrading from 2.11 or earlier?* Since 3.0.0 an agent comes only with its own bundle: to keep
 `epic-planner`, `implementer` and `code-reviewer`, also install `meaningfy-building`.
 
-*Added the marketplace from `meaningfy-ws/skillery`, `+#develop+` or `+#dist+`?* It does not follow
-releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then step 2 above, and
-reinstall your bundles.
+*Added the marketplace at `+#develop+` or `+#dist+`?* It does not follow releases. Re-add it once:
+`/plugin marketplace remove meaningfy-skillery`, then step 2 above, and reinstall your bundles.
+
+*Added it as `meaningfy-ws/skillery`, without a branch?* Until 2026-12-30 that followed `develop`. The
+two update commands above now move you to `main`, the released work (tried with Claude Code 2.1.358).
+Re-adding it with `+#releases+`, as above, is still better. It is needed when `claude plugin update` finds
+nothing newer: your copy can then be unreleased work that carries the number of the last release.
 
 These commands do not update the external tools of section 2, and this page gives no update command
 for them: follow each tool's own documentation.

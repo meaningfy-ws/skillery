@@ -119,9 +119,9 @@ Without an EPIC, `+<id>+` is a short name of your own: lower-case letters, digit
 * *The owner's yes* for a breaking change, a retirement included, and for a step that cannot be undone. A
 release needs it too.
 
-The trial comes before the merge because a merge is already a delivery: Claude Desktop reads `develop`,
-so its users get the change at once
-(xref:development/releasing.adoc[`releasing.adoc`]). Only the other installs wait for a release.
+The trial comes before the merge because no later step tries the behaviour: a release checks only that the
+bundles install, then delivers all of `develop` to every user
+(xref:development/releasing.adoc[`releasing.adoc`]).
 
 *Name the type before you edit* an existing skill: it is recorded as `metadata.type`
 (`methodology`, `practice`, `policy` or `template`; vocabulary in link:https://github.com/meaningfy-ws/skillery/blob/develop/facets.yaml[`facets.yaml`],
@@ -180,7 +180,7 @@ exactly one. Membership is declared once, in `bundles.yaml`.
 in progress: it may live on `develop`, the catalogue map lists it under "Unreleased (WIP)", nothing
 released may depend on it (`+wip_isolation+`), and the `releases` branch leaves it out.
 * *One release branch.* Every install reads the `releases` branch, which moves only at a release,
-except Claude Desktop's, which reads `develop`: xref:development/releasing.adoc[`releasing.adoc`].
+except Claude Desktop's, which reads `main`, the default branch: xref:development/releasing.adoc[`releasing.adoc`].
 * *Declared dependencies.* External skills, MCP servers and tools a bundle needs are listed where
 the user installs (`docs/modules/ROOT/pages/environment/setup.adoc`), with the exact command and the version that was
 tested.
@@ -230,7 +230,7 @@ A later edit of that skill or agent can then be checked against the same prompt.
 Where the failure was a skipped step, the fix also adds a step with a visible output: the skill or
 agent has to state what it did, for example "document read: ...", before it goes on.
 * *Triage weekly.* Small fixes to one skill may share a PR.
-* *Close with the fix.* The PR that fixes an issue closes it, and the CHANGELOG line names it, so the
+* *Close with the fix.* Whoever merges the PR that fixes an issue closes the issue by hand, and the CHANGELOG line names it, so the
 reporter can find the version that carries the fix.
 * *Say no in writing.* A declined request gets a one-paragraph reason and, where it exists, the
 skill that covers it.
