@@ -499,7 +499,7 @@ from its rendering SHALL fail the bundle gate (BU-2, DEC-19).
 
 #### Scenario: claude plugin validate accepts `dependencies` (@manual)
 
-- **WHEN** the maintainer runs `claude plugin validate bundles/<bundle>` for each of the 9 bundles
+- **WHEN** the maintainer runs `claude plugin validate bundles/<bundle>` for each of the 8 bundles
   after `make bundles`
 - **THEN** each run passes with no warning on `dependencies` and the key is kept; a warning or a
   stripped key stops the delivery stage for the owner's decision

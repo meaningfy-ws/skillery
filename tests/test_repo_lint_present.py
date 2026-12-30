@@ -1297,7 +1297,6 @@ def test_agent_frontmatter_without_a_usable_schema_is_one_finding(tmp_path):
 
 
 def test_agent_mcp_deferred_reports_the_agent_listing_an_mcp_tool_alone(tmp_path):
-    _agent(tmp_path, "lawyer", {"name": "lawyer", "tools": ["mcp__overleaf__read"]})
     _agent(tmp_path, "m", {"name": "m", "tools": ["mcp__x__y", "Read"]})
     _agent(tmp_path, "n", {"name": "n", "tools": ["mcp__x__y", "ToolSearch"]})
     _agent(tmp_path, "o", {"name": "o"})

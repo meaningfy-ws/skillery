@@ -3,9 +3,9 @@
 Stage 1: the three guarded lines of the adversarial reader's brief occur in the reference
 `guardrails/references/adversarial-reader.md` and in no other file under `skills/` or `agents/`
 (INV-1), and the reader agent's `tools:` equals the read-only list of the tool table (INV-5).
-Stage 2: the four profile homes hold a `## Review profile` section of fixed shape (D-2), and each
+Stage 2: the three profile homes hold a `## Review profile` section of fixed shape (D-2), and each
 role name occurs only under its owner's directory (INV-2).
-Stage 3: `generic-writing.md` exists, each `ROB` owner has the section, and each of the four owners
+Stage 3: `generic-writing.md` exists, each `ROB` owner has the section, and each of the three owners
 has an `exists` `VAL` and `ROB` row (D-10; that no row names D is `CLOSED_FAMILIES`', INV-4).
 Stage 4: `sales-conversations`' *After* section points to `executive-communication`'s profile
 (D-71), and the read step of two profile homes names the reference that holds the brief (D-70).
@@ -33,7 +33,6 @@ READER_AGENT = "agents/adversarial-reader.md"
 READER_TOOLS = ["Read", "Grep", "Glob"]
 PROFILE_HOMES = (
     "skills/proposal-writing/SKILL.md",
-    "skills/contract-practice/SKILL.md",
     "skills/executive-communication/SKILL.md",
     "skills/meaningfy-voice/references/channels/linkedin.md",
 )
@@ -41,7 +40,6 @@ PROFILE_LABELS = ("**Succeeds**", "**Fails**", "**Reader**", "**Attacks**")
 PROFILE_HEADING = "## Review profile"
 ROLES = (  # (pattern, owner directory)
     (r"sceptical[\s-]buyer", "skills/proposal-writing/"),
-    (r"opposing[\s-]counsel", "skills/contract-practice/"),
     (r"stranger[\s-]scrolling", "skills/meaningfy-voice/"),
     (r"busy[\s-]recipient", "skills/executive-communication/"),
 )
@@ -149,7 +147,6 @@ def role_errors(files: Mapping[str, str | None], roles: tuple[tuple[str, str], .
 MATRIX_FILE = "skills/test-strategy/references/generic-writing.md"
 OWNER_SKILLS = (
     "proposal-writing",
-    "contract-practice",
     "meaningfy-voice",
     "executive-communication",
 )
@@ -292,13 +289,13 @@ def test_a_role_under_its_owner_passes_in_both_forms():
 
 def test_a_role_in_a_foreign_file_fails_naming_file_and_role_in_both_forms():
     files = {
-        "skills/other/SKILL.md": "the Opposing Counsel objects",
-        "agents/x.md": "an opposing-counsel appears",
+        "skills/other/SKILL.md": "the Sceptical Buyer objects",
+        "agents/x.md": "a sceptical-buyer appears",
         "skills/executive-communication/SKILL.md": "the busy  recipient",
     }
     assert role_errors(files, ROLES) == [
-        r"agents/x.md holds the role 'opposing[\s-]counsel', which belongs only under skills/contract-practice/",
-        r"skills/other/SKILL.md holds the role 'opposing[\s-]counsel', which belongs only under skills/contract-practice/",
+        r"agents/x.md holds the role 'sceptical[\s-]buyer', which belongs only under skills/proposal-writing/",
+        r"skills/other/SKILL.md holds the role 'sceptical[\s-]buyer', which belongs only under skills/proposal-writing/",
     ]
 
 
@@ -327,9 +324,9 @@ def test_a_missing_matrix_file_fails():
 
 
 def test_an_owner_without_a_rob_row_fails_naming_owner_and_question():
-    lines = [r for r in _full_rows() if not (r.startswith("| ROB") and "`contract-practice`" in r)]
+    lines = [r for r in _full_rows() if not (r.startswith("| ROB") and "`proposal-writing`" in r)]
     assert matrix_errors(MATRIX_FILE, _matrix(*lines), PROFILE_FILES) == [
-        f"{MATRIX_FILE}: no 'ROB' row with status exists names contract-practice"
+        f"{MATRIX_FILE}: no 'ROB' row with status exists names proposal-writing"
     ]
 
 

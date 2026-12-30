@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/proposals-and-formal-offers/spec.md sha256:d9f45b9f93af418e6e4bb4ad9bdfde089b29356030d42fd1073d5cafbd765bce; edit the use case -->
+<!-- generated from architecture/use-cases/proposals-and-formal-offers/spec.md sha256:9a1b229a53f7e6ca0297338edb42be5d07ccff5b8e1ccc3dccedfcc33ef63b2d; edit the use case -->
 # UC-W8 Proposals and formal offers
 
 ## Purpose
@@ -50,7 +50,7 @@ file. Accepted proposals are kept as examples for the PDF template slice.
 **Confidence:** high for slices 1 and 2 (the owner approved the sections on 2026-10-26); medium for
 the PDF slice.
 
-- Which PDF toolchain and template carry the company style (LaTeX on Overleaf, as UC-W16, or another)?
+- Which PDF toolchain and template carry the company style (LaTeX, as UC-W16, or another)?
 - Who may approve a price: the owner only, or the salesperson within a band?
 
 ## Requirements

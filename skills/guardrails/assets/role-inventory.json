@@ -1,5 +1,5 @@
 {
-  "bundles": ["meaningfy-core", "meaningfy-consulting", "meaningfy-sales", "meaningfy-architecture", "meaningfy-building", "meaningfy-devops", "meaningfy-legal", "vault-assistant", "meaningfy-navigator"],
+  "bundles": ["meaningfy-core", "meaningfy-consulting", "meaningfy-sales", "meaningfy-architecture", "meaningfy-building", "meaningfy-devops", "vault-assistant", "meaningfy-navigator"],
   "modes": {"spawn-model": "deny", "sandbox-bypass": "warn"},
   "command_families": {
     "harmless": ["cd", "echo", "printf", "true", "test", "head", "tail", "cut", "sort", "uniq", "wc", "cat", "grep", "ls"],
@@ -13,9 +13,9 @@
      "message": "This kills every process that matches, also another session's. Kill the process id you started."}]},
   "roles": {
     "lead": {
-      "model": "sonnet", "agents": ["conceptual-modeller", "devops-engineer", "lawyer", "release-manager", "system-architect", "team-lead", "technical-writer"], "played_by": [],
+      "model": "sonnet", "agents": ["conceptual-modeller", "devops-engineer", "release-manager", "system-architect", "team-lead", "technical-writer"], "played_by": [],
       "spawn": "named",
-      "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch", "mcp__gitnexus__*", "mcp__serena__*", "mcp__overleaf__*"]},
+      "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch", "mcp__gitnexus__*", "mcp__serena__*"]},
       "bypass": ["test-run", "git-write", "env-sync", "containers"], "deny_commands": []},
     "planner": {
       "model": "fable", "agents": ["epic-planner"], "played_by": [],

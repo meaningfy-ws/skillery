@@ -57,6 +57,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - Skillery's licence is Apache 2.0 everywhere: `LICENSE` held the GPL-3.0 text and `package.json` said MIT. A skill
   with its own `LICENSE.txt` stays under that licence.
 
+### Removed
+
+- **BREAKING:** the bundle `meaningfy-legal`, with the skill `contract-practice`, the agent `lawyer`, the mod
+  `lawyer-refusals` and navigator's built-in contract workflow; they live in the contract repository now. Uninstall
+  the plugin, and complete a contract workflow file that extends the built-in one
+  ([what to do](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc)). The optional dependency Overleaf,
+  which only the lawyer used, is no longer listed.
+
 ### Deprecated
 
 - The bundle `vault-assistant`: its nine skills move to the plugin `vaultsmith`, whose repository is private, and the

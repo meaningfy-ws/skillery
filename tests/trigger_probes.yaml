@@ -133,9 +133,6 @@ probes:
     expect: vault-planning
     near_miss_of: vault-daily
   # Near-miss probes for the context-economy description cuts (stage 3), D-7.
-  - probe: "the client sent back their version of the freelance contract, align our clauses with it"
-    expect: contract-practice
-    near_miss_of: proposal-writing
   - probe: "add this call summary to the house material repository and run its checks"
     expect: corpus-repository
     near_miss_of: technical-writing
@@ -362,19 +359,13 @@ probes:
   - probe: "load my own rules for agents before you write this note"
     expect: rulebook
     near_miss_of: corpus-repository
-  - probe: "draft the freelance contract for this mission and check it against the client addendum"
-    expect: contract-practice
   - probe: "write the offer for this client with scope, estimate and price"
     expect: proposal-writing
-    near_miss_of: contract-practice
   # design-by-contract (contracts-in-code 1.2): the skill and its two near misses.
   - probe: "add a precondition and a postcondition for INV-3 on the order repository port"
     expect: design-by-contract
   - probe: "does the order repository code belong in adapters or services"
     expect: cosmic-python
-    near_miss_of: design-by-contract
-  - probe: "review the liability clause of this supplier contract"
-    expect: contract-practice
     near_miss_of: design-by-contract
   # test-strategy D-7: the skill and its neighbours.
   - probe: "which checks does this LinkedIn post need before I publish it"

@@ -23,7 +23,7 @@ declare the six facets. Its body plus `references/` SHALL be at most 8,192 bytes
 
 #### Scenario: A legal contract is a near miss
 - **WHEN** a person asks to review the liability clause of a supplier contract
-- **THEN** `contract-practice` fires and `design-by-contract` does not
+- **THEN** `design-by-contract` does not fire
 
 #### Scenario: The skill outgrows its cap
 - **WHEN** the skill's body plus references exceed 8,192 bytes

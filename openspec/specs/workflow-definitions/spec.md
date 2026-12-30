@@ -16,7 +16,7 @@ the catalogue or appear in the `skills:` list of a `dependencies.yaml` entry, ch
 - **THEN** `make validate` fails, naming the file and the unknown name
 
 ### Requirement: Default workflow files live in their host skills
-The nine default workflow files SHALL live in one host skill each, among them: epic-shaping in
+The eight default workflow files SHALL live in one host skill each, among them: epic-shaping in
 `epic-planning`, epic-delivery (with the brownfield variant) in `epic-delivery`, architecting in `architecture`, modelling in
 `conceptual-modelling`, release in `meaningfy-release`, DevOps (with interactive intervention,
 incident, check-up and unattended variants) in `infrastructure-operations`, sales in
@@ -35,19 +35,13 @@ incident, check-up and unattended variants) in `infrastructure-operations`, sale
 - **THEN** `conceptual-modelling` points to its workflow file, and `architecture`'s file no longer holds them
 
 ### Requirement: Host skills point to their workflow files
-The nine default workflow files SHALL live in one host skill each, also: documentation in `technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9), and
-contract in `contract-practice` (named-workers-and-legal D-10). Each host skill SHALL point to its
-file. A skill that hosts a workflow is an activity skill; any other skill is a know-how skill
+The eight default workflow files SHALL live in one host skill each, also: documentation in
+`technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9). Each host skill SHALL point to its file. A skill that hosts a workflow is an activity skill; any other skill is a know-how skill
 (named-workers-and-legal DEC-3).
 
 #### Scenario: Looking up the documentation workflow
 - **WHEN** a contributor looks for the docs-stage phases the navigator uses
 - **THEN** `technical-writing` points to its workflow file, whose phases are inventory, write, verify, cold-read and publish
-
-#### Scenario: Looking up the contract workflow
-- **WHEN** a contributor looks for the contract phases the navigator uses
-- **THEN** `contract-practice` points to its workflow file, whose phases are intake, draft, align,
-  review, negotiate, sign and harvest, and which declares no gates
 
 ### Requirement: Repo workflow files override
 A repository SHALL be able to add or override workflows with files in its own docs. A repo file with

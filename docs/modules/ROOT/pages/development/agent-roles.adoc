@@ -8,12 +8,12 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 | Role | Agents (played by) | Model | Effort | Spawn | Activity | Tools allowed | Bypass
 
 | `lead`
-| conceptual-modeller, devops-engineer, lawyer, release-manager, system-architect, team-lead, technical-writer
+| conceptual-modeller, devops-engineer, release-manager, system-architect, team-lead, technical-writer
 | sonnet
 |
 | named
 |
-| Read, Grep, Glob, Edit, Write, Bash, Skill, Agent, ToolSearch, `+mcp__gitnexus__*+`, `+mcp__serena__*+`, `+mcp__overleaf__*+`
+| Read, Grep, Glob, Edit, Write, Bash, Skill, Agent, ToolSearch, `+mcp__gitnexus__*+`, `+mcp__serena__*+`
 | test-run, git-write, env-sync, containers
 
 | `planner`

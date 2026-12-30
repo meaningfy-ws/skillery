@@ -32,7 +32,6 @@ test('epic-shaping denies Write on a source file in each of its six phases, and 
 for (const [file, skillName, last] of [
   ['skills/epic-planning/assets/workflows/epic-shaping.workflow.json', 'epic-planning', 'revise'],
   ['skills/architecture/assets/workflows/architecting.workflow.json', 'architecture', 'domain'],
-  ['skills/contract-practice/assets/workflows/contract.workflow.json', 'contract-practice', null],
   ['skills/sales-operations/assets/workflows/sales.workflow.json', 'sales-qualification', 'pipeline'],
 ] as const) {
   const r = load([file])

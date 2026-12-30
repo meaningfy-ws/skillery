@@ -816,10 +816,6 @@ cases:
   group: Other connectors
   tool: miro.board_create
   tier: ask
-- case: overleaf-write
-  group: Other connectors
-  tool: overleaf.write_section
-  tier: ask
 - case: docs-write
   group: Other connectors
   tool: docs.update

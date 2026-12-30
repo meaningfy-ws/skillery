@@ -20,11 +20,6 @@ APPLIED = [
     ("epic-planning/SKILL.md", "what must not be used to reach it"),
     ("formal-reasoning/SKILL.md", 'Reporting `PASS` as "the policy is consistent"'),
     ("linkml-engineering/SKILL.md", "Trusting a regenerated golden file"),
-    (
-        "test-strategy/references/check-scope.md",
-        "the adversarial reader on what a party can claim (`guardrails`); then the owner or counsel",
-    ),
-    ("test-strategy/references/check-scope.md", "`contract-practice`, `guardrails`"),
     ("test-strategy/references/check-scope.md", "which commit, and has what it read changed since"),
     (
         "test-strategy/references/check-scope.md",

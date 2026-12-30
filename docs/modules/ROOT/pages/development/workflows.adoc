@@ -206,11 +206,6 @@ not a file only skillery has). A repository's own file may add criteria and need
 | `sales-agent`
 | —
 
-| Contract (provisional, no gates)
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/contract-practice/assets/workflows/contract.workflow.json[`contract-practice`]
-| `lawyer`
-| —
-
 | Documentation
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/technical-writing/assets/workflows/documentation.workflow.json[`technical-writing`]
 | `technical-writer`

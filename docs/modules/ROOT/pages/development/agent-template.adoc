@@ -94,9 +94,9 @@ needs one, material kept in a repository outside skillery. There is no separate 
 agent file under this standard is the worker.
 
 * *Persona form.* The role line is `+You are **<Persona> the <role>**.+` and the description starts
-with the same `+<Persona> the <role>+` phrase, for example "Tolic the lawyer". `+<Persona>+` is one
+with the same `+<Persona> the <role>+` phrase, for example "Ana the architect". `+<Persona>+` is one
 capitalised ASCII word, without diacritics. The persona lives only in the text: the file and
-dispatch name stay the role (`agents/lawyer.md`, `name: lawyer`), and skill names never carry a
+dispatch name stay the role (`agents/system-architect.md`, `name: system-architect`), and skill names never carry a
 persona. The agents are listed in the roster of
 xref:architecture:index.adoc#agent-roster[the architecture page].
 * *A lead's primary skill is an activity skill*
@@ -110,8 +110,7 @@ and its `disallowedTools` do not deny it; it follows `guardrails`, _Subagent dis
 *Refuses* line names whom it delegates a job to, preferring a read-only subagent for a survey or
 a check. A subagent does not inherit its parent's `disallowedTools`, so an agent with
 `disallowedTools` scopes `Agent` (e.g. `Agent(adversarial-reader)`) or denies it. `Agent` stays
-unscoped unless a refusal needs it. The
-`lawyer` scopes it to `Explore`, `verifier` and the adversarial reader.
+unscoped unless a refusal needs it.
 * *A lead loads its primary skill first.* A lead is the main session, and preloaded skills emit no
 load event, so its `+## Glue+` step 1 is: "Load `+<primary skill>+` with the Skill tool before anything
 else, so the session's workflow is shown."

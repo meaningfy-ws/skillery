@@ -5,7 +5,7 @@
 // agent's frontmatter (agents/*.md), bundles.yaml and facets.yaml.
 // tests/test_skill_inventory.py fails the build if this drifts.
 
-68 skills and 18 agents across 9 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`].
+67 skills and 17 agents across 8 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`].
 
 == Bundle requirements
 
@@ -20,7 +20,6 @@ flowchart LR
   b_meaningfy_architecture["meaningfy-architecture"]
   b_meaningfy_building["meaningfy-building"]
   b_meaningfy_devops["meaningfy-devops"]
-  b_meaningfy_legal["meaningfy-legal"]
   b_vault_assistant["vault-assistant"]
   b_meaningfy_navigator["meaningfy-navigator"]
   b_meaningfy_sales --> b_meaningfy_consulting
@@ -286,25 +285,6 @@ flowchart LR
   style a_devops_engineer fill:#5a2d82,color:#ffffff,stroke:#000
   style a_ops_watch fill:#5a2d82,color:#ffffff,stroke:#000
   style a_infra_reviewer fill:#5a2d82,color:#ffffff,stroke:#000
-....
-
-=== meaningfy-legal diagram
-
-[mermaid]
-....
-flowchart LR
-  s_contract_practice["contract-practice"]
-  s_corpus_repository["corpus-repository"]
-  s_guardrails["guardrails"]
-  s_meaningfy_git_workflow["meaningfy-git-workflow"]
-  a_lawyer{{"lawyer"}}
-  m_lawyer_refusals["lawyer-refusals (mod)"]
-  a_lawyer -.-> s_contract_practice
-  a_lawyer -.-> s_corpus_repository
-  a_lawyer -.-> s_guardrails
-  a_lawyer -.-> s_meaningfy_git_workflow
-  style s_contract_practice fill:#1e1e1e,color:#ffffff,stroke:#000
-  style a_lawyer fill:#5a2d82,color:#ffffff,stroke:#000
 ....
 
 === vault-assistant diagram
@@ -669,7 +649,7 @@ The commercial role: proposal and offer writing, estimation, and the sales pipel
 | `stable`
 | `practice`
 | `estimation`, `executive-communication`, `decision-package`, `semantic-consulting-coach`, `guardrails`
-| `estimation`, `decision-package`, `sales-qualification`, `sales-conversations`, `executive-communication`, `semantic-consulting-coach`, `writing-antipatterns`, `contract-practice`
+| `estimation`, `decision-package`, `sales-qualification`, `sales-conversations`, `executive-communication`, `semantic-consulting-coach`, `writing-antipatterns`
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/estimation/SKILL.md[`estimation`]
 | A fixed-cost scoping and estimation checklist: work breakdown, PERT-weighted effort, uncertainty ranges and contingency.
@@ -1268,47 +1248,6 @@ The operations role: provision and change servers as code (infrastructure-operat
 | —
 |===
 
-== meaningfy-legal
-
-The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. Deprecated: its skill and its agent live in the contract repository meaningfy-ws/legal-agreements, which is private, and this bundle leaves skillery in the next major version.
-
-|===
-| Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/contract-practice/SKILL.md[`contract-practice`]
-| Use when drafting, revising or aligning a contract in a contract repository: "draft the freelance contract for this mission", "the client sent back their version", "propose a new clause version".
-| `contracts`
-| `legal`
-| `generic`
-| `any`
-| `experimental`
-| `methodology`
-| —
-| `corpus-repository`, `proposal-writing`, `sales-conversations`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/lawyer.md[`lawyer`] _(agent)_
-| Tolic the lawyer drafts, revises and aligns contracts and proposes clause changes, each on a branch with a PR the owner approves.
-| `contracts`
-| `legal`
-| `generic`
-| `any`
-| `experimental`
-| —
-| `contract-practice`, `corpus-repository`, `guardrails`, `meaningfy-git-workflow`
-| —
-
-| link:https://github.com/meaningfy-ws/skillery/tree/develop/mods/lawyer-refusals[`lawyer-refusals`] _(mod)_
-| Claude Code mod
-| —
-| —
-| —
-| —
-| —
-| —
-| —
-| —
-|===
-
 == vault-assistant
 
 The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated: the nine skills move to the plugin vaultsmith, whose repository is private, and this bundle leaves skillery in a major release, not before vaultsmith 0.2.0.
@@ -1591,7 +1530,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `contracts`
 | draft, revise and align contracts and other legal agreements
-| `contract-practice`, `lawyer` _(agent)_
+| —
 
 | `house-material`
 | work from a repository of house material by its own rules
@@ -1633,7 +1572,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `legal`
 | contracts, NDAs and other legal documents
-| `contract-practice`, `lawyer` _(agent)_
+| —
 
 | `design`
 | graphics, visuals and diagrams in company style
@@ -1651,7 +1590,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `generic`
 | no domain knowledge; transfers anywhere
-| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `guardrails`, `skillery-feedback`, `rulebook`, `rule-learner`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `executive-communication`, `estimation`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `clarity-gate`, `bdd-gherkin`, `test-suite-care`, `ui-testing`, `contract-practice`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_, `sales-agent` _(agent)_, `lawyer` _(agent)_
+| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `guardrails`, `skillery-feedback`, `rulebook`, `rule-learner`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `executive-communication`, `estimation`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `clarity-gate`, `bdd-gherkin`, `test-suite-care`, `ui-testing`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_, `sales-agent` _(agent)_
 
 | `semantic-data`
 | semantic technologies, ontologies, data governance
@@ -1717,7 +1656,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `any`
 | no single stage
-| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `skill-orchestration`, `executive-communication`, `session-retrospective`, `contract-practice`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `technical-writer` _(agent)_, `lawyer` _(agent)_
+| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `skill-orchestration`, `executive-communication`, `session-retrospective`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `technical-writer` _(agent)_
 |===
 
 === maturity
@@ -1727,7 +1666,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `experimental`
 | in trial; may change or go
-| `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, `formal-reasoning`, `concept-classification`, `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-delivery`, `session-retrospective`, `stage-check`, `design-by-contract`, `test-suite-care`, `ui-testing`, `assurance-profile`, `infrastructure-operations`, `stack-operations`, `service-reliability`, `infrastructure-security`, `contract-practice`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_, `proposal-writer` _(agent)_, `sales-agent` _(agent)_, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_, `team-lead` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `devops-engineer` _(agent)_, `ops-watch` _(agent)_, `infra-reviewer` _(agent)_, `lawyer` _(agent)_
+| `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, `formal-reasoning`, `concept-classification`, `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-delivery`, `session-retrospective`, `stage-check`, `design-by-contract`, `test-suite-care`, `ui-testing`, `assurance-profile`, `infrastructure-operations`, `stack-operations`, `service-reliability`, `infrastructure-security`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_, `proposal-writer` _(agent)_, `sales-agent` _(agent)_, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_, `team-lead` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `devops-engineer` _(agent)_, `ops-watch` _(agent)_, `infra-reviewer` _(agent)_
 
 | `stable`
 | in use and maintained
@@ -1745,7 +1684,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `methodology`
 | when, in what order, with which goal and opponent; loaded by the coordinator, one phase at a time
-| `technical-writing`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `skill-orchestration`, `sales-operations`, `architecture`, `conceptual-modelling`, `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `meaningfy-release`, `infrastructure-operations`, `contract-practice`
+| `technical-writing`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `skill-orchestration`, `sales-operations`, `architecture`, `conceptual-modelling`, `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `meaningfy-release`, `infrastructure-operations`
 
 | `practice`
 | how to do one craft well; loaded by one worker for one task

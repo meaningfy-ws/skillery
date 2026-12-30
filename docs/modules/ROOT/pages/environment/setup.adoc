@@ -106,9 +106,6 @@ same root `VERSION`.
 | `meaningfy-devops`
 | ...operate servers and stacks
 
-| `meaningfy-legal`
-| ...draft, revise or align contracts
-
 | `vault-assistant`
 | ...keep a personal Obsidian vault (a workflow bundle)
 
@@ -154,7 +151,7 @@ Confirm `meaningfy-core` (and any other bundle you installed) shows as *enabled*
 bundle loads exactly its own skills and agents. The first number counts skills, the second agents:
 `meaningfy-core` 18 / 2,
 `meaningfy-consulting` 2 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
-`meaningfy-building` 20 / 8, `meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1,
+`meaningfy-building` 20 / 8, `meaningfy-devops` 4 / 3,
 `vault-assistant` 9 / 0, `meaningfy-navigator` 0 / 0 (`+claude plugin details <bundle>+` lists them).
 With `meaningfy-building`, the `/openspec-…` skills work only after a repository is prepared: check them
 then, as xref:bundles/meaningfy-building/index.adoc#prerequisites[its prerequisites] describe.
@@ -177,8 +174,8 @@ reference — *what* each one is, *why* it's needed, and its pinned *source/vers
 |===
 | What runs on Node | Who has it | Minimum version
 
-| the hooks of `meaningfy-core`; the `lawyer-refusals` hook of `meaningfy-legal`
-| every user; legal
+| the hooks of `meaningfy-core`
+| every user
 | none stated
 
 | the `skills` installer of step 4 (`skills@1.8.1`)
@@ -342,7 +339,6 @@ Each bundle's page lists its own prerequisites:
 * xref:bundles/meaningfy-architecture/index.adoc#prerequisites[`meaningfy-architecture`]
 * xref:bundles/meaningfy-building/index.adoc#prerequisites[`meaningfy-building`]
 * xref:bundles/meaningfy-devops/index.adoc#prerequisites[`meaningfy-devops`]
-* xref:bundles/meaningfy-legal/index.adoc#prerequisites[`meaningfy-legal`]
 * xref:bundles/vault-assistant/index.adoc#prerequisites[`vault-assistant`]
 * xref:bundles/meaningfy-navigator/index.adoc#prerequisites[`meaningfy-navigator`]
 

@@ -20,11 +20,11 @@
 *** xref:bundles/meaningfy-core/index.adoc[]
 **** xref:bundles/meaningfy-core/communication.adoc[]
 **** xref:bundles/meaningfy-core/rules.adoc[]
-*** xref:bundles/meaningfy-legal/index.adoc[]
 *** xref:bundles/meaningfy-sales/index.adoc[]
 **** xref:bundles/meaningfy-sales/sales-agent.adoc[]
 *** xref:bundles/vault-assistant/index.adoc[]
 **** xref:bundles/vault-assistant/vault-assistant.adoc[]
+** xref:bundles/meaningfy-legal/index.adoc[]
 * xref:practice/index.adoc[]
 ** xref:practice/roles-and-raci.adoc[]
 ** AI coding

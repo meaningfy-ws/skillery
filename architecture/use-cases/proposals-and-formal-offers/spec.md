@@ -49,7 +49,7 @@ file. Accepted proposals are kept as examples for the PDF template slice.
 **Confidence:** high for slices 1 and 2 (the owner approved the sections on 2026-10-26); medium for
 the PDF slice.
 
-- Which PDF toolchain and template carry the company style (LaTeX on Overleaf, as UC-W16, or another)?
+- Which PDF toolchain and template carry the company style (LaTeX, as UC-W16, or another)?
 - Who may approve a price: the owner only, or the salesperson within a band?
 
 ## Requirements

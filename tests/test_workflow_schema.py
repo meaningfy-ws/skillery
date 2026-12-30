@@ -35,8 +35,8 @@ def test_schema_is_a_valid_draft_2020_12_schema():
     Draft202012Validator.check_schema(SCHEMA)
 
 
-def test_the_catalogue_has_nine_defaults_and_two_overrides():
-    assert len(DEFAULTS) == 9
+def test_the_catalogue_has_eight_defaults_and_two_overrides():
+    assert len(DEFAULTS) == 8
     assert len(OVERRIDES) == 2
 
 

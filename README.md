@@ -29,16 +29,13 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 - **Consultants** — advisory work: semantic-tech coaching, decision packages, executive communication.
 - **Sales people** — proposals, estimates and the sales pipeline.
 - **Operators** — servers and stacks as code, daily checks and incidents.
-- **Legal** — contracts in your own contract repository. The bundle `meaningfy-legal` is deprecated: its skill and its
-  agent live in the contract repository `meaningfy-ws/legal-agreements`, which is private, and the bundle leaves in the
-  next major version: [what to do](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc).
 - **Vault keepers** — a personal Obsidian vault. The bundle `vault-assistant` is deprecated: its skills move to the
   plugin `vaultsmith`, whose repository is private, and the bundle leaves in a major release,
   not before vaultsmith 0.2.0: [what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc).
 
 ## What's inside
 
-66 skills in **9 bundles: 7 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
+67 skills in **8 bundles: 6 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
 table below is bundle-level only. For the per-skill picture — purpose, which cross-cutting concern
 each one serves, and which skills depend on which — see
 the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) (a generated map + tables, not hand-maintained).
@@ -52,7 +49,6 @@ the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) 
 | [**meaningfy-architecture**](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc) | `architecture` *(workflow)* · `conceptual-modelling` *(workflow)* · `modelling-conventions` · `linkml-engineering` · `formal-reasoning` · `concept-classification` · `living-specification` | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL). | `meaningfy-core`; optional: `meaningfy-building`, to keep decision records |
 | [**meaningfy-building**](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc) | `product-discovery` · `development-style` · `platform-realisation` · `epic-planning` *(workflow)* · `epic-delivery` *(workflow)* · `epic-portfolio-review` · `session-retrospective` · `spec-stewardship` · `clarity-gate` · `bdd-gherkin` · `meaningfy-code-review` · `stage-check` · `cosmic-python` · `design-by-contract` · `test-suite-care` · `ui-testing` · `project-setup` · `assurance-profile` · `ci-cd-delivery` · `meaningfy-release` *(workflow)* | The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release). | `meaningfy-core`, `meaningfy-architecture` |
 | [**meaningfy-devops**](docs/modules/ROOT/pages/bundles/meaningfy-devops/index.adoc) | `infrastructure-operations` *(workflow)* · `stack-operations` · `service-reliability` · `infrastructure-security` | The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer. | `meaningfy-core` |
-| [**meaningfy-legal**](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc) | `contract-practice` *(workflow)* | The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. Deprecated: its skill and its agent live in the contract repository meaningfy-ws/legal-agreements, which is private, and this bundle leaves skillery in the next major version. | `meaningfy-core` |
 | [**vault-assistant**](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc) | `vault-setup` · `vault-conventions` · `vault-project` · `vault-resume` · `vault-capture` · `vault-promote` · `vault-tidy` · `vault-planning` · `vault-daily` | The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated: the nine skills move to the plugin vaultsmith, whose repository is private, and this bundle leaves skillery in a major release, not before vaultsmith 0.2.0. | `meaningfy-core` |
 | [**meaningfy-navigator**](docs/modules/ROOT/pages/bundles/meaningfy-navigator/index.adoc) | the `navigator` mod | Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop). | `meaningfy-core` |
 <!-- /GENERATED -->
@@ -62,7 +58,7 @@ above, and ship with the bundle of their primary skill: `technical-writer` and `
 with **`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-reviewer`, `verifier`,
 `plan-attacker`, `gate-runner` and `release-manager` with **`meaningfy-building`**; `system-architect` and `conceptual-modeller` with
 **`meaningfy-architecture`**; `proposal-writer` and `sales-agent` with **`meaningfy-sales`**; `devops-engineer`, `ops-watch` and
-`infra-reviewer` with **`meaningfy-devops`**; `lawyer` with **`meaningfy-legal`**. `meaningfy-building` requires
+`infra-reviewer` with **`meaningfy-devops`**. `meaningfy-building` requires
 `meaningfy-architecture` (install both); every bundle's requirements are in the
 [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc).
 
@@ -178,12 +174,6 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 | Change, deploy, resize or retire a server or stack | `devops-engineer` (consent card before anything is applied) → `infrastructure-operations`, `stack-operations` |
 | Check the fleet every day, answer alerts at night | `ops-watch` (scheduled; setup in [`devops-agents.adoc`](docs/modules/ROOT/pages/bundles/meaningfy-devops/devops-agents.adoc)) → `service-reliability` |
 | Review an infrastructure PR or plan | `infra-reviewer` (read-only; you post its report on the PR) |
-
-*Legal*
-
-| I want to… | Reach for (in order) |
-|---|---|
-| Draft, revise or align a contract | a `lawyer` session (Tolic) started in your contract repository → `contract-practice` |
 
 
 **The build loop, step by step** (one epic), is on the

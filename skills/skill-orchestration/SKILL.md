@@ -48,7 +48,6 @@ Goal: "which skill for preparing a negotiation?"
 - Read `references/meaningfy-architecture.md` when the goal is system design, domain or schema modelling: it adds the rows for that bundle.
 - Read `references/meaningfy-building.md` when the goal is planning, writing, reviewing or releasing code: it adds the rows for that bundle.
 - Read `references/meaningfy-devops.md` when the goal is servers, stacks, monitoring or secrets: it adds the rows for that bundle.
-- Read `references/meaningfy-legal.md` when the goal is a contract: it adds the rows for that bundle.
 - Read `references/vault-assistant.md` when the goal is the owner's Obsidian vault: it adds the rows for that bundle.
 
 Only the person can start `vault-setup`, `vault-daily`, `vault-promote` and `vault-tidy`, so they are
