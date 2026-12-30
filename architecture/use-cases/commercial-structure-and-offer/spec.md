@@ -55,7 +55,7 @@ contents, form and steps are a first guess.
 - Does the commercial structure replace, extend or sit above the engagement stages and the services
   catalogue already in the repo (parked as HQ-08.1, the commercial layer)?
 - What does a complete structure contain, and is there one per market or one for the company?
-- Where are the offer-design reference materials, and may they go into the change's `inputs/`?
+- Where are the offer-design reference materials?
 
 ## Requirements
 

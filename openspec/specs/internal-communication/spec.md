@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/internal-communication/spec.md sha256:74c60bddcd323c168fb11abb8c9a08575ef8b20a3fe535f47a8258ec058646c1; edit the use case -->
+<!-- generated from architecture/use-cases/internal-communication/spec.md sha256:cc99775fb17be7eb778a26640b480962808e76acb091817df5ceb4afb47e9128; edit the use case -->
 # UC-W15 Internal communication
 
 ## Purpose
@@ -22,14 +22,15 @@ handbook, and personal messages to one employee.
 
 **Artefacts:**
 
-- Not built, and not planned in skillery: the briefing and message drafts, and the channel they are
-  sent through.
+- Not built, and not planned in skillery: the `internal-comms` agent, the briefing and message drafts,
+  and the channel they are sent through.
 - Planned: the internal-message channel profile, today a placeholder at
   `skills/meaningfy-voice/references/channels/internal-message.md` (`add-content-creation`).
 
 **Evidence:**
 
 - `tests/trigger_probes.yaml`: the `executive-communication` probes.
+
 **Feedback Loop:**
 
 The owner's edits to each draft are the signal: a repeated edit becomes a Defect issue and ends as a

@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/commercial-structure-and-offer/spec.md sha256:b0f8cfdf85ad440d53ca436acc2405d30143eb4f4550b41e154fe9b04389426f; edit the use case -->
+<!-- generated from architecture/use-cases/commercial-structure-and-offer/spec.md sha256:c48ada6f2301e8e52f8a78b3379ac5e0cede25e682fb53fb008857e3bb81ac59; edit the use case -->
 # UC-W12 Commercial structure and offer
 
 ## Purpose
@@ -56,7 +56,7 @@ contents, form and steps are a first guess.
 - Does the commercial structure replace, extend or sit above the engagement stages and the services
   catalogue already in the repo (parked as HQ-08.1, the commercial layer)?
 - What does a complete structure contain, and is there one per market or one for the company?
-- Where are the offer-design reference materials, and may they go into the change's `inputs/`?
+- Where are the offer-design reference materials?
 
 ## Requirements
 

@@ -31,7 +31,7 @@ issues:
   - id: epic-delivery-docs-review-set
     title: "`epic-delivery` docs stage: say that the code review set is skipped."
     group: tickets
-  # What UC-W1, UC-W6, UC-W7, UC-W13 and UC-W16 still wait for, or have elsewhere.
+  # What UC-W1, UC-W6 to UC-W16 and UC-W22 still wait for, or have elsewhere.
   - id: add-devops-bundle
     title: "DevOps (UC-W6): the unattended runtime and its allow-listed operations, in `infrastructure-stacks`; needs the owner's hand-runs IT-1..IT-4."
     group: deferred-issues

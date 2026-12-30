@@ -82,7 +82,7 @@ The catalogue SHALL ensure that the owner has a decision or artefact for the que
 #### Scenario: UC-W14.E1b The question is generic business (cash flow, scaling, funding)
 - **WHEN** at step 1 the question is generic business (cash flow, scaling, funding)
 - **THEN** outside that skill's domain;
-  planned for the `business-coach` agent.
+  a general `business-coach` agent is not planned in skillery, it belongs to `vaultsmith`.
 - **AND** The coach does not decide for the owner and does not draft before the thinking is ready unless asked.
   Every figure it did not receive is marked as an assumption.
 

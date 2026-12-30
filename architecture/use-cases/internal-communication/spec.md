@@ -21,14 +21,15 @@ handbook, and personal messages to one employee.
 
 **Artefacts:**
 
-- Not built, and not planned in skillery: the briefing and message drafts, and the channel they are
-  sent through.
+- Not built, and not planned in skillery: the `internal-comms` agent, the briefing and message drafts,
+  and the channel they are sent through.
 - Planned: the internal-message channel profile, today a placeholder at
   `skills/meaningfy-voice/references/channels/internal-message.md` (`add-content-creation`).
 
 **Evidence:**
 
 - `tests/trigger_probes.yaml`: the `executive-communication` probes.
+
 **Feedback Loop:**
 
 The owner's edits to each draft are the signal: a repeated edit becomes a Defect issue and ends as a

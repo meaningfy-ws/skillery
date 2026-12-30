@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/business-coach-and-strategic-partner/spec.md sha256:dc6eeb0a386f875622f52c4d5aabda03e2cad4bec249b92950b1bc43e7b7ed35; edit the use case -->
+<!-- generated from architecture/use-cases/business-coach-and-strategic-partner/spec.md sha256:4ef8ab724e0edf8ae870e18f0f221a882386be97cd2305121f9ee767ff9971ba; edit the use case -->
 # UC-W14 Business coach and strategic partner
 
 ## Purpose
@@ -83,7 +83,7 @@ The catalogue SHALL ensure that the owner has a decision or artefact for the que
 #### Scenario: UC-W14.E1b The question is generic business (cash flow, scaling, funding)
 - **WHEN** at step 1 the question is generic business (cash flow, scaling, funding)
 - **THEN** outside that skill's domain;
-  planned for the `business-coach` agent.
+  a general `business-coach` agent is not planned in skillery, it belongs to `vaultsmith`.
 - **AND** The coach does not decide for the owner and does not draft before the thinking is ready unless asked.
   Every figure it did not receive is marked as an assumption.
 

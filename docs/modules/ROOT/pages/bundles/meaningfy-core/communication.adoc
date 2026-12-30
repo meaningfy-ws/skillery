@@ -125,7 +125,7 @@ flowchart LR
     R --> EC["executive-communication writes<br/><b>only the cover message<br/>or the executive summary</b>"]
     R --> BA["Brand rule: logo and<br/>'Made in Luxembourg' label<br/>from the company Brand folder"]
     G --> SK["Quotation skeleton:<br/>section order, hours × rate,<br/>VAT, validity, change control"]
-    SK --> GAP["<b>Not covered yet</b><br/>proposal-writing has the Decision<br/>Phase proposal and SoW only"]
+    SK --> GAP["<b>Not covered</b><br/>proposal-writing has the Decision<br/>Phase proposal and SoW only"]
 
     classDef done fill:#e8f6ec,stroke:#2f9a55,color:#111
     classDef gap fill:#fdecec,stroke:#c94a4a,stroke-dasharray:5 5,color:#111
