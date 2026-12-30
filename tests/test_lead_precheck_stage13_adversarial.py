@@ -267,7 +267,7 @@ def expected(case: Case) -> tuple[int, str, str, bool]:
     capped = sum(not ln.endswith(" blocked") for ln in case.printed) >= case.limits[1]
     if line is None:
         line = blocked_of(case, stuck)
-    elif capped:
+    elif capped and not (case.peek and case.printed and case.printed[-1] == line):
         return 1, "", "", False
     if line is None:
         return 1, "", err, False

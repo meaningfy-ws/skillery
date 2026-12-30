@@ -251,7 +251,9 @@ On Windows, or whenever you do not want a schedule, open Claude Code in the chec
 Act as the roadmap lead for <owner>/<repo> (checkout <checkout>): follow the epic-delivery skill reference roadmap-lead.md.
 ----
 
-It runs the same precheck, does one item and ends. Start it again for the next item.
+It runs the same precheck, does one item and ends. Start it again for the next item. A start by hand is not
+counted, but once the schedule has used the day's starts it finds no new item. It assumes the default limit of
+three: if you set another, add "run the precheck with `--max-per-day <n>`" to the message.
 
 == Switch it off
 

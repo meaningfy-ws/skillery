@@ -724,6 +724,47 @@ def test_a_blocked_line_does_not_use_up_the_daily_cap(world):
     assert world.run("--max-per-day", "1")[:2] == (0, "b 1 1.1 ready")
 
 
+# --- the daily cap and the session a counted start began -----------------------------------------
+
+
+@pytest.mark.parametrize("cap", ["1", "2", "3", "4"])
+def test_the_session_of_every_permitted_start_finds_its_item(world, cap):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    for _ in range(int(cap)):
+        assert world.run("--max-per-day", cap)[:2] == (0, "a 1 1.1 ready")
+        assert world.run("--peek", "--max-per-day", cap)[:2] == (0, "a 1 1.1 ready")
+        assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")  # a session is not told the cap
+    assert world.run("--max-per-day", cap) == (1, "", "")
+    assert len(world.log.read_text().splitlines()) == int(cap)
+
+
+def test_a_session_nobody_counted_gets_no_new_item_once_the_cap_is_reached(world):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    assert world.run("--peek", "--max-per-day", "1")[:2] == (0, "a 1 1.1 ready")  # under the cap
+    assert world.run("--max-per-day", "1")[:2] == (0, "a 1 1.1 ready")
+    world.set_gh(prs=[pr(7, "a", head="feature/a-stage-1")])  # the last start is at work on it
+    assert world.run("--peek", "--max-per-day", "1") == (1, "", "")
+
+
+def test_a_blocked_line_after_the_last_start_gives_its_session_no_item(world):
+    world.base(["a"], epic_files("a"))
+    assert world.run("--max-per-day", "1")[:2] == (0, "a 1 1.1 ready")
+    with open(world.log, "a") as fh:
+        now = datetime.now(timezone.utc)
+        fh.write(f"{now:%Y-%m-%dT%H:%M:%SZ} {world.repo} c blocked open blocked\n")
+    assert world.run("--peek", "--max-per-day", "1") == (1, "", "")
+
+
+def test_two_starts_at_the_same_moment_do_not_share_the_last_place(tmp_path):
+    """Both read the log under the cap, so the place is given under the log's lock."""
+    pc = load_precheck()
+    log = tmp_path / "attempts"
+    assert pc.append_attempt(log, tmp_path, "a 1 1.1 ready", 1)
+    assert not pc.append_attempt(log, tmp_path, "b 1 1.1 ready", 1)
+    assert pc.append_attempt(log, tmp_path, "c blocked open blocked", 1)  # outside the cap
+    assert pc.attempts_today(log, tmp_path, "") == ["a 1 1.1 ready", "c blocked open blocked"]
+
+
 # --- #747: a started EPIC is finished first ------------------------------------------------------
 
 

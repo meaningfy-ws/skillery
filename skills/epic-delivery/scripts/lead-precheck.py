@@ -9,7 +9,7 @@ Prints one line and exits 0: `<id> plan <pr> plan` for an eligible plan PR, else
 else `--roadmap-cmd`, to which `next --json` is appended): started EPICs first, the last merged stage's before
 the others. An EPIC's `tasks.md` and hand-over are read from its pushed `feature/<id>` where that is ahead of the base. With no item left, `<id> blocked <reason>[,<reason>] blocked` for an EPIC held back until a person
 acts, once a day per EPIC (`--peek` prints it only when it is the last line logged today). Exit 1 prints nothing to start (a red base, the daily
-cap, no item left) and, when EPICs were held back, names on stderr each one, `<id> live: <reason>[, <reason>]`; exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
+cap, at which `--peek` still prints the last line logged today while it is the item to start, no item left) and, when EPICs were held back, names on stderr each one, `<id> live: <reason>[, <reason>]`; exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
 It never writes to the repository: it reads, and appends the printed line to the attempts log (not
 with `--peek`). The session claims. Standard library plus PyYAML (the roadmap's own).
 """
@@ -106,9 +106,16 @@ def attempts_today(log: Path, repo: Path, today: str) -> list[str]:
     ]
 
 
-def append_attempt(log: Path, repo: Path, line: str) -> None:
+def cap_reached(printed: list[str], max_per_day: int) -> bool:
+    """A blocked line starts no work, so it does not count."""
+    return sum(not ln.endswith(" blocked") for ln in printed) >= max_per_day
+
+
+def append_attempt(log: Path, repo: Path, line: str, max_per_day: int | None = None) -> bool:
+    """Log the line, unless another start took the last place of the day since the cap was read."""
     log.parent.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    counted = max_per_day is not None and not line.endswith(" blocked")
     try:
         with open(log, "a", encoding="utf-8") as fh:
             if WINDOWS:  # waits up to 10 s, then OSError
@@ -116,13 +123,16 @@ def append_attempt(log: Path, repo: Path, line: str) -> None:
                 msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
             else:
                 fcntl.flock(fh, fcntl.LOCK_EX)
-            fh.write(f"{stamp} {repo} {line}\n")
+            free = not (counted and cap_reached(attempts_today(log, repo, stamp[:10]), max_per_day))
+            if free:
+                fh.write(f"{stamp} {repo} {line}\n")
             if WINDOWS:
                 fh.flush()
                 os.lseek(fh.fileno(), _LOCK_AT, os.SEEK_SET)
                 msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
     except OSError as exc:
         raise Failure(f"attempts log unwritable: {exc}") from exc
+    return free
 
 
 def archive_tree(repo: Path, base: str, dest: Path) -> None:
@@ -657,9 +667,6 @@ def main(argv=None) -> int:
             return 1
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         printed = attempts_today(log, repo, today)
-        capped = (
-            sum(not ln.endswith(" blocked") for ln in printed) >= args.max_per_day
-        )  # a blocked line starts no work
         blocked: list[str] = []
         stuck: dict[str, set[str]] = {}
         ask = _Ask(repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd)
@@ -668,12 +675,14 @@ def main(argv=None) -> int:
             for entry in blocked:  # stderr tells a stall from nothing to do
                 print(entry, file=sys.stderr)
             line = blocked_item(stuck, printed, args.peek)
-        elif capped:
+        # a peek may repeat the last line: its session was counted when that was printed
+        elif cap_reached(printed, args.max_per_day) and not (args.peek and printed[-1:] == [line]):
             return 1
         if line is None:
             return 1
-        if not args.peek:  # an attempt counts toward the cap before anything is printed
-            append_attempt(log, repo, line)
+        # an attempt counts toward the cap before anything is printed
+        if not args.peek and not append_attempt(log, repo, line, args.max_per_day):
+            return 1
         print(line)
         return 0
     except Failure as exc:
