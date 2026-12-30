@@ -20,7 +20,7 @@ Sales assistant: groom the CRM, keep accounts, write customised emails in a pred
 
 Deciding whether a new lead or partnership deserves attention (UC-W9), qualifying a prospect in a
 conversation (UC-W10), writing proposals (UC-W8), producing sales materials such as brochures and
-case studies (a separate project), and server deployment of the agent (a named follow-up).
+case studies (a separate project), and server deployment of the agent (slice 3).
 
 **Artefacts:**
 
@@ -49,7 +49,7 @@ correction that repeats is fixed in `vaultsmith`.
    tasks): served by `vaultsmith`, not by skillery.
 2. The interactive mode (account review and email drafting on request; `sales-agent` in a human
    session): served by `vaultsmith`, not by skillery.
-3. Server deployment (OpenClaw): planned as a named follow-up of `add-sales-bundle`, no change yet.
+3. Server deployment (OpenClaw): not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 

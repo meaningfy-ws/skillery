@@ -337,7 +337,7 @@ How sure each use case's text is (its Open Points) and the first question only t
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/commercial-structure-and-offer/spec.md[UC-W12]
 | low
-| Does the commercial structure replace, extend or sit above the engagement stages and the services catalogue already in the repo (parked as HQ-08.1, the commercial layer)?
+| Does the commercial structure replace, extend or sit above the engagement stages and the services catalogue already in the repo?
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/negotiation-thinking-partner/spec.md[UC-W13]
 | low

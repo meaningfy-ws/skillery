@@ -208,7 +208,7 @@ initiatives:
     group: deferred-epics
     notes:
       - "A feature becomes a change in `openspec/changes/` only when its material is in hand; an empty bundle is never created to reserve a place."
-      - "Parked questions of the v2 work, each to become a row here when answered: HQ-02.2, HQ-02.3, HQ-02.4, HQ-02.5, HQ-04.1, HQ-08.1 and HQ-00.1, in `openspec/changes/archive/2026-10-26-rebundle-by-activity/inputs/hard-questions-v2.md`."
+      - "Parked questions of the v2 work, each to become a row here when answered: HQ-02.2, HQ-02.3, HQ-02.4, HQ-02.5, HQ-04.1 and HQ-00.1, in `openspec/changes/archive/2026-10-26-rebundle-by-activity/inputs/hard-questions-v2.md`."
     epics:
       - id: add-demo-builder
         summary: "Demo builder (UC-W21): a `demo-builder` agent and demo scaffolding; needs demo examples and the target stack."
@@ -244,7 +244,7 @@ initiatives:
       - "2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred. They, `reference-graph` and `invariant-trace` have no change folder."
       - "2026-12-23 (owner): `commercial-opponents` returns as its own row, with the eleven opponent placeholders moved out of `commercial-portfolio` (its OT-1 to OT-11, D-28), so that EPIC can be archived."
       - "2026-12-29 (owner's direction of 2026-12-29, `retire-vault-assistant` DEC-7): `add-vault-local-config` and `vault-lifecycle-method` leave the roadmap; new vault work belongs to the plugin `vaultsmith`. The nine `vault-*` skills are frozen here, a fix that blocks a release excepted."
-      - "2026-12-30 (owner): `add-commercial-chain`, `add-business-partners`, `add-advisory-agent` and `commercial-opponents` leave the roadmap; new commercial work belongs to the marketplace `vaultsmith`. The contract phases of `commercial-opponents` belong to the contract repository."
+      - "2026-12-30 (owner): `add-commercial-chain`, `add-business-partners`, `add-advisory-agent` and `commercial-opponents` leave the roadmap; new commercial work belongs to the marketplace `vaultsmith`. The contract phases of `commercial-opponents` belong to the contract repository. The parked question HQ-08.1 (the commercial layer) and the server deployment of the sales agent (UC-W7) go the same way."
     epics:
       - id: reference-graph
         summary: "The skill reference graph, its acyclicity and coverage checks, and the anatomy view; then the undeclared mentions sorted and the checks made blocking. Kept from `dependency-lint` (dropped 2026-12-17; its gated PLAN is at `1ab93eaf`), with `reference-sorting` and `phase-coverage` folded in."
