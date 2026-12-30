@@ -1,18 +1,18 @@
-# Hand-over: one-config-file, acceptance report written
+# Hand-over: one-config-file, accepted
 
 ## Done
-The acceptance report, `evidence/acceptance-report.md`, and the second run of the demo on the merged code, in the close PR of `feature/one-config-file`. Every criterion passes.
-Merged PRs of this EPIC: #1190 (the plan), #1192 (stage 1), #1193 (stage 2, the last build stage).
+The EPIC is accepted under the owner's standing instruction: `evidence/acceptance.md`, in the close PR #1194 with the acceptance report.
+Merged PRs of this EPIC: #1190 (the plan), #1192 (stage 1), #1193 (stage 2, the last build stage), #1195 (three fixes from #1191, after the demo).
 Findings that are not Critical are in issue #1191.
 
 ## Decided since the PLAN
-DD-1 to DD-24 (evidence/decisions-log.md, Delivery decisions).
+DD-1 to DD-26 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-The accept, on the open close PR: on the owner's `accept one-config-file`, or their standing instruction for a report whose every criterion passes, add `evidence/acceptance.md` and merge the close PR after the local gates. After it, one step per session: the docs stage when docs are owed (decide in `evidence/docs-owed.md`; the missing link from `upgrading-to-5.adoc` to the move is a candidate), the archive, the close-out. On `reject`, a fix stage.
+The docs stage: decide in `evidence/docs-owed.md` which pages are owed. The missing link from `upgrading-to-5.adoc` to the move is a candidate (#1191). With no docs owed, write that there and take the archive in the same session. After it, one step per session: the archive, the close-out.
 
 ## Prompt
-On `feature/one-config-file`: Start on opus (guardrails §5). Act as the team lead. Close openspec/changes/one-config-file from handover.md: take the owner's answer on the acceptance report and merge the close PR.
+On `feature/one-config-file`: Start on opus (guardrails §5). Act as the team lead. Close openspec/changes/one-config-file from handover.md: decide the docs owed, then the docs stage or the archive.
