@@ -3903,10 +3903,21 @@ def test_lost_settings_named_in_agents_stop_the_run(tmp_path, lost, flags, offer
     assert f"AGENTS.md names the {named} but no settings file records it" in done.stderr
     # the hint offers a flag only where the script then accepts it
     assert [flag for flag in ("--style", "--assurance") if flag in done.stderr] == offered
-    # with one old file left, the way out is the move and then the line (DD-17)
+    # with one old file left, the way out is the move and then the line (DD-17); older scripts refuse
+    # the move, so the upgrade steps that copy the newer ones come before it (DD-23), and git is first
     kind, value = named.split()
-    way = f'skillery_conf.py move {tmp_path} and add the line {kind} = "{value}"'
-    assert (way in done.stderr) == (len(lost) == 1)
+    ways = [
+        "restore it (git log",
+        "copy the newer scripts",
+        "references/modernizing-existing-projects.md",
+        f'skillery_conf.py move {tmp_path} and add the line {kind} = "{value}"',
+    ]
+    places = [done.stderr.find(way) for way in ways]
+    assert places[0] > 0
+    if len(lost) == 1:
+        assert places == sorted(places)
+    else:
+        assert places[1:] == [-1, -1, -1]
 
 
 @needs_bash
@@ -4012,9 +4023,12 @@ def test_the_promotion_steps_end_in_a_scaffold_that_runs(tmp_path, generation): 
     if generation == "new":
         assert _assure(tmp_path, "--style", "prototype-first").returncode == 0
         style_file = tmp_path / CONF
-    else:
-        _old_files(tmp_path, "--style", "prototype-first")
-        style_file = tmp_path / OLD_FILES[0]
+    else:  # moved first, as the text before the steps says (DD-23): older scripts need both lines
+        body = " ".join(_text(ROOT / "skills/development-style/SKILL.md").split())
+        moved_first = "A repository that still has the two old files is moved first"
+        gate = body.index("### The promotion gate")
+        assert gate < body.index(moved_first) < body.index("1. Hand over")
+        style_file = _moved(tmp_path, "--style", "prototype-first")
     # step 2: the entry, the style line of the settings and the one of AGENTS.md
     entry = (
         '\n[[gate]]\noutcome = "promote"\nto = "engineered"\ndate = 2026-02-03\ndecision = "DEC-4"\n'
@@ -4024,11 +4038,8 @@ def test_the_promotion_steps_end_in_a_scaffold_that_runs(tmp_path, generation): 
     style_file.write_text(settings, encoding="utf-8")
     agents = tmp_path / "AGENTS.md"
     lines = [n for n in _text(agents).splitlines(True) if "**Development style:**" not in n]
-    # step 3: a written tier line goes, and the tier line of AGENTS.md names the new default
-    for name in (CONF, OLD_FILES[1]):
-        if (tmp_path / name).exists():
-            text = _text(tmp_path / name).replace('tier = "script"\n', "")
-            (tmp_path / name).write_text(text, encoding="utf-8")
+    # step 3: no tier line is written here, and the tier line of AGENTS.md names the new default
+    assert "tier =" not in settings
     old_tier, new_tier = "**Assurance tier:** script", "**Assurance tier:** standard"
     assert old_tier in "".join(lines)
     agents.write_text("".join(lines), encoding="utf-8")

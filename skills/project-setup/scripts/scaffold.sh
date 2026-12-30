@@ -238,8 +238,10 @@ esac
 # line, is lost or misnamed, and a run would write the default over the only sign of it. A given flag is
 # not stopped, and the hint offers one only where the run then accepts it: with no settings file.
 # way_out LINE FLAG : the way out other than git; a run completes no settings file that exists (DD-17).
+# Older check scripts refuse the move, so the upgrade steps that copy the newer ones are named (DD-23).
+MOVE_STEPS="${MOVE_COMMAND:+copy the newer scripts (project-setup, references/modernizing-existing-projects.md), run $MOVE_COMMAND}"
 way_out() {
-  if [[ -n "$STYLE_FILE$TIER_FILE" ]]; then echo ", or ${MOVE_COMMAND:+run $MOVE_COMMAND and }add the line $1 at the top of skillery-conf.toml"
+  if [[ -n "$STYLE_FILE$TIER_FILE" ]]; then echo ", or ${MOVE_STEPS:+$MOVE_STEPS and }add the line $1 at the top of skillery-conf.toml"
   elif [[ -n "$2" ]]; then echo ", or give $2"; fi
 }
 if [[ -z "$SET_STYLE" && "$STYLE_GIVEN" -eq 0 ]]; then
@@ -269,7 +271,7 @@ if [[ "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
     lacking=""
     [[ -z "$SET_TIER" && "$ASSURANCE" != "$DEFAULT_TIER" ]] && lacking="tier = \"$ASSURANCE\""
     [[ -z "$SET_ARCHETYPE" && "$ARCHETYPE" != "product" ]] && lacking="${lacking:+$lacking and }archetype = \"$ARCHETYPE\""
-    advice="add it at the top of skillery-conf.toml" ; [[ -n "$MOVE_COMMAND" ]] && advice="first run: $MOVE_COMMAND, then $advice"
+    advice="add it at the top of skillery-conf.toml" ; [[ -n "$MOVE_STEPS" ]] && advice="first $MOVE_STEPS, then $advice"
     [[ -z "$lacking" ]] || { echo "ERROR: ${TIER_FILE:-$STYLE_FILE} lacks a line this run needs: $lacking; $advice; nothing written." >&2; exit 2; }
   fi
   [[ "$SET_OVERRIDES" -eq 0 ]] \

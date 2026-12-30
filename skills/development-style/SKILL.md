@@ -113,14 +113,17 @@ does neither.
 
 A promotion needs two approvals, both named in the entry: the business user approves the content,
 the technical owner approves the promotion. One person may hold both roles. With one missing,
-nothing changes. On promotion:
+nothing changes. A repository that still has the two old files is moved first, by the upgrade steps of
+`project-setup` (`references/modernizing-existing-projects.md`). On promotion:
 
 1. Hand over the seed in `product-discovery`'s seed form; the gate has no form of its own.
 2. Append the entry, remove the `style` line from the settings and keep the entries, and remove the
    style line from `AGENTS.md`.
 3. Raise the assurance tier to the new style's default: delete a written `tier` line, and name the
    new tier in the tier line of `AGENTS.md`. A higher tier stays (`assurance-profile`).
-4. Re-run `project-setup`'s scaffold, keeping existing files, and apply its warnings about them.
+4. Re-run `project-setup`'s scaffold, keeping existing files, and apply its warnings about them. The
+   commit message holds, for each file `check-integrity` reports, a line with the promotion's
+   decision id and the file's whole path.
 
 **`low-code`: the re-assessment**, at the second EPIC, the first dependant and the first
 deployment: `harden`, `hand-over` or `carry-on`. A part handed over to engineered realisation goes
