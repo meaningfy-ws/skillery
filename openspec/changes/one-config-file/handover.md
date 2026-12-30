@@ -1,18 +1,19 @@
-# Hand-over: one-config-file, accepted
+# Hand-over: one-config-file, documentation written
 
 ## Done
-The EPIC is accepted under the owner's standing instruction: `evidence/acceptance.md`, in the close PR #1194 with the acceptance report.
-Merged PRs of this EPIC: #1190 (the plan), #1192 (stage 1), #1193 (stage 2, the last build stage), #1195 (three fixes from #1191, after the demo).
+The EPIC is accepted (`evidence/acceptance.md`) and its docs stage is done in #1196: `evidence/docs-owed.md`, `evidence/cold-read.md`.
+Merged PRs of this EPIC: #1190 (the plan), #1192 (stage 1), #1193 (stage 2, the last build stage), #1195 (three fixes from #1191, after the demo), #1194 (the acceptance report), #1196 (the docs stage).
 Findings that are not Critical are in issue #1191.
+The gates need `TMPDIR` on the disk of `/` where `/tmp` is a mount of its own (as on lps-desktop): else `test_exit_2_with_one_stderr_line_when_git_cannot_be_read` fails.
 
 ## Decided since the PLAN
-DD-1 to DD-26 (evidence/decisions-log.md, Delivery decisions).
+DD-1 to DD-28 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-The docs stage: decide in `evidence/docs-owed.md` which pages are owed. The missing link from `upgrading-to-5.adoc` to the move is a candidate (#1191). With no docs owed, write that there and take the archive in the same session. After it, one step per session: the archive, the close-out.
+The archive: the review-cost record, then archive the change per `spec-stewardship`, in the archive PR `docs: archive one-config-file`. Once it is merged after the local gates, the same session runs the close-out (`closeout.py one-config-file`).
 
 ## Prompt
-On `feature/one-config-file`: Start on opus (guardrails §5). Act as the team lead. Close openspec/changes/one-config-file from handover.md: decide the docs owed, then the docs stage or the archive.
+On `feature/one-config-file`: Start on opus (guardrails §5). Act as the team lead. Close openspec/changes/one-config-file from handover.md: the archive, then the close-out.
