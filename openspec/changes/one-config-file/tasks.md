@@ -38,7 +38,7 @@ under `Q`, to `scaffold.sh` or to `tools/setup_manifest.py`, run `make bundles`,
   4. Implement the style check of D-5.
   Reuses: `skillery_conf.read`; `entry_findings`, `agents_findings`. Impact: `problems` has one caller, `main`; `record_findings` one, `problems`.
   Keep: every other finding text of today but the file name, "the record holds" included; no `__pycache__` written. Done when: `pytest tests/test_check_style.py tests/test_check_style_present.py` passes.
-- [ ] 1.5 Read the tier through the reader and check the tier line · D-5 · DEC-7 · small 35
+- [x] 1.5 Read the tier through the reader and check the tier line · D-5 · DEC-7 · small 35
   Files: `Q/check_profile.py`, `T/test_conformance.py`, `T/features/assurance-profile.feature`
   Steps:
   1. Add the scenarios of the modified requirement "The profile check fails an unenforced profile" to the feature.
@@ -47,7 +47,7 @@ under `Q`, to `scaffold.sh` or to `tools/setup_manifest.py`, run `make bundles`,
   4. Implement the profile check of D-5.
   Reuses: `skillery_conf.read`, `tier_of`. Impact: `problems` has one caller, `main`; `profile` is also called by `Q/check_setup.py` and stays until 1.6.
   Keep: the other tests of `T/test_conformance.py` and `T/test_check_profile_present.py`. Done when: both files pass.
-- [ ] 1.6 Take the setup check's key from the reader · D-5 · small 20
+- [x] 1.6 Take the setup check's key from the reader · D-5 · small 20
   Files: `Q/check_setup.py`, `Q/check_profile.py`, `T/test_conformance.py`
   Steps: give the shared fixture `scripts/quality/skillery_conf.py` and `development-styles.tsv`, and leave the settings files out of its manifest; write failing tests that a library with only `archetype = "library"` gives the key `library/standard`, that no file gives `product/standard`, and that no registry gives the one missing-file line; change the two tests that expect `quality-profile.toml:1: files: missing` beside a registry to expect no such line (they then prove that a default repository is in order); implement the setup check of D-5; remove `check_profile.profile` once nothing calls it.
   Reuses: `skillery_conf.read`, `tier_of`. Impact: `profile_key`, `profile_lines` and `effective_levels` have one caller each, in the same file.
