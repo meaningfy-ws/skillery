@@ -2,15 +2,19 @@
 """Read a repository's skillery settings. Standard library only (Python 3.11).
 
     python3 scripts/quality/skillery_conf.py show <root>
+    python3 scripts/quality/skillery_conf.py move [root]
 
 The settings are the keys of skillery-conf.toml at the repository root; an absent key, and an absent
 file, mean the default. While that file is absent, development-style.toml and quality-profile.toml
 are read instead (until 6.0.0). `show` prints six `key=value` lines: found, style, tier and
 archetype as written (empty when absent), decided and overrides.
-Exit codes: 0 read, 2 cannot read, with one line that names the file.
+`move` writes skillery-conf.toml from the two old files, proves that it reads the same and only then
+deletes them; run again after an interruption, it finishes.
+Exit codes: 0 done, 2 cannot read or move, with one line that names the file.
 """
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -39,10 +43,20 @@ KEYS = {
 OVERRIDE_HEADER = re.compile(r"\s*\[\[\s*override\s*\]\]")
 NAME = re.compile(r"[\w-]+")
 STYLE_FIELDS = 3
+TABLE_HEADER = re.compile(r"^[ \t]*\[", re.MULTILINE)
+HEAD = "# The skillery settings of this repository; an absent key means its default.\n"
+# The text that shows a check script can work with the new file.
+MOVE_NEEDS = {
+    "check_style.py": "skillery_conf",
+    "check_profile.py": "skillery_conf",
+    "check_setup.py": "skillery_conf",
+    "check_test_integrity.py": "settings_of",
+}
+SETUP_ENTRY = {"outcome": "setup", "to": DEFAULT_STYLE}
 
 
 class UnreadableError(Exception):
-    """The settings cannot be read; the message names the file."""
+    """The settings cannot be read or moved; the message names the file."""
 
 
 class Settings(NamedTuple):
@@ -59,10 +73,13 @@ class Settings(NamedTuple):
     override_lines: list  # the line of each [[override]] header in profile_file
 
 
-def read_optional(path):
-    """The file's text, or None when there is no such file; a broken link is no absent file."""
+def read_optional(path, newline=None):
+    """The file's text, or None when there is no such file; a broken link is no absent file.
+
+    `newline=""` keeps the line ends as they are in the file."""
     try:
-        return path.read_text(encoding="utf-8")
+        with path.open(encoding="utf-8", newline=newline) as file:
+            return file.read()
     except (OSError, ValueError) as error:
         if isinstance(error, FileNotFoundError) and not path.is_symlink():
             return None
@@ -157,13 +174,151 @@ def show(root):
     ]
 
 
+def refuse_older_scripts(root):
+    """Stop when a check script of the repository would not find the settings after the move."""
+    for name, needed in MOVE_NEEDS.items():
+        text = read_optional(root / "scripts/quality" / name)
+        if text is not None and needed not in text:
+            raise UnreadableError(
+                f"scripts/quality/{name}: older than the move: copy the newer one"
+            )
+
+
+def kept(gate):
+    """The gate entries to keep: all, but for a lone setup as the default with only a date."""
+    if len(gate) == 1 and {**gate[0], "date": None} == {**SETUP_ENTRY, "date": None}:
+        return []
+    return gate
+
+
+def table_part(text):
+    """The text from its first uncommented table header to its end."""
+    header = TABLE_HEADER.search(text or "")
+    return text[header.start() :] if header else ""
+
+
+def compose(answer, old_style, old_profile, styles):
+    """The new file's text for the old files' Settings and texts; empty when all is default."""
+    defaults = {"style": DEFAULT_STYLE, "archetype": KEYS["archetype"]}
+    if styles is not None:
+        defaults["tier"] = tier_of(answer._replace(tier=None), styles)
+    text = ""
+    for key, name in (("style", OLD_STYLE), ("tier", OLD_PROFILE), ("archetype", OLD_PROFILE)):
+        value = shown(getattr(answer, key), key, name)
+        if value and value != defaults.get(key):
+            text += f'{key} = "{value}"\n'
+    dropped = answer.gate and not kept(answer.gate)
+    for part in ("" if dropped else table_part(old_style), table_part(old_profile)):
+        if part:
+            text += ("" if text.endswith("\n") or not text else "\n") + "\n" + part
+    return text and HEAD + text
+
+
+def differing(old, new, styles):
+    """The name of the first part that the two Settings do not give alike, None when all are."""
+
+    def parts(answer):
+        return {
+            "style": KEYS["style"] if answer.style is None else answer.style,
+            "archetype": KEYS["archetype"] if answer.archetype is None else answer.archetype,
+            "tier": answer.tier if styles is None else tier_of(answer, styles),
+            "gate": kept(answer.gate),
+            "override": answer.override,
+        }
+
+    before, after = parts(old), parts(new)
+    return next((name for name in before if before[name] != after[name]), None)
+
+
+def prove_composed(text, old, styles):
+    """Stop, before anything is written, unless the text reads as the old files do."""
+    try:
+        part = differing(old, parse(text or None, None, None), styles)
+    except UnreadableError as error:
+        raise UnreadableError(f"nothing moved, the new file would not read: {error}") from error
+    if part:
+        hint = f": write it as [[{part}]] tables" if part in ("gate", "override") else ""
+        raise UnreadableError(f"nothing moved, {part} would not read the same in {CONF}{hint}")
+
+
+def prove_written(root, old, styles, interrupted):
+    """Stop, before a delete, unless the file on disk reads as the old files do.
+
+    When an interrupted move has deleted one old file, only the parts of the one left are compared:
+    the others stand in the new file alone, and nothing that is deleted now could hold them."""
+    new = parse(read_optional(root / CONF), None, None)
+    if interrupted and OLD_STYLE not in old.files:
+        old = old._replace(style=new.style, gate=new.gate)
+    if interrupted and OLD_PROFILE not in old.files:
+        old = old._replace(tier=new.tier, archetype=new.archetype, override=new.override)
+    part = differing(old, new, styles)
+    if part:
+        raise UnreadableError(f"{part} differs between {' or '.join(old.files)} and {CONF}")
+
+
+def write_whole(path, text):
+    """Write the file in one step: after a crash it is there whole or not at all."""
+    beside = path.with_name(path.name + ".tmp")
+    try:
+        try:
+            with beside.open("w", encoding="utf-8", newline="") as file:
+                file.write(text)
+                file.flush()
+                os.fsync(file.fileno())
+            os.replace(beside, path)
+        finally:
+            beside.unlink(missing_ok=True)
+    except OSError as error:
+        raise UnreadableError(f"{path.name}: cannot write: {error}") from error
+
+
+def delete(path):
+    try:
+        path.unlink()
+    except OSError as error:
+        raise UnreadableError(f"{path.name}: cannot delete, run move again: {error}") from error
+
+
+def move(root):
+    """Move the old files into the new one; yields a line per file written or deleted."""
+    root = Path(root)
+    old_style = read_optional(root / OLD_STYLE, newline="")
+    old_profile = read_optional(root / OLD_PROFILE, newline="")
+    old = parse(None, old_style, old_profile)
+    if not old.files:
+        raise UnreadableError(f"{root}: no old settings file to move")
+    refuse_older_scripts(root)
+    styles = read_optional(root / STYLES)
+    agents = (read_optional(root / "AGENTS.md") or "").splitlines()
+    interrupted = read_optional(root / CONF) is not None
+    if not interrupted:
+        text = compose(old, old_style, old_profile, styles)
+        prove_composed(text, old, styles)
+        if text:
+            write_whole(root / CONF, text)
+            yield f"written: {CONF}"
+    prove_written(root, old, styles, interrupted)
+    for name in old.files:
+        delete(root / name)
+        yield f"deleted: {name}"
+    for number, line in enumerate(agents, start=1):
+        if OLD_STYLE in line or OLD_PROFILE in line:
+            yield f"AGENTS.md:{number}: name {CONF} here: {line.strip()}"
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Read a repository's skillery settings.")
+    parser = argparse.ArgumentParser(description="Read or move a repository's skillery settings.")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("show", help="print the settings as key=value lines").add_argument("root")
+    command = commands.add_parser("show", help="print the settings as key=value lines")
+    command.add_argument("root")
+    command.set_defaults(run=show)
+    command = commands.add_parser("move", help="move the two old files into skillery-conf.toml")
+    command.add_argument("root", nargs="?", default=".")
+    command.set_defaults(run=move)
     args = parser.parse_args(argv)
     try:
-        print("\n".join(show(args.root)))
+        for line in args.run(args.root):
+            print(line)
     except UnreadableError as error:
         print(" ".join(str(error).split()), file=sys.stderr)
         return 2

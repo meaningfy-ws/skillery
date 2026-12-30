@@ -222,6 +222,272 @@ def test_show_stops_on_a_value_its_line_cannot_hold(tmp_path, value):
     assert_stopped(show(tmp_path), f"{NEW}: style: ")
 
 
+SETUP = (
+    'style = "engineered"\n\n[[gate]]\noutcome = "setup"\nto = "engineered"\ndate = "2026-01-05"\n'
+)
+SECOND_ENTRY = """
+[[gate]]
+outcome = "adopt"
+to = "low-code"
+decision = "DEC-7"
+"""
+OVERRIDE = '[[override]]\ncheck = "mutation"\nlevel = "advisory"\ndecision = "DEC-2"\n'
+CRITICAL_LIBRARY = 'archetype = "library"\ntier = "critical"\n'
+DEFAULT_PROFILE = 'archetype = "product"\ntier = "standard"\n'
+# The four repositories of inputs/failure-case.md: (old style file, old profile, keys after the move)
+FOUR = {
+    "low-code": (LOW_CODE + SECOND_ENTRY, 'archetype = "product"\ntier = "script"\n', "low-code"),
+    "critical-library": (SETUP, CRITICAL_LIBRARY + OVERRIDE, None),
+    "script-product": (SETUP, 'archetype = "product"\ntier = "script"\n' + OVERRIDE, None),
+    "default": (SETUP, DEFAULT_PROFILE, None),
+}
+
+
+def repository(root: Path, *texts: str | None) -> Path:
+    """A repository with the style table and the given new file, old style file and old profile."""
+    (root / "scripts/quality").mkdir(parents=True)
+    (root / "scripts/quality/development-styles.tsv").write_text(STYLES, encoding="utf-8")
+    for name, text in zip((NEW, OLD_STYLE, OLD_PROFILE), texts, strict=True):
+        if text is not None:
+            (root / name).write_bytes(text.encode())
+    return root
+
+
+def settings_files(root: Path) -> dict[str, bytes]:
+    return {path.name: path.read_bytes() for path in root.iterdir() if path.is_file()}
+
+
+def move(root: Path) -> subprocess.CompletedProcess:
+    command = [sys.executable, str(SCRIPT), "move", str(root)]
+    return subprocess.run(command, capture_output=True, text=True)
+
+
+def assert_nothing_changed(root: Path, word: str) -> None:
+    before = settings_files(root)
+    assert_stopped(move(root), word)
+    assert settings_files(root) == before
+
+
+def test_move_leaves_three_files_where_eight_were(conf, tmp_path):  # INV-1, INV-2
+    left = []
+    for name, (style, profile, written_style) in FOUR.items():
+        root = repository(tmp_path / name, None, style, profile)
+        before = conf.read(root)
+        done = move(root)
+        assert (done.returncode, done.stderr) == (0, "")
+        after = conf.read(root)
+        assert after.style == written_style
+        assert conf.tier_of(after, STYLES) == before.tier
+        assert (after.archetype or "product", after.override) == (before.archetype, before.override)
+        left += settings_files(root)
+    assert left == [NEW] * 3
+    low_code = (tmp_path / "low-code" / NEW).read_text(encoding="utf-8")
+    assert "tier" not in low_code
+    assert low_code.count("[[gate]]") == 2
+
+
+def test_move_prints_each_file_and_the_line_to_correct(tmp_path):
+    root = repository(tmp_path / "repo", None, LOW_CODE, DEFAULT_PROFILE)
+    agents = f"# Notes\n- **Development style:** low-code ({OLD_STYLE}): load it.\n"
+    (root / "AGENTS.md").write_text(agents, encoding="utf-8")
+    done = subprocess.run([sys.executable, str(SCRIPT), "move"], cwd=root, capture_output=True)
+    assert done.stdout.decode().splitlines() == [
+        f"written: {NEW}",
+        f"deleted: {OLD_STYLE}",
+        f"deleted: {OLD_PROFILE}",
+        f"AGENTS.md:2: name {NEW} here: - **Development style:** low-code ({OLD_STYLE}): load it.",
+    ]
+    assert (root / "AGENTS.md").read_text(encoding="utf-8") == agents
+
+
+@pytest.mark.parametrize(
+    ("style", "profile", "kept"),
+    [
+        (SETUP + SECOND_ENTRY, None, SETUP.split("\n\n")[1] + SECOND_ENTRY),
+        (SETUP + 'decision = "DEC-1"\n', None, SETUP.split("\n\n")[1] + 'decision = "DEC-1"\n'),
+        (SETUP + 'content_approved_by = "Ana"\n', None, 'content_approved_by = "Ana"\n'),
+        (PROMOTED, None, PROMOTED),
+        (PROMOTED.rstrip("\n"), OVERRIDE.rstrip("\n"), PROMOTED + "\n" + OVERRIDE.rstrip("\n")),
+        (
+            LOW_CODE.replace("\n", "\r\n"),
+            None,
+            LOW_CODE.split("\n\n")[1].replace("\n", "\r\n"),
+        ),
+        (
+            None,
+            '# a note\ntier = "critical"\n# archetype follows\narchetype = "library"\n'
+            '# [[override]] is for exceptions\n[[override]] # one\ncheck = "x"\n# end',
+            '\n[[override]] # one\ncheck = "x"\n# end',
+        ),
+    ],
+    ids=["two", "decision", "approval", "promoted", "no-final-newline", "crlf", "comments"],
+)
+def test_move_keeps_the_table_part_byte_for_byte(conf, tmp_path, style, profile, kept):  # INV-1
+    root = repository(tmp_path / "repo", None, style, profile)
+    before = conf.read(root)
+    assert move(root).returncode == 0
+    assert (root / NEW).read_bytes().endswith(kept.encode())
+    after = conf.read(root)
+    assert (after.gate, after.override) == (before.gate, before.override)
+    assert (after.tier, after.archetype) == (before.tier, before.archetype)
+
+
+def test_move_writes_the_tier_as_it_is_without_a_style_table(tmp_path):
+    root = repository(tmp_path / "repo", None, None, DEFAULT_PROFILE)
+    (root / "scripts/quality/development-styles.tsv").unlink()
+    assert move(root).returncode == 0
+    assert 'tier = "standard"\n' in (root / NEW).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("style", "profile", "word"),
+    [
+        ('gate = [{outcome = "adopt", to = "engineered"}]\n', None, "write it as [[gate]] tables"),
+        (None, 'override = [{check = "x"}]\n', "write it as [[override]] tables"),
+        (None, DEFAULT_PROFILE + SECOND_ENTRY, "gate"),
+        (LOW_CODE, "[owner]\nname = 1\n", "owner: unknown key"),
+        (LOW_CODE, 'tier = ""\n', f"{OLD_PROFILE}: tier"),
+        ("style =", None, OLD_STYLE),
+        (None, None, "no old settings file"),
+    ],
+    ids=[
+        "gate-array",
+        "override-array",
+        "gate-in-profile",
+        "unknown",
+        "empty",
+        "malformed",
+        "none",
+    ],
+)
+def test_move_refuses_what_it_cannot_carry(tmp_path, style, profile, word):
+    assert_nothing_changed(repository(tmp_path / "repo", None, style, profile), word)
+
+
+def test_move_that_cannot_prove_itself_changes_nothing(conf, tmp_path, monkeypatch, capsys):
+    root = repository(tmp_path / "repo", None, LOW_CODE, CRITICAL_LIBRARY)
+    before = settings_files(root)
+    monkeypatch.setattr(conf, "compose", lambda *_: 'archetype = "library"\n' + LOW_CODE)
+    assert conf.main(["move", str(root)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "tier" in captured.err
+    assert settings_files(root) == before
+
+
+def left_by(root: Path, *gone: str) -> Path:
+    """A moved low-code Critical library with the old files back, but for those `gone`."""
+    repository(root, None, LOW_CODE, CRITICAL_LIBRARY + OVERRIDE)
+    old = {name: text for name, text in settings_files(root).items() if name not in gone}
+    assert move(root).returncode == 0
+    for name, text in old.items():
+        (root / name).write_bytes(text)
+    return root
+
+
+@pytest.mark.parametrize("gone", [(), (OLD_STYLE,), (OLD_PROFILE,)])
+def test_move_finishes_an_interrupted_move(tmp_path, gone):
+    root = left_by(tmp_path / "repo", *gone)
+    new = (root / NEW).read_bytes()
+    assert move(root).returncode == 0
+    assert settings_files(root) == {NEW: new}
+
+
+@pytest.mark.parametrize("gone", [(), (OLD_STYLE,), (OLD_PROFILE,)])
+def test_a_new_file_that_differs_from_an_old_one_left_stops_the_move(tmp_path, gone):
+    root = left_by(tmp_path / "repo", *gone)
+    name, was, now, word = (
+        (OLD_STYLE, 'to = "low-code"', 'to = "engineered"', "gate")
+        if OLD_STYLE not in gone
+        else (OLD_PROFILE, '"advisory"', '"off"', "override")
+    )
+    text = (root / name).read_text(encoding="utf-8")
+    (root / name).write_text(text.replace(was, now), encoding="utf-8")
+    assert_nothing_changed(root, word)
+
+
+def test_an_old_profile_left_alone_takes_its_default_tier_from_the_new_style(tmp_path):
+    root = repository(tmp_path / "same", LOW_CODE, None, 'tier = "script"\n')
+    assert move(root).returncode == 0
+    root = repository(tmp_path / "other", LOW_CODE, None, 'tier = "standard"\n')
+    assert_nothing_changed(root, "tier")
+
+
+def move_stopped_at(conf, monkeypatch, root: Path, stop_at: int) -> bool:
+    """Run the move and stop it before its sync, rename or delete number `stop_at`, if it has one."""
+    left = iter(range(stop_at))
+
+    def stopping(real):
+        def step(*args, **kwargs):
+            if next(left, None) is None:
+                raise KeyboardInterrupt
+            return real(*args, **kwargs)
+
+        return step
+
+    with monkeypatch.context() as patched:
+        for owner, name in [(conf.os, "fsync"), (conf.os, "replace"), (Path, "unlink")]:
+            patched.setattr(owner, name, stopping(getattr(owner, name)))
+        try:
+            assert conf.main(["move", str(root)]) == 0
+        except KeyboardInterrupt:
+            return True
+    return False
+
+
+@pytest.mark.parametrize("shape", FOUR)
+def test_a_crash_at_any_step_loses_nothing_and_is_finished_by_a_rerun(
+    conf, tmp_path, monkeypatch, shape
+):  # INV-1, INV-2
+    """Stop the move before each sync, rename and delete in turn, until it runs to its end."""
+    style, profile, _ = FOUR[shape]
+    whole = repository(tmp_path / "whole", None, style, profile)
+    old = settings_files(whole)
+    assert move(whole).returncode == 0
+    moved = settings_files(whole)
+    stop_at, stopped = 0, True
+    while stopped:
+        root = repository(tmp_path / str(stop_at), None, style, profile)
+        stopped = move_stopped_at(conf, monkeypatch, root, stop_at)
+        now = settings_files(root)
+        assert now.get(NEW) in (None, moved.get(NEW))
+        assert now.get(NEW) == moved.get(NEW) or old.items() <= now.items()
+        if stopped:
+            assert move(root).returncode == 0
+        assert settings_files(root) == moved
+        stop_at += 1
+    assert stop_at > len(old)
+
+
+def test_a_file_that_cannot_be_written_or_deleted_stops_with_one_line(tmp_path):
+    root = repository(tmp_path / "repo", None, LOW_CODE, CRITICAL_LIBRARY)
+    root.chmod(0o500)
+    try:
+        if os.access(root, os.W_OK):
+            pytest.skip("this user writes every folder")
+        assert_nothing_changed(root, f"{NEW}: cannot write")
+        root.chmod(0o700)
+        (root / OLD_STYLE).write_text(SETUP, encoding="utf-8")
+        (root / OLD_PROFILE).write_text(DEFAULT_PROFILE, encoding="utf-8")
+        root.chmod(0o500)
+        assert_nothing_changed(root, f"{OLD_STYLE}: cannot delete")
+    finally:
+        root.chmod(0o700)
+
+
+@pytest.mark.parametrize(
+    "script", ["check_style.py", "check_profile.py", "check_setup.py", "check_test_integrity.py"]
+)
+def test_move_refuses_an_older_check_script(tmp_path, script):
+    """The reader is run from the template's folder, never from the repository's."""
+    root = repository(tmp_path / "repo", None, LOW_CODE, None)
+    text = "import skillery_conf\n" if script == "check_test_integrity.py" else "import tomllib\n"
+    (root / "scripts/quality" / script).write_text(text, encoding="utf-8")
+    assert_nothing_changed(root, script)
+    (root / "scripts/quality" / script).write_text("# skillery_conf settings_of\n")
+    assert move(root).returncode == 0
+
+
 def test_a_python_without_tomllib_is_refused(tmp_path):
     code = (
         "import runpy, sys; sys.modules['tomllib'] = None; "

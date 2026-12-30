@@ -18,7 +18,7 @@ under `Q`, to `scaffold.sh` or to `tools/setup_manifest.py`, run `make bundles`,
   3. Implement D-2 and D-3; the comment above the key table states the rule of DEC-9; below Python 3.11 the commands print `needs Python 3.11` and exit 2.
   Reuses: `read_optional` and `read_toml` of `Q/check_style.py`, copied here (1.4 removes the originals). Impact: new file, no caller.
   Keep: standard library only; an unknown key stops the new file only. Done when: `pytest tests/test_skillery_conf.py` passes.
-- [ ] 1.2 Add `move` to the reader · D-8 · DEC-3 · DEC-6 · small 70
+- [x] 1.2 Add `move` to the reader · D-8 · DEC-3 · DEC-6 · small 70
   Files: `Q/skillery_conf.py`, `T/test_skillery_conf.py`
   Steps:
   1. Write failing tests over four fixtures built in the test (the shapes of `inputs/failure-case.md`): the files after `move` number 3 where 8 were; each refusal of D-8 step 1, also when the reader runs from another folder than the repository's, and no refusal for an absent script; an inline `gate = [...]` array writes nothing; a new file left by an interrupted move is finished, and a differing one exits 2.
