@@ -501,6 +501,12 @@ None of these is needed to pass Tier 1.
 |===
 | Element (how to add it) | Need | Value | Answers | In place when
 
+| One settings file, `skillery-conf.toml`, in place of `development-style.toml` and `quality-profile.toml` (from a later 5.x release than 5.5.2; follow link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml[the steps of the move])
+| optional in 5.x: the old files are read through every 5.x release, and no longer from 6.0.0
+| the settings are in one place, and only what differs from a default is written down
+| Which settings of this project are not the defaults?
+| neither old file is left, and `make check-style check-profile` passes; with every setting at its default there is no `skillery-conf.toml` either
+
 | Port contract check (copy the `check-port-contracts` target, and `check_port_contracts.py` from `templates/quality/` into `scripts/quality/`)
 | optional; necessary at Critical
 | a connection to the outside world whose stand-in and real version are not held to the same tests fails
