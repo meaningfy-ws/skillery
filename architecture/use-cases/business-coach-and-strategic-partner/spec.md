@@ -22,13 +22,12 @@ advisory (UC-W22), proposals (UC-W8), personal growth (UC-W2), and pitch visuals
 **Artefacts:**
 
 - The coaching conversation and, on request, the synthesis (Markdown) in the owner's working folder.
-- Planned: canvases, business-plan sections and pitch outlines, and where they are kept
-  (`add-business-partners`).
+- Not built, and not planned in skillery: canvases, business-plan sections and pitch outlines, and
+  where they are kept.
 
 **Evidence:**
 
-- Planned: `tests/features/agents/business-coach.feature` (`add-business-partners`) and an outcome
-  suite under `tests/evals/` (`evaluate-catalogue`).
+- None in skillery, and none planned here.
 
 **Feedback Loop:**
 
@@ -40,8 +39,9 @@ kept as examples for the pitch slice.
 
 1. Coaching on Meaningfy's own consulting business decisions: served by `vaultsmith`, not by
    skillery (`semantic-consulting-coach` in `meaningfy-consulting`).
-2. General business coaching, canvases and grant business plans: planned (`add-business-partners`).
-3. Angel and VC pitches: planned, later (`add-business-partners`).
+2. General business coaching, canvases and grant business plans: not planned in skillery; it belongs
+   to `vaultsmith`.
+3. Angel and VC pitches, later: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 
@@ -82,7 +82,7 @@ The catalogue SHALL ensure that the owner has a decision or artefact for the que
 #### Scenario: UC-W14.E1b The question is generic business (cash flow, scaling, funding)
 - **WHEN** at step 1 the question is generic business (cash flow, scaling, funding)
 - **THEN** outside that skill's domain;
-  planned for the `business-coach` agent.
+  a general `business-coach` agent is not planned in skillery, it belongs to `vaultsmith`.
 - **AND** The coach does not decide for the owner and does not draft before the thinking is ready unless asked.
   Every figure it did not receive is marked as an assumption.
 

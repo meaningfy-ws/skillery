@@ -28,7 +28,7 @@ service), and building or delivering the solution (UC-W18, UC-W23).
   pilot-to-scale roadmap, buy, build or defer decisions, execution brief; in the engagement's working
   folder, read by the client's decider and the build tier.
 - The executive message or summary (`executive-communication`), read by the client's executives.
-- Planned: the advisory lead agent (`add-advisory-agent`).
+- Not built, and not planned in skillery: the advisory lead agent.
 
 **Evidence:**
 
@@ -36,7 +36,6 @@ service), and building or delivering the solution (UC-W18, UC-W23).
   `tests/evals/triggers/executive-communication.json`.
 - The package passes the five-part completeness check in `decision-package` (checked by reading);
   no consulting Definition of Done exists yet (`docs/modules/ROOT/pages/practice/ai-consulting/consulting-dod.adoc`).
-- Planned: Gherkin scenarios and an outcome suite from a recorded engagement (`add-advisory-agent`).
 
 **Feedback Loop:**
 
@@ -48,8 +47,8 @@ issue and ends as a fix in the owning skill or a scenario in the agent's feature
 
 1. The consultant uses the skills directly: released (`executive-communication` here,
    `semantic-consulting-coach` and `decision-package` in `vaultsmith`).
-2. An advisory lead agent runs the engagement along the advisory runbook: planned
-   (`add-advisory-agent`).
+2. An advisory lead agent runs the engagement along the advisory runbook: not planned in
+   skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 

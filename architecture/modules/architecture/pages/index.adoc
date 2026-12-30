@@ -235,7 +235,6 @@ not here.
 | Bundle | Areas | Skills | Agents | Requires
 
 | `meaningfy-devops` | operations | infrastructure operations, stack operations, service reliability, infrastructure security | `devops-engineer`, `ops-watch`, `infra-reviewer` | —
-| `meaningfy-business` _(planned)_ | business | negotiation, internal communication | planned: `business-coach`, `negotiation-partner`, `internal-comms` | —
 | `meaningfy-design` _(planned)_ | design | visual identity, diagram and slide styles | planned: `graphic-designer` | —
 |===
 

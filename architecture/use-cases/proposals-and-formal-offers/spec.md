@@ -23,7 +23,7 @@ drafting (UC-W16) and sending anything to the client.
 
 - The proposal draft (Markdown) or the proposal email text, in the caller's working folder.
 - The open-questions list with recommended answers.
-- Planned: the company-style PDF rendered from the draft (`add-commercial-chain`).
+- Not built, and not planned in skillery: the company-style PDF rendered from the draft.
 
 **Evidence:**
 
@@ -41,7 +41,7 @@ file. Accepted proposals are kept as examples for the PDF template slice.
 1. Draft a proposal or email from stated requirements: served by `vaultsmith`, not by skillery
    (`proposal-writer`, `proposal-writing`, `estimation`).
 2. Decision Phase offers: served by `vaultsmith`, not by skillery (`decision-package`).
-3. The company-style PDF: planned (`add-commercial-chain`).
+3. The company-style PDF: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 

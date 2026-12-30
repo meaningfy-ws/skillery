@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/qualify-leads-and-partnerships/spec.md sha256:b658b38867c96ef6e5323d589d070907bc10aeb52da72999b100a8de99de7807; edit the use case -->
+<!-- generated from architecture/use-cases/qualify-leads-and-partnerships/spec.md sha256:6c2f7ed730f953d2fcc05bc7d768871729c1e7dadf9c94c64b57004d8485ee03; edit the use case -->
 # UC-W9 Qualify leads and partnerships
 
 ## Purpose
@@ -25,12 +25,10 @@ describing the target market (UC-W11), writing the offer (UC-W8) and any outreac
 
 - The qualification on the Odoo record: the five-P score, the band mirrored as stars, the reasons
   and the sources; read by the sales team and the sales assistant.
-- Planned: the `qualifier` agent and the qualification skill (`add-commercial-chain`).
+- Not built, and not planned in skillery: the `qualifier` agent.
 
 **Evidence:**
 
-- Planned: Gherkin scenarios for the `qualifier` agent and an outcome suite
-  (`add-commercial-chain`).
 - Two readers of the recorded reasons reach the same band (checked by reading).
 
 **Feedback Loop:**
@@ -40,9 +38,8 @@ ends as a change to the scoring guidance or a new row in the feature's Examples 
 
 **Slices:**
 
-1. Lead qualification with the five-P score: planned (`add-commercial-chain`); the method is in
-   `vaultsmith`, not in skillery.
-2. Partnership qualification: planned (`add-commercial-chain`).
+1. Lead qualification with the five-P score: not planned in skillery; the method is in `vaultsmith`.
+2. Partnership qualification: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 
@@ -50,7 +47,7 @@ ends as a change to the scoring guidance or a new row in the feature's Examples 
 `add-sales-bundle`; the steps are extrapolated, and partnership qualification is a first guess.
 
 - Does the five-P skill from the sales package own qualification for UC-W7, UC-W9 and UC-W10 (one
-  method, three variants), or does `add-commercial-chain` own it?
+  method, three variants)?
 - What makes a partnership worth pursuing, and which kinds of partner count (technology vendors,
   integrators, tender consortia)?
 

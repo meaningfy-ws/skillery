@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md sha256:f4bb49f2416f8fb4ea70b410a5651225ee7a2ce783c15ef8717d98c230ef9890; edit the use case -->
+<!-- generated from architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md sha256:a53aeecc5ae0965bde1c33d8f9c04100a7eeaa790995c0fdc3baa12a15c788b9; edit the use case -->
 # UC-W10 Qualify a prospect in a sales conversation
 
 ## Purpose
@@ -26,13 +26,10 @@ offer (UC-W8), coaching the engagement design (`semantic-consulting-coach`, UC-W
 - The assessment on the Odoo opportunity: five-P score, domain, readiness, gaps, next step; read by
   the sales team and the sales assistant.
 - The next activity in Odoo.
-- Planned: the agent and its skill (`add-commercial-chain`), reading the commercial structure
-  (UC-W12).
+- Not built, and not planned in skillery: an agent for it, reading the commercial structure (UC-W12).
 
 **Evidence:**
 
-- Planned: Gherkin scenarios built from recorded conversations, and an outcome suite
-  (`add-commercial-chain`).
 - The recorded next step matches the readiness stage named (checked by reading).
 
 **Feedback Loop:**
@@ -42,8 +39,8 @@ becomes a Defect issue; it ends as a change to the qualification guidance or an 
 
 **Slices:**
 
-1. Assessment after the conversation: planned (`add-commercial-chain`).
-2. Live support during the conversation: planned (`add-commercial-chain`).
+1. Assessment after the conversation: not planned in skillery; it belongs to `vaultsmith`.
+2. Live support during the conversation: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 
