@@ -74,7 +74,7 @@ class Claude:
         if kind == "describe":
             return reply({"statements": _statements(label)})
         said = answered(stdin).stdout
-        if label == WEAK and model == "haiku":
+        if label == WEAK and model == "sonnet":
             said = said.replace('"yes"', '"probably no"')
         return Completed([], 0, said, "")
 
@@ -136,7 +136,7 @@ def test_each_class_is_described_once_and_first_and_every_ask_holds_it(
     assert len(asks) == 18 * calls  # the second look at one class too
     assert all(about["statements"] == _statements(about["label"]) for about in asks)
     models = {args[args.index("--model") + 1] for args in claude.args[:8]}
-    assert models == {"haiku"}
+    assert models == {"sonnet"}
 
     lines = sorted(_descriptions(out), key=lambda line: line["class"])
     modules = {context.label: context.module for context in CLASSES}
@@ -144,7 +144,7 @@ def test_each_class_is_described_once_and_first_and_every_ask_holds_it(
         {
             "class": label,
             "module": modules[label],
-            "model": "haiku",
+            "model": "sonnet",
             "prompt_version": "describe-1",
             "statements": _statements(label),
             "error": None,
@@ -172,7 +172,7 @@ def test_it_is_off_by_default_and_then_nothing_is_changed(tmp_path, claude):
         del context["statements"]
         asked = [answer["id"] for answer in line["answers"]]
         words = ["yes", "probably yes", "probably no", "no"]
-        parts = ["tree-1", "haiku", context, "d3", line["framework_version"], asked, words, 0, 0, 1]
+        parts = ["tree-1", "sonnet", context, "d3", line["framework_version"], asked, words, 0, 0, 1]
         assert line["key"] == sha256(json.dumps(parts).encode()).hexdigest()
 
 
@@ -416,7 +416,7 @@ def test_the_reports_escape_what_they_list(tmp_path):
             [],
             [
                 "Descriptions: one for each class, before the other calls: 8",
-                "Second look: at most as many again with sonnet: 40",
+                "Second look: at most as many again with opus: 40",
                 "Calls in all: at most 88",
             ],
         ),

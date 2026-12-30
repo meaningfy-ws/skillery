@@ -31,6 +31,16 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- The catalogue uses two models, Opus and Sonnet; nothing in it chooses Fable or Haiku any more (rule P-0022, which
+  replaces P-0021). Shaping and planning (`epic-planner`) run on Opus, lookups (the role `explorer`) on Sonnet.
+  `concept-classification` asks `sonnet` by default and `opus` for the second look, which costs more than before;
+  `--model` and `--second-look-model` name another, and a run already started keeps its models. The schemas still
+  accept all four names, so no other repository has to change.
+- One file states which model does what: `role-inventory.json`, shown on the page
+  [Agent roles](docs/modules/ROOT/pages/development/agent-roles.adoc). Skills, workflows, templates and pages name the
+  role instead, and a phase of a default workflow no longer carries `model`. `make bundles` writes the copies that an
+  agent file or a script needs; the lint check `model_named_once`, in place of `workflow_phase_model`, finds a model
+  named anywhere else.
 - `project-setup`: the settings of a scaffolded repository are in one file, `skillery-conf.toml`, which replaces
   `development-style.toml` and `quality-profile.toml`. An absent key means its default, and the scaffold writes the
   file only for what differs from a default. The old files are read through every 5.x release; from 6.0.0 an old

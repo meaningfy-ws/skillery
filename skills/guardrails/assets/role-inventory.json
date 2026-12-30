@@ -1,5 +1,7 @@
 {
   "bundles": ["meaningfy-core", "meaningfy-consulting", "meaningfy-sales", "meaningfy-architecture", "meaningfy-building", "meaningfy-devops", "meaningfy-legal", "vault-assistant", "meaningfy-navigator"],
+  "models": {"opus": "claude-opus-5-6", "sonnet": "claude-sonnet-5-5"},
+  "runs": {"hard-call": "opus", "classification": "sonnet", "classification-second-look": "opus", "roadmap-lead": "sonnet", "catalogue-eval": "sonnet"},
   "modes": {"spawn-model": "deny", "sandbox-bypass": "warn"},
   "command_families": {
     "harmless": ["cd", "echo", "printf", "true", "test", "head", "tail", "cut", "sort", "uniq", "wc", "cat", "grep", "ls"],
@@ -18,7 +20,7 @@
       "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch", "mcp__gitnexus__*", "mcp__serena__*", "mcp__overleaf__*"]},
       "bypass": ["test-run", "git-write", "env-sync", "containers"], "deny_commands": []},
     "planner": {
-      "model": "fable", "agents": ["epic-planner"], "played_by": [],
+      "model": "opus", "agents": ["epic-planner"], "played_by": [],
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch"]},
       "bypass": ["test-run", "git-write", "env-sync"], "deny_commands": []},
@@ -73,7 +75,7 @@
       "tools": {"allow": ["Read", "Grep", "Glob", "Write", "Edit", "Skill", "Agent", "ToolSearch", "mcp__odoo__*", "mcp__google-workspace__*"]},
       "bypass": [], "deny_commands": []},
     "explorer": {
-      "model": "haiku", "agents": ["Explore"], "played_by": [],
+      "model": "sonnet", "agents": ["Explore"], "played_by": [],
       "spawn": "model", "no_agent_reason": "built-in agent",
       "bypass": [], "deny_commands": []},
     "attacker": {

@@ -161,7 +161,7 @@ def test_the_defaults_are_announced(tmp_path, capsys, claude):
     assert cli.main(command(tmp_path / "out")) == 0
 
     said = capsys.readouterr().out
-    assert "the model haiku" in said
+    assert "the model sonnet" in said
     assert "at once: at most 6" in said
     assert "--max-calls 2000" in said
 
@@ -249,12 +249,12 @@ def test_with_consent_the_calls_announced_are_made(tmp_path, capsys, claude, mon
         "classify: `claude` was started 40 times, 0 of them repeats\n",
     )
     assert [env for env in claude.envs if "ANTHROPIC_API_KEY" in env] == []
-    assert {args[args.index("--model") + 1] for args in claude.args} == {"haiku"}
+    assert {args[args.index("--model") + 1] for args in claude.args} == {"sonnet"}
     assert len(RunRecord(out).read_results()) == 8
 
     raw = yaml.safe_load((out / "run.yaml").read_text(encoding="utf-8"))
-    assert (raw["answered_by"], raw["models_reported"]) == ("haiku", ["claude-haiku-9"])
-    assert (raw["settings"]["model"], raw["settings"]["jobs"], raw["calls"]) == ("haiku", 6, 40)
+    assert (raw["answered_by"], raw["models_reported"]) == ("sonnet", ["claude-haiku-9"])
+    assert (raw["settings"]["model"], raw["settings"]["jobs"], raw["calls"]) == ("sonnet", 6, 40)
     assert [name for name in raw["settings"] if name.startswith("answers")] == []
 
 
@@ -265,7 +265,7 @@ def test_a_walk_makes_no_more_calls_than_announced(tmp_path, claude):
     assert 7 <= claude.starts <= 70
     assert len(RunRecord(out).read_answers()) == claude.starts
     settings = RunRecord(out).read_info().settings
-    assert (settings.answerer, settings.model, settings.jobs) == ("claude", "haiku", 6)
+    assert (settings.answerer, settings.model, settings.jobs) == ("claude", "sonnet", 6)
 
 
 @pytest.mark.parametrize("mode", ["tree", "walk"])

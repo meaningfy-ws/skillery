@@ -19,7 +19,7 @@ The method answers each with a rule that a person or a check can cite by id, so 
 depend on anyone remembering it.
 
 The money side is deliberately left out of the rules. Token and money figures are measured
-baselines, never limits (C4); a skill states which model runs a role, not what it may spend (SK-12);
+baselines, never limits (C4); a skill names a role, whose model the role inventory states, not what it may spend (SK-12);
 each session records its tokens per phase so a baseline can be measured (SY-6). A model spend of any
 kind is a decision for the owner under R1.
 

@@ -655,6 +655,8 @@ def test_activity_tools_table_reports_each_agent_of_a_row_in_order(tmp_path):
 
 _BAD_INVENTORY = {
     "extra": 1,
+    "models": {"opus": "claude-opus-9", "sonnet": "claude-sonnet-9"},
+    "runs": {"w": "gpt"},
     "modes": {"r1": "loud"},
     "command_families": {"git": "not a list"},
     "every_subagent": {
@@ -691,6 +693,7 @@ def test_role_inventory_reports_every_fault_of_the_schema_in_order(tmp_path):
         f"{p} has unknown key 'extra'",
         f"{p} lacks required key `bundles`",
         f"{p}: `command_families` must map a family id to a list of patterns",
+        f"{p}: run 'w' takes 'gpt', not one of the catalogue's models: opus, sonnet",
         f"{p}: mode 'r1' is 'loud', not one of warn, deny",
         f"{p}: every_subagent.deny_commands entry 'str' must be an object",
         f"{p}: every_subagent deny entry has unknown key 'bogus'",
@@ -699,7 +702,7 @@ def test_role_inventory_reports_every_fault_of_the_schema_in_order(tmp_path):
         f"{p}: deny id 'd1' is not unique (every_subagent)",
         f"{p}: role 'r' must be an object",
         f"{p}: role 's' has unknown key 'zzz'",
-        f"{p}: role 's' takes 'gpt', which is not a model alias (fable, opus, sonnet, haiku)",
+        f"{p}: role 's' takes 'gpt', not one of the catalogue's models: opus, sonnet",
         f"{p}: role 's' has effort 'huge', not one of low, medium, high, xhigh, max",
         f"{p}: role 's' has spawn 'odd', not one of named, model, reason",
         f"{p}: role 's': `no_agent_reason` must be a string",
@@ -726,6 +729,8 @@ def test_role_inventory_reports_the_wrong_kind_of_each_top_level_key(tmp_path):
     _bundles(tmp_path, [{"name": "b", "skills": ["s1"]}])
     doc = {
         "bundles": ["zz"],
+        "models": [],
+        "runs": [],
         "modes": [],
         "command_families": {},
         "every_subagent": 3,
@@ -734,6 +739,8 @@ def test_role_inventory_reports_the_wrong_kind_of_each_top_level_key(tmp_path):
     }
     _write(tmp_path, INVENTORY, json.dumps(doc))
     assert lint.role_inventory(tmp_path) == [
+        f"{INVENTORY}: `models` must map a model alias to its pinned id",
+        f"{INVENTORY}: `runs` must map a kind of work to a model alias",
         f"{INVENTORY}: `modes` must be an object of rule to mode",
         f"{INVENTORY}: `every_subagent` must be an object with `deny_commands`",
         f"{INVENTORY}: `activities` must be a list",
@@ -780,6 +787,8 @@ def test_role_inventory_reports_each_agent_against_its_row(tmp_path):
     _bundles(tmp_path, [{"name": "b", "skills": ["s1"]}])
     doc = {
         "bundles": ["b"],
+        "models": {"opus": "claude-opus-9", "sonnet": "claude-sonnet-9"},
+        "runs": {},
         "modes": {},
         "command_families": {},
         "every_subagent": {"deny_commands": []},
@@ -826,6 +835,8 @@ def test_role_agent_or_reason_names_each_role_without_an_agent_or_a_reason(tmp_p
     _bundles(tmp_path, [{"name": "b", "skills": ["s1"]}])
     doc = {
         "bundles": ["b"],
+        "models": {"opus": "claude-opus-9", "sonnet": "claude-sonnet-9"},
+        "runs": {},
         "modes": {},
         "command_families": {},
         "every_subagent": {"deny_commands": []},

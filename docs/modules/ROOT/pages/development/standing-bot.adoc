@@ -243,7 +243,7 @@ change when you switch it on.
 | a problem in the infrastructure is known the same morning
 
 | Agent
-| `meaningfy-devops:ops-watch`, model `sonnet`
+| `meaningfy-devops:ops-watch`, on its role's model (xref:development/agent-roles.adoc[`agent-roles.adoc`])
 
 | Working environment
 | a machine without SSH keys or cloud tokens; `infrastructure-stacks` and `cloud-infrastructure` checked out side by side; `gh` and `python3`
@@ -267,7 +267,7 @@ Create the bot `ops-watch` in the Orca app, then:
 
 [,sh]
 ----
-orca bot set --bot ops-watch --model sonnet
+orca bot set --bot ops-watch --model <the role's model>
 cd ~/.orca/bots/ops-watch &&
 claude plugin install meaningfy-core@meaningfy-skillery --scope project &&
 claude plugin install meaningfy-devops@meaningfy-skillery --scope project

@@ -88,17 +88,18 @@ already exists; this skill is the map.
     line. If the brief cannot be written, the task is not ready: fix the PLAN.
   - **A fitting catalogue agent first.** Its tools, model and report are set.
   - **Model — decided for every spawn.** The agent's declared model comes first. Otherwise the
-    coordinator chooses by the task's shape: **haiku** for a lookup, a search or
-    a mechanical edit whose right output is plain; **sonnet** for building a well-specified task or a
-    single-lens review; **opus** for design, judgement, unclear scope, or a second read where a miss
-    is costly. When unsure, take the next model up. When a cheaper model's report fails the check,
-    re-run one model up, not patch its output. `model_rank` orders the models
-    from cheapest. The model of each role is in `assets/role-inventory.json`.
-  - **The lead's model follows the appetite.** Picked at start, never switched (§6):
-    **fable** for shaping and planning (`planner`, workers too; no Fable: the strongest model);
-    **sonnet** for delivery; **opus** for a hard call. A sonnet lead hands each **hard
-    call** (no PLAN recommendation, a re-shape, HIGH or CRITICAL impact) to one
-    `general-purpose` subagent with `model: opus` and a fresh brief, and records the decision.
+    coordinator passes the model of the role nearest the task's shape: `explorer` for a lookup or a
+    search, `builder` for a mechanical edit or a well-specified task, `reviewer-single` for one
+    lens, `reviewer-merged` for design, judgement, unclear scope, or a second read where a miss is
+    costly. When unsure, take the next model up. When a cheaper model's report fails the check,
+    re-run one model up, not patch its output. `model_rank` orders the models from cheapest.
+    `assets/role-inventory.json` alone states models: per role, and in `runs` for other work.
+    Everything else names the role.
+  - **The lead's model follows the appetite.** Picked at start, never switched (§6): the model of
+    role `planner` for shaping and planning (workers too), of `lead` for delivery. A delivery lead
+    hands each hard call (no PLAN recommendation, a re-shape, HIGH or CRITICAL impact) to one
+    `general-purpose` subagent with the model of run `hard-call` and a fresh brief, and records the
+    decision.
   - **The base report back**, plus the fields of its purpose. Read `references/subagent-reports.md`
     when you name the report in a brief or judge one that came back: it gives the base report, the
     fields per purpose and the upstream findings. Long material goes to a file; the report carries the path.

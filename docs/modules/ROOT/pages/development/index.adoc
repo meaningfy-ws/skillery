@@ -211,7 +211,11 @@ a skill. If you find yourself writing method in an agent, stop and move it.
 variables in the step text, under `tests/features/`. An agent is "in" when its scenarios reference
 the installed skills by name.
 
-Model names are family aliases (`fable`, `opus`, `sonnet`, `haiku`).
+*One place states the models*: `skills/guardrails/assets/role-inventory.json`, rendered in
+xref:development/agent-roles.adoc[`agent-roles.adoc`]. `models` lists the models the catalogue may
+use, `roles` gives each role its model, and `runs` gives one to work that is no role. A skill, an
+agent, a page or a template names the role, never the model (lint `+model_named_once+`). To change a
+model, edit that file and run `make bundles` and `make skill-inventory`.
 
 == 5. Documentation standard — what every skill and agent must carry
 

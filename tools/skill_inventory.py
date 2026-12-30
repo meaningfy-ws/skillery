@@ -177,6 +177,8 @@ class Activity(TypedDict):
 class Inventory(TypedDict):
     """The role inventory; only the keys this module reads."""
 
+    models: dict[str, str]
+    runs: dict[str, str]
     roles: dict[str, Role]
     activities: list[Activity]
 
@@ -1132,6 +1134,16 @@ def render_roles_page(inventory: Inventory) -> str:
         "command families it may run without a warning. This table is rendered from "
         f"`{ROLE_INVENTORY}` by `make skill-inventory`; do not edit it by hand.\n\n"
         + render_roles(inventory["roles"])
+        + "\n== Work that is no role\n\n"
+        + "\n".join(
+            _table(["Work", "Model"], [[f"`{run}`", m] for run, m in inventory["runs"].items()])
+        )
+        + "\n== The models\n\n"
+        "The only models the catalogue chooses. A script that needs a pinned id carries a copy, which "
+        "`make bundles` writes.\n\n"
+        + "\n".join(
+            _table(["Model", "Pinned id"], [[m, i] for m, i in inventory["models"].items()])
+        )
     )
 
 

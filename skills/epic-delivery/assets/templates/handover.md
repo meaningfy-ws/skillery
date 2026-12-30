@@ -19,6 +19,6 @@ only waits for another change is no Open line: add a section "Held until" after 
 <Stage n>, task <n.m>. Read first: <tasks.md §n, design.md D-n, specs/...>.
 
 ## Prompt
-<On <branch>: Start on <sonnet|opus> (guardrails §5). The prompt that resumes this EPIC in a fresh
-session if this one ends, e.g.: Act as the team lead. Deliver stage <n> of openspec/changes/<change-id>
+<On <branch>: Start on the model of role <lead|planner> (guardrails §5). The prompt that resumes this
+EPIC in a fresh session if this one ends, e.g.: Act as the team lead. Deliver stage <n> of openspec/changes/<change-id>
 from handover.md.>

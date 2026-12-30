@@ -141,7 +141,7 @@ requirements:
     source: handbook
   - id: SK-12
     family: SK
-    statement: A skill names the model expected to run each role it describes, and states no token or money budget.
+    statement: A skill names the role that does the work, never its model, which the role inventory alone states; it states no token or money budget.
     level: skill
     enforcement: [reviewer]
     source: assigned

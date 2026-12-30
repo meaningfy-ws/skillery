@@ -26,7 +26,7 @@ from tests.test_cc_compare import _compare, _content, _edit, _score, _table
 from tests.test_cc_rescore import _rescore
 from tests.test_cc_resume import RESULT_FILES, _results, _resume
 
-FIRST, SECOND = "haiku", "sonnet"
+FIRST, SECOND = "sonnet", "opus"
 WEAK = "ReadingRoom"
 CALLS = 40  # of a first look at the model of the fixtures under d3, in the mode `tree`
 AGAIN = 5  # of a second look at one class
@@ -114,9 +114,9 @@ def test_a_weak_result_is_asked_again_and_replaced(tmp_path, claude, mode, calls
     assert _looks(out) == {WEAK: "done"}
     again = results[WEAK]
     assert again.first is not None
-    assert (again.first.band, again.first.assumption) == ("weak", "So says haiku.")
+    assert (again.first.band, again.first.assumption) == ("weak", "So says sonnet.")
     assert (again.first.second_look, again.first.first) == ("none", None)
-    assert (again.band, again.assumption) == ("firm", "So says sonnet.")
+    assert (again.band, again.assumption) == ("firm", "So says opus.")
     assert again.best == results["BookCopy"].best != again.first.best
     assert all(line.first is None for label, line in results.items() if label != WEAK)
 
@@ -134,7 +134,7 @@ def test_a_weak_result_is_asked_again_and_replaced(tmp_path, claude, mode, calls
     assert sorted(first) == sorted(second)  # the same questions in the same order
     info = RunRecord(out).read_info()
     assert info.calls == len(lines)
-    assert info.models_reported == ("claude-haiku-9", "claude-sonnet-9")
+    assert info.models_reported == ("claude-opus-9", "claude-sonnet-9")
     assert (info.settings.second_look, info.settings.second_look_model) == (True, SECOND)
 
 
@@ -234,9 +234,9 @@ def test_without_a_second_look_no_such_call_is_made(tmp_path, claude, how):
 
 def test_the_second_model_is_the_one_named(tmp_path, claude):
     path = tmp_path / "settings.yaml"
-    path.write_text("second_look: true\nsecond_look_model: opus\n", encoding="utf-8")
+    path.write_text("second_look: true\nsecond_look_model: other\n", encoding="utf-8")
     _run(tmp_path / "file", "--settings", str(path))
-    assert claude.of("opus") == {WEAK: AGAIN}
+    assert claude.of("other") == {WEAK: AGAIN}
     out = _run(tmp_path / "both", "--settings", str(path), "--second-look-model", "fable")
     assert claude.of("fable") == {WEAK: AGAIN}
     assert _settings(out)["second_look_model"] == "fable"
@@ -405,7 +405,7 @@ def test_an_early_end_writes_the_results_and_a_resume_pays_nothing_twice(
     assert {path.name for path in out.iterdir()} == {"run.yaml", "answers.jsonl", *RESULT_FILES}
     assert _looks(out) == {WEAK: "pending"}
     waiting = _by_class(out)[WEAK]
-    assert (waiting.band, waiting.assumption, waiting.first) == ("weak", "So says haiku.", None)
+    assert (waiting.band, waiting.assumption, waiting.first) == ("weak", "So says sonnet.", None)
     before = _results(out)
     assert _rescore(out) == 0
     assert _results(out) == before
@@ -473,7 +473,7 @@ def test_the_second_look_has_a_line_of_its_own_in_the_announcement(tmp_path, cap
     assert cli.main(command(tmp_path / "out")) == 0
     assert capsys.readouterr().out.splitlines()[1:4] == [
         "Calls: 8 classes x 1 framework x 5 runs = 40",
-        "Second look: at most as many again with sonnet: 40",
+        "Second look: at most as many again with opus: 40",
         "Calls in all: at most 80",
     ]
     assert cli.main(command(tmp_path / "out", "--no-second-look")) == 0
@@ -488,7 +488,7 @@ def test_a_resume_announces_what_is_left_of_both_looks(tmp_path, capsys, claude)
     assert _resume(out) == 0
     assert capsys.readouterr().out.splitlines()[1:6] == [
         "Calls: 8 classes x 1 framework x 5 runs = 40",
-        "Second look: at most as many again with sonnet: 40",
+        "Second look: at most as many again with opus: 40",
         "Calls in all: at most 80",
         "Recorded already: 10",
         "Still to make: at most 70",
@@ -499,7 +499,7 @@ def test_a_resume_announces_what_is_left_of_both_looks(tmp_path, capsys, claude)
     assert _resume(out) == 0
     assert capsys.readouterr().out.splitlines()[1:6] == [
         "Calls: 8 classes x 1 framework x 5 runs = 40",
-        "Second look: at the weak results only, with sonnet: 5",
+        "Second look: at the weak results only, with opus: 5",
         "Calls in all: 45",
         "Recorded already: 43",
         "Still to make: 2",
@@ -522,13 +522,13 @@ def test_the_reports_tell_the_look_behind_a_result(tmp_path, claude):
     own = detail.split(f"## {WEAK} (loans)")[1].split("\n## ")[0]
     assert HEADING in own
     second, first = own.split(f"{HEADING}: the first look")
-    assert "- Second look: done, with sonnet; the first look follows" in second
+    assert "- Second look: done, with opus; the first look follows" in second
     assert "- Band: firm" in second
-    assert "Run 4: yes. Reason: So says sonnet." in second
-    assert "haiku" not in second
+    assert "Run 4: yes. Reason: So says opus." in second
+    assert "sonnet" not in second
     assert "- Band: **weak**" in first
-    assert "Run 4: probably no. Reason: So says haiku." in first
-    assert "sonnet" not in first
+    assert "Run 4: probably no. Reason: So says sonnet." in first
+    assert "opus" not in first
     assert detail.count("Second look") == detail.count("the first look\n") == 1
 
 
@@ -539,15 +539,15 @@ def test_the_reports_tell_that_a_second_look_is_pending(tmp_path, claude):
     assert row.split(" | ")[2:4] == ["**weak**", "pending"]
     detail = (out / "report-detail.md").read_text(encoding="utf-8")
     assert detail.count("- Second look: pending; this is the result of the first look") == 1
-    assert "sonnet" not in detail
+    assert "opus" not in detail
 
 
 def test_the_detail_of_tags_has_both_looks(tmp_path, claude):
     more = ("--framework", "ontoclean", "--class", WEAK, "--runs", "1")
     out = _run(tmp_path / "out", *more)
     first_part = (out / "report-detail.md").read_text(encoding="utf-8").split("(ontoclean, ")[1:]
-    assert ["So says sonnet." in part for part in first_part] == [True, False]
-    assert ["So says haiku." in part for part in first_part] == [False, True]
+    assert ["So says opus." in part for part in first_part] == [True, False]
+    assert ["So says sonnet." in part for part in first_part] == [False, True]
 
 
 def test_a_report_without_a_second_look_has_no_word_of_it(tmp_path, claude):
