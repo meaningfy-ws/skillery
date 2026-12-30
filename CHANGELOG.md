@@ -12,6 +12,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- For contributors to skillery: one change is one pull request. Only a change that breaks something for installed
+  users, or a new skill or agent, also needs a note of at most two pages, in the same pull request; the EPIC method
+  is for work that does not fit in one. Changed behaviour is tried in a real session before the merge, because
+  Claude Desktop reads `develop` ([the change path](docs/modules/ROOT/pages/development/index.adoc#3-lifecycle-skills)).
+- `epic-planning`, `epic-delivery`: if a repository's `AGENTS.md` has a *Change path*, it says which work needs an
+  EPIC, not only for a bug fix. Without one, nothing changes.
+
 ## [5.6.0] - 2026-12-30
 
 This release adds a skill that classifies the classes of a model, puts a project's settings in one file and runs
@@ -111,12 +120,6 @@ gives the details of steps 1 and 3.
 - `conceptual-modelling` (#386): in a UML model, a class is linked to a controlled list by a dependency with the
   property as its target role name, not by an attribute typed by the enumeration, as in the SEMIC style guide. An attribute typed
   `Code` or `skos:Concept` stays for a list the model leaves open on purpose.
-- For contributors to skillery: one change is one pull request. Only a change that breaks something for installed
-  users, or a new skill or agent, also needs a note of at most two pages, in the same pull request; the EPIC method
-  is for work that does not fit in one. Changed behaviour is tried in a real session before the merge, because
-  Claude Desktop reads `develop` ([the change path](docs/modules/ROOT/pages/development/index.adoc#3-lifecycle-skills)).
-- `epic-planning`, `epic-delivery`: if a repository's `AGENTS.md` has a *Change path*, it says which work needs an
-  EPIC, not only for a bug fix. Without one, nothing changes.
 - Skillery's licence is Apache 2.0 everywhere: `LICENSE` held the GPL-3.0 text and `package.json` said MIT. A skill
   with its own `LICENSE.txt` stays under that licence.
 
