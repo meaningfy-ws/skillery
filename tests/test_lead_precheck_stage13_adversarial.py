@@ -194,13 +194,14 @@ def live_reasons(case: Case) -> dict[str, set[str]]:
     return live
 
 
-def plan_of(case: Case, live: dict) -> str | None:
+def plan_of(case: Case, live: dict, only: str | None) -> str | None:
     for number, _ in case.prs:
         id_ = case.eligible[number]
         if id_ is None:
             continue
         in_another = any(n != number and id_ in (names or ()) for n, names in case.prs)
-        if not in_another and not live.get(id_, set()) - {"pr"}:
+        free = not in_another and not live.get(id_, set()) - {"pr"}
+        if free and only in (None, f"{id_} plan {number} plan"):
             return f"{id_} plan {number} plan"
     return None
 
@@ -212,7 +213,7 @@ def in_order(case: Case) -> list[dict]:
     return sorted(going, key=lambda entry: rank.get(entry["id"], len(rank))) + ready
 
 
-def item_of(case: Case, live: dict) -> tuple[str | None, list[str]]:
+def item_of(case: Case, live: dict, only: str | None) -> tuple[str | None, list[str]]:
     waiting = {"open", "held"}
     holding = sorted(
         i
@@ -228,7 +229,9 @@ def item_of(case: Case, live: dict) -> tuple[str | None, list[str]]:
             holders = ", ".join(f"{i} ({', '.join(sorted(live[i]))})" for i in holding)
             told.append(f"{entry['id']} held: live cap {cap} full: {holders}")
         else:
-            return f"{entry['id']} {entry['stage']} {entry['task']} {entry['kind']}", told
+            line = f"{entry['id']} {entry['stage']} {entry['task']} {entry['kind']}"
+            if only in (None, line):
+                return line, told
     return None, told
 
 
@@ -239,13 +242,13 @@ def stuck_of(case: Case, live: dict) -> dict[str, set[str]]:
     }
 
 
-def chosen(case: Case) -> tuple[str | None, list[str], dict]:
+def chosen(case: Case, only: str | None = None) -> tuple[str | None, list[str], dict]:
     """What `choose` gives: the line, the lines of those held back, and who needs a person."""
     live = live_reasons(case)
-    line = plan_of(case, live)
+    line = plan_of(case, live, only)
     if line:
         return line, [], {}
-    line, told = item_of(case, live)
+    line, told = item_of(case, live, only)
     return line, told, ({} if line else stuck_of(case, live))
 
 
@@ -262,12 +265,13 @@ def expected(case: Case) -> tuple[int, str, str, bool]:
     """Exit code, stdout, stderr and whether a line is logged."""
     if case.red:
         return 1, "base head is red\n", "", False
-    line, told, stuck = chosen(case)
-    err = "".join(f"{entry}\n" for entry in told) if line is None else ""
     capped = sum(not ln.endswith(" blocked") for ln in case.printed) >= case.limits[1]
+    last = case.printed[-1] if case.printed else "nothing was started today"
+    line, told, stuck = chosen(case, last if capped and case.peek else None)
+    err = "".join(f"{entry}\n" for entry in told) if line is None else ""
     if line is None:
         line = blocked_of(case, stuck)
-    elif capped:
+    elif capped and not case.peek:
         return 1, "", "", False
     if line is None:
         return 1, "", err, False
