@@ -1,0 +1,4 @@
+schema: meaningfy
+created: 2026-12-30
+# shaped only: the owner's answers come before a plan and spec deltas
+skip_specs: true
