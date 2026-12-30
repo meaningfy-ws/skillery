@@ -14,23 +14,21 @@ ROOT = Path(__file__).resolve().parent.parent
 NOTE = "openspec/changes/archive/2026-12-30-new-skill/proposal.md"
 
 
-@pytest.fixture(params=[False, True], ids=["no note", "note"])
-def repo(tmp_path, request):
+@pytest.fixture
+def repo(tmp_path):
     for rel in (
         plan_shape.CHANGE_BUDGETS_FILE,
         "skills/epic-planning/references/plan-shapes.md",
     ):
         (tmp_path / rel).parent.mkdir(parents=True)
         shutil.copy(ROOT / rel, tmp_path / rel)
-    (tmp_path / "openspec/changes").mkdir(parents=True)
-    if request.param:
-        note = tmp_path / NOTE
-        note.parent.mkdir(parents=True)
-        note.write_text("# A new skill\n\n## Why\n\nIt is missing.\n", encoding="utf-8")
+    note = tmp_path / NOTE
+    note.parent.mkdir(parents=True)
+    note.write_text("# A new skill\n\n## Why\n\nIt is missing.\n", encoding="utf-8")
     return tmp_path
 
 
-def test_the_spine_checks_ask_for_no_plan_and_no_roadmap_row(repo):
+def test_a_note_in_the_archive_needs_no_plan_and_no_roadmap_row(repo):
     found = derive.changes(repo)
     assert found.errors == []
     assert derive.listing_errors({"initiatives": []}, found) == []

@@ -56,7 +56,10 @@ def main() -> int:
         pr = json.load(fh)["pull_request"]
     missing = missing_traces(changed_paths(), pr.get("body"))
     for cid in missing:
-        print(f"pr-trace: the PR body does not name openspec/changes/{cid}", file=sys.stderr)
+        print(
+            f"pr-trace: the PR body does not name the path of the change folder {cid}",
+            file=sys.stderr,
+        )
     return 1 if missing else 0
 
 

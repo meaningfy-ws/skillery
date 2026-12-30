@@ -96,11 +96,14 @@ its living specs, its docs and its CHANGELOG line are all in it.
 | No note. The PR description says the goal or the failure case, how it was proven and what the review found
 
 | It breaks something for installed users (rename, retirement, migration, anything they must act on), or it adds a skill or an agent
-| A *note* of at most two pages, written first: why, what changes, what is left out. It is `+openspec/changes/archive/<date>-<id>/proposal.md+` in the same PR, with no other file; run `make roadmap`. When the change breaks or migrates something, someone independent attacks the note before the build
+| A *note* of at most two pages, written first: why, what changes, what is left out. It is `+openspec/changes/archive/<date>-<id>/proposal.md+` in the same PR, with no other file; run `make roadmap`, and name that path in the PR description (`pr-trace` checks it). When the change breaks or migrates something, someone independent attacks the note before the build
 
 | It does not fit in one PR that a person can review
-| An EPIC, the full way: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`], then link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`], with a row in `openspec/roadmap.yaml`
+| An EPIC, the full way: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`], then link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`], with a row in `openspec/roadmap.yaml`. A trial run of the changed skill or agent replaces the acceptance demo
 |===
+
+Independent means a person or a fresh agent session that did not write the change. The reviewer, not the
+author, settles whether a change breaks something and whether it changes behaviour.
 
 *Before every merge:*
 
@@ -108,8 +111,10 @@ its living specs, its docs and its CHANGELOG line are all in it.
 behaviour of a skill or agent is *tried in a real session*, next to the old text. An upgrade step is
 followed once in a throwaway project. A wording fix needs none.
 * *One independent review*, its findings fixed.
-* *`make validate` green on the head commit.* Without a note, `merge-ready.sh` takes the branch's short
-name as `<id>`.
+* *`make validate` green on the head commit*, and `make validate-spine` when `openspec/` changes.
+`make validate-quiet` prints the commit it passed on; then
+`+skills/epic-delivery/scripts/merge-ready.sh local-gates <pr> <that commit> <id>+` prints the commit to merge.
+Without an EPIC, `+<id>+` is a short name of your own: lower-case letters, digits and hyphens.
 * *The owner's yes* for a breaking change, a retirement included, and for a step that cannot be undone. A
 release needs it too.
 
@@ -452,6 +457,8 @@ A skill or agent change is done when every line below that fits it is true. It i
 
 * [ ] The PR says the failure case or the goal, the proof and the review result; a note is there where
     <<3-lifecycle-skills,§3>> asks for one.
+* [ ] The reviewer confirmed whether it breaks something for installed users; if it does, or cannot be
+    undone, the PR quotes the owner's yes.
 * [ ] One job; the description says what and when (principle 6); a `+## Boundary & Related Skills+`
     body section is present.
 * [ ] Test proportionate to the change (principle 5): a baseline run for a new skill, a boundary move
@@ -473,5 +480,6 @@ A skill or agent change is done when every line below that fits it is true. It i
 * [ ] Fresh install shows the expected skills (release-time).
 * [ ] A session type the change adds or changes states its six fields (principle 13).
 * [ ] Where `tests/scenarios/` holds a scenario for the change, the PR records its result or why it was
-    skipped; a model spend to produce it waits for the owner's yes (R1).
+    skipped; a model spend to produce it waits for the owner's yes (R1). The scenario runner keeps its
+    files in an EPIC's folder: a PR without one records its trial instead.
 * [ ] An EPIC also meets the closing conditions of `epic-delivery`.

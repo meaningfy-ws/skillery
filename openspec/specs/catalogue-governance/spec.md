@@ -84,7 +84,7 @@ The root `AGENTS.md` SHALL mandate the change path (one PR per change by default
 
 #### Scenario: A small change needs no change folder
 - **WHEN** a pull request changes a skill, breaks nothing for installed users and adds no skill or agent
-- **THEN** every check of `make validate` and the `pr-trace` check accept it without a folder under `openspec/changes/`
+- **THEN** no check asks for a folder under `openspec/changes/`
 
 #### Scenario: A note travels with its change
 - **WHEN** a pull request retires a skill

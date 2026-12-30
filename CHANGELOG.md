@@ -58,8 +58,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   users, or a new skill or agent, also needs a note of at most two pages, in the same pull request; the EPIC method
   is for work that does not fit in one. Changed behaviour is tried in a real session before the merge, because
   Claude Desktop reads `develop` ([the change path](docs/modules/ROOT/pages/development/index.adoc#3-lifecycle-skills)).
-- `epic-planning`, `epic-delivery`: both say that the *Change path* in the repository's `AGENTS.md` decides whether
-  work needs an EPIC, not only for a bug fix.
+- `epic-planning`, `epic-delivery`: if a repository's `AGENTS.md` has a *Change path*, it says which work needs an
+  EPIC, not only for a bug fix. Without one, nothing changes.
 - Skillery's licence is Apache 2.0 everywhere: `LICENSE` held the GPL-3.0 text and `package.json` said MIT. A skill
   with its own `LICENSE.txt` stays under that licence.
 

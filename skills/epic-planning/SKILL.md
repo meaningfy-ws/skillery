@@ -186,8 +186,8 @@ living-spec lifecycle (archive, grooming) → `spec-stewardship`; Gherkin → `b
 `cosmic-python`; prose →
 `technical-writing`, `explanatory-writing`; a review of all open EPICs →
 `epic-portfolio-review`.
-**Not an EPIC:** a team's `work-shape` note in its vault; it may feed one. The *Change path*
-in the repository's `AGENTS.md` decides if work needs an EPIC.
+**Not an EPIC:** a team's `work-shape` note in its vault; it may feed one. If the repository's
+`AGENTS.md` has a *Change path*, it says what needs an EPIC.
 **Related:** `clarity-gate`, `epic-delivery`, `spec-stewardship`, `bdd-gherkin`, `architecture`, `technical-writing`, `stream-coding` (external).
 
 Answers `VAL, VER, ADQ, ROB, CLR, RSK` in `test-strategy`'s matrix (`references/shaping.md`).

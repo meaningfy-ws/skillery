@@ -27,6 +27,9 @@ almost none. The numbers and their limits are in `inputs/evidence.md`.
 4. **The trial moves before the merge.** Claude Desktop reads `develop`, so a merge reaches those users at
    once; the other installs wait for a release.
 5. **The text shrinks.** The method pages lose what the skills or other pages already say.
+6. **Two rules widen.** P-0009 (merge on local gates) and P-0010 (ask nothing while building) covered only
+   the stages of an EPIC; they now cover every pull request, except where the owner's yes is needed. The
+   owner sees both before this change is merged.
 
 ## Decisions of the owner, 2026-12-30
 
@@ -64,7 +67,7 @@ From git and GitHub, over the 30 days after the merge, by the method of `inputs/
 | Words of method: `AGENTS.md`, `CONTRIBUTING.md`, `docs/rules/` and seven method pages | 14,953 | under 11,000 |
 | Defects reported against skills other than `epic-delivery`, in 15 days | 15 of 31 | not more |
 
-This change brings the words to about 11,700 and misses the second target. What is left is the authoring
+This change brings the words to about 11,900 and misses the second target. What is left is the authoring
 guide, the register of pages a check needs, and the owner's rules; cutting them for the number would lose content.
 
 Not to be used to reach them: closing work under other titles, method text moved outside the count, fewer
@@ -73,11 +76,12 @@ defects reported. The third measure is a guard only: it varies with the volume o
 ## Left out
 
 - The method shipped to products is unchanged, except one sentence each in `epic-planning` and
-  `epic-delivery`: the repository's own change path decides whether work needs an EPIC.
-- No new lane, template, tool, agent or page. No gate is weaker, and no check is removed.
+  `epic-delivery`: a repository's own change path, if it has one, says what needs an EPIC.
+- No new lane, template, tool, agent or page. The local gate, the review, the tests and the owner's yes are
+  not weaker, and no automated check is removed. Outside an EPIC, the scored clarity gate, the second
+  checker of a stage and the acceptance report are gone; the trial and the attack on the note take their place.
 - `programming-partner-and-team-lead` keeps its use case UC-W18.E1b: it describes product repositories.
-- P-0009 and P-0010 are widened from an EPIC's stages to every pull request. P-0021 is changed by another
-  session. The rules about plans, stages and the lead bot (P-0006, P-0011,
+- P-0021 is changed by another session. The rules about plans, stages and the lead bot (P-0006, P-0011,
   P-0015 to P-0018) stay as they are, because they apply only to an EPIC.
 - An EPIC already open finishes on the path it started.
 

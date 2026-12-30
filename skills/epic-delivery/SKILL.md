@@ -222,7 +222,7 @@ the review lenses → `meaningfy-code-review`; archiving the change → `spec-st
 checklist → `cosmic-python` (`references/testing-checklist.md`); the definition of verification and
 validation, the questions and the matrix → `test-strategy`.
 
-**Not every change:** the *Change path* in the repository's `AGENTS.md` decides whether work needs an EPIC.
+**Not every change:** if the repository's `AGENTS.md` has a *Change path*, it says what needs an EPIC.
 
 **Related:** `epic-planning` (shapes the EPIC and derives the PLAN this skill delivers),
 `clarity-gate` (the PLAN gate), `meaningfy-git-workflow` (commit body and PR mechanics).
