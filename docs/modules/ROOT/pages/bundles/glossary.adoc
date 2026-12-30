@@ -35,7 +35,7 @@ Terms the pages use before they explain them. Each links to the skill or page th
 
 | *Company memory*
 | The company's memory outside your vault: from a vault it takes only what a person opted in.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-conventions/SKILL.md#the-company-memory[`vault-conventions`]
+| xref:architecture:decisions/adr-0037-company-memory-read-only.adoc[ADR-0037]
 
 | *Decision card*
 | The form of a decision the reader takes later and alone: question, deadline, recommendation, options with consequences, graded facts, what "yes" writes.
@@ -163,7 +163,7 @@ Terms the pages use before they explain them. Each links to the skill or page th
 
 | *Vault*
 | A personal Obsidian vault.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-conventions/SKILL.md[`vault-conventions`]
+| xref:bundles/meaningfy-core/rules.adoc[your rules in it]
 
 | *White / Blue use case*
 | White is the black-box contract of a use case; Blue is how that value is fulfilled through internal responsibilities.

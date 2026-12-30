@@ -44,23 +44,15 @@
   used_by: the spine (project-setup, epic-planning, spec-stewardship)
   skills: [openspec-explore, openspec-propose, openspec-apply-change, openspec-archive-change, openspec-update-change, openspec-sync-specs]
   claude_install: '`npm i -g @fission-ai/openspec@2.4.2`'
-- name: obsidian-skills
-  kind: plugin
-  summary: '`obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)'
-  source: kepano/obsidian-skills
-  pin: 'unpinned: installed from the source head'
-  provenance: MIT, not reviewed
-  used_by: every `vault-*` skill (mandatory for `vault-assistant`)
-  claude_install: '`/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`'
 - name: vaultsmith
   optional: true
   kind: plugin
-  summary: the later home of the nine `vault-*` skills, which cannot replace them yet; its repository is private; besides the plugin it needs its `vault` command and a source of note kinds
+  summary: the home of the nine `vault-*` skills; its repository is private; besides the plugin it needs its `vault` command and a repository of note kinds
   source: meaningfy-ws/vaultsmith
-  pin: v0.1.0
+  pin: 'unpinned: installed from `main`; tested with v0.3.0'
   provenance: Meaningfy
-  used_by: nothing yet; it is to replace the bundle `vault-assistant`
-  claude_install: 'not yet: keep the bundle `vault-assistant`'
+  used_by: '`rulebook`, `rule-learner`, `rule-steward`, `meaningfy-voice` and `skill-orchestration`, which name its skills and work without them'
+  claude_install: '`/plugin marketplace add meaningfy-ws/vaultsmith#main` + `/plugin install vaultsmith@vaultsmith`'
 - name: code-review
   optional: true
   kind: plugin

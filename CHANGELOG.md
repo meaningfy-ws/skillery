@@ -29,6 +29,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   ([what to do](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc)). The optional dependency Overleaf,
   which only the lawyer used, is no longer listed, and `test-strategy` no longer lists the contract checks CHK-92,
   CHK-93 and CHK-160.
+- **BREAKING:** the bundle `vault-assistant`, with its nine skills: `vault-setup`, `vault-conventions`,
+  `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning` and
+  `vault-daily`. They live in the plugin `vaultsmith`, whose repository is private. Before you switch, rename
+  `08 How to` to `How to` and `00 Inbox` to `Inbox` in your vault, both, or the rulebook does not find your rules;
+  without access to `vaultsmith`, stay on 5.6.0 or go on without the skills
+  ([what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc)). Your notes and the rule skills are
+  not affected. The dependency `obsidian-skills` is no longer listed, `vaultsmith` is an optional one, and
+  `test-strategy` no longer lists the vault checks CHK-99, CHK-100, CHK-106, CHK-107 and CHK-144.
 
 ## [5.6.0] - 2026-12-30
 

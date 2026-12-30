@@ -1,6 +1,6 @@
 # Generic writing: the matrix
 
-Checks on every non-code piece of work: posts, messages, offers and estimates, sales runs, decision packages, vault notes and customer outcome reviews. The house-rule check (`rulebook`) is in `cross-cutting.md`.
+Checks on every non-code piece of work: posts, messages, offers and estimates, sales runs, decision packages and customer outcome reviews. The house-rule check (`rulebook`) is in `cross-cutting.md`.
 
 | Question | Check | Technique owner | Tool | Moment | Decided by | Status |
 |---|---|---|---|---|---|---|
@@ -9,19 +9,14 @@ Checks on every non-code piece of work: posts, messages, offers and estimates, s
 | VAL | CHK-162 Message review profile | `executive-communication` | none | criteria from the profile before drafting; the reader before hand-over, unattended runs included | the owner | exists |
 | VAL | CHK-94 Sales goal verifier | `sales-operations` | independent reviewer prompt | end of each sales iteration; each client-facing draft | the owner | exists |
 | VAL | CHK-97 Sales attention scoring rubrics | `sales-pipeline-custody` | go/no-go, partner value and Five Ps scores | dossier written; each rescore | the owner | exists |
-| VAL | CHK-100 Vault review session and project charter test | `vault-planning` | the done test, a third person | review; project start | the owner | exists |
 | VAL | CHK-101 Customer outcome review | `sales-accounts` | review with the champion | first delivery milestone; each dormancy period | the owner | exists |
 | VAL | CHK-102 Governing-thought readiness test | `executive-communication` | three questions on who decides | before drafting | the owner | exists |
 | VER | CHK-90 Estimation checklist | `estimation` | the checklist | before any number leaves | the verifier | exists |
 | VER | CHK-91 Scope-boundary checklist | `proposal-writing` | the checklist | before the proposal and SoW ship | the verifier | exists |
 | VER | CHK-94 Sales goal verifier | `sales-operations` | independent reviewer prompt | end of each sales iteration | the verifier | exists |
 | VER | CHK-98 Sales rot and exit criteria | `sales-pipeline-custody` | the Exit-when line | each stage move; each sweep | the verifier | exists |
-| VER | CHK-99 Vault final check | `vault-setup` | seventeen present-or-missing lines | after vault setup | the verifier | exists |
 | VER | CHK-104 Decision Package five required parts | `decision-package` | the five-part list | before the package ships | the verifier | exists |
 | VER | CHK-105 Repository's own check and immutability | `corpus-repository` | the repository's own check | before a pull request | the verifier | exists |
-| VER | CHK-106 Vault promotion check | `vault-promote` | kind and property check | each promotion | the verifier | exists |
-| VER | CHK-107 Vault table check | `vault-conventions` | the table rules | before saving a note | the verifier | exists |
-| VER | CHK-144 Vault move and delete check | `vault-conventions` | link search and name check | before a note is moved or deleted | the verifier | exists |
 | ADQ | this work is assessed and reviewed, not tested (generic-task-test-profiles DEC-11); the owner judges the findings, and one planted-flaw check on an offer is kept as evidence | none | none | none | the owner | accepted |
 | ROB | CHK-159 Offer review profile | `proposal-writing` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |
 | ROB | CHK-161 Post review profile | `meaningfy-voice` | the adversarial reader, briefed per `guardrails` (`references/adversarial-reader.md`) | before hand-over | the author on each finding; the owner after the second read | exists |

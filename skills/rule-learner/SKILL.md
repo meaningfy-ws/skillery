@@ -130,8 +130,8 @@ review of candidates and usage → `rule-steward`.
 **Related:** `rulebook`, `rule-steward`, `vault-capture` (filing the session's facts into a project)
 and `vault-conventions`.
 
-If `vault-capture` is not among your available skills, it is not installed: it ships in the bundle
-`vault-assistant`. Offer its install (`/plugin install vault-assistant@meaningfy-skillery`); if the
-person declines, go on without it and say what is lost: filing the session's facts into a project.
+If `vault-capture` is not among your available skills, it is not installed: it is in the plugin
+`vaultsmith`, whose repository is private. Say so once, offer no install, go on without it and say
+what is lost: filing the session's facts into a project.
 
 Answers `VAL, RSK` in `test-strategy`'s matrix (`references/cross-cutting.md`).

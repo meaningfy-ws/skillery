@@ -886,10 +886,13 @@ def test_t1_the_three_skills_ship_in_meaningfy_core():
     bundles = {
         b["name"]: b.get("skills", []) for b in yaml.safe_load(_text("bundles.yaml"))["bundles"]
     }
-    assert all(
-        s in bundles["meaningfy-core"] and s not in bundles.get("vault-assistant", [])
-        for s in SKILLS
-    )
+    assert all(s in bundles["meaningfy-core"] for s in SKILLS)
+
+
+def test_the_vault_bundle_and_its_skills_are_gone():
+    names = [b["name"] for b in yaml.safe_load(_text("bundles.yaml"))["bundles"]]
+    assert "vault-assistant" not in names
+    assert not [p.name for p in (ROOT / "skills").glob("vault-*")]
 
 
 def test_t2_the_global_prompt_routes_sessions_to_the_rule_skills():
@@ -945,10 +948,7 @@ def test_user_docs_name_the_move():
         for r in _text("README.md").splitlines()
         if r.startswith("| [**")
     }
-    assert all(
-        f"`{s}`" in rows["meaningfy-core"] and f"`{s}`" not in rows.get("vault-assistant", "")
-        for s in SKILLS
-    )
+    assert all(f"`{s}`" in rows["meaningfy-core"] for s in SKILLS)
     # The rule skills first shipped in 3.8.0, already in meaningfy-core, so no user had the old path.
     assert any(
         "`meaningfy-core`" in b and "rulebook" in b for b in _text("CHANGELOG.md").split("\n- ")
@@ -962,17 +962,20 @@ def test_learner_and_steward_reach_the_script_by_the_bundle_path(skill):
     )
 
 
-@pytest.mark.parametrize("kind", ["rule", "playbook"])
-def test_templates_carry_the_required_properties(kind):
-    kinds = (ROOT / "skills/vault-conventions/references/kinds.md").read_text(encoding="utf-8")
-    row = next(x for x in kinds.splitlines() if x.startswith(f"| `{kind}` |"))
-    required = set(re.findall(r"`([a-z_]+)`", row.split("|")[-2])) - {"true"}
-    assert required, row
-    setup = ROOT / f"skills/vault-setup/assets/templates/{kind}.md"
-    own = ROOT / f"skills/rulebook/assets/templates/{kind}.md"
-    assert setup.read_text(encoding="utf-8") == own.read_text(encoding="utf-8")
-    keys = set(re.findall(r"^([a-z_]+):", setup.read_text(encoding="utf-8"), re.MULTILINE))
-    assert required <= keys, required - keys
+@pytest.mark.parametrize(
+    ("kind", "required"),
+    [
+        (
+            "rule",
+            "id type strength status scope when do because source added kind private",
+        ),
+        ("playbook", "activity kind private"),
+    ],
+)
+def test_templates_carry_the_required_properties(kind, required):
+    own = _text(f"skills/rulebook/assets/templates/{kind}.md")
+    keys = set(re.findall(r"^([a-z_]+):", own, re.MULTILINE))
+    assert set(required.split()) <= keys, set(required.split()) - keys
 
 
 # ---------------------------------------------------------------- review fixes (task 5.1)

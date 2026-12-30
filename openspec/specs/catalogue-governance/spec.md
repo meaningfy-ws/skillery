@@ -2,8 +2,7 @@
 
 ## Purpose
 
-Govern how the catalogue is organised: skills grouped into role bundles, plus one workflow bundle,
-with single ownership, a
+Govern how the catalogue is organised: skills grouped into role bundles with single ownership, a
 flat skill layout, and external method skills (superpowers) landing in the spine rather than a
 parallel spec tree. The durable rules the validator and contributors hold the catalogue to.
 
@@ -12,9 +11,9 @@ parallel spec tree. The durable rules the validator and contributors hold the ca
 ### Requirement: Skills are organised into role bundles with single ownership
 
 The catalogue SHALL group skills, agents and mods into **bundles** declared in `bundles.yaml`: the
-role bundles (today `meaningfy-core`, `meaningfy-consulting`, `meaningfy-architecture`,
-`meaningfy-building`), the workflow bundle (`vault-assistant`), which only people who keep a
-personal vault install, and the Claude Code-only bundle `meaningfy-navigator`.
+role bundles (today `meaningfy-core`, `meaningfy-consulting`, `meaningfy-sales`,
+`meaningfy-architecture`, `meaningfy-building`, `meaningfy-devops`) and the Claude Code-only bundle
+`meaningfy-navigator`.
 
 #### Scenario: A new bundle needs no validator change
 
@@ -507,7 +506,7 @@ from its rendering SHALL fail the bundle gate (BU-2, DEC-19).
 
 #### Scenario: claude plugin validate accepts `dependencies` (@manual)
 
-- **WHEN** the maintainer runs `claude plugin validate bundles/<bundle>` for each of the 8 bundles
+- **WHEN** the maintainer runs `claude plugin validate bundles/<bundle>` for each of the 7 bundles
   after `make bundles`
 - **THEN** each run passes with no warning on `dependencies` and the key is kept; a warning or a
   stripped key stops the delivery stage for the owner's decision
