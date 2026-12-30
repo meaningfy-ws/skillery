@@ -5,6 +5,7 @@ TC ids refer to design.md "Test case specifications".
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -971,3 +972,78 @@ def test_tc11_makefile_without_the_pin_line_fails_the_gate(tmp_path):
     repo = _pin_repo(tmp_path)
     (repo / gen.PROJECT_MAKEFILE).write_text("SHELL = /bin/bash\n")
     assert any("QUALITY_VERSION" in e for e in gen.gate_errors(repo))
+
+
+# ------------------------------------------------ model pins, copied from the role inventory (D-4)
+_SETTINGS = "skills/concept-classification/scripts/classifier/domain/settings.py"
+_LEAD = "skills/epic-delivery/scripts/lead-automation.py"
+_EVAL = ".github/workflows/plugin-eval.yml"
+
+
+def _model_repo(tmp_path: Path) -> Path:
+    repo = _repo(tmp_path)
+    inventory = {
+        "models": {"opus": "claude-opus-9", "sonnet": "claude-sonnet-9"},
+        "runs": {
+            "classification": "sonnet",
+            "classification-second-look": "opus",
+            "roadmap-lead": "opus",
+            "catalogue-eval": "sonnet",
+        },
+        "roles": {"r": {"model": "sonnet", "agents": ["ag", "Explore"]}},
+    }
+    for rel, text in {
+        gen.ROLE_INVENTORY: json.dumps(inventory),
+        _SETTINGS: 'DEFAULT_MODEL = "old"\nDEFAULT_SECOND_MODEL = "old"\nOTHER = "old"\n',
+        _LEAD: 'p.add_argument("--model", default="old")\np.add_argument("--bot", default="old")\n',
+        _EVAL: 'case:\n        default: "*"\nmodel:\n        default: claude-old-1\n',
+    }.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text, encoding="utf-8")
+    return repo
+
+
+def test_write_copies_each_model_from_the_role_inventory(tmp_path):
+    repo = _model_repo(tmp_path)
+    gen.write(repo)
+    assert (repo / _SETTINGS).read_text() == (
+        'DEFAULT_MODEL = "sonnet"\nDEFAULT_SECOND_MODEL = "opus"\nOTHER = "old"\n'
+    )
+    assert (repo / _LEAD).read_text() == (
+        'p.add_argument("--model", default="claude-opus-9")\n'
+        'p.add_argument("--bot", default="old")\n'
+    )
+    assert (repo / _EVAL).read_text() == (
+        'case:\n        default: "*"\nmodel:\n        default: claude-sonnet-9\n'
+    )
+    assert "\nmodel: sonnet\n" in (repo / "agents/ag.md").read_text()
+    assert gen.gate_errors(repo) == []
+
+
+@pytest.mark.parametrize("rel", [_SETTINGS, _LEAD, _EVAL, "agents/ag.md"])
+def test_a_model_that_differs_from_the_role_inventory_fails_the_gate(tmp_path, rel):
+    repo = _model_repo(tmp_path)
+    gen.write(repo)
+    text = (repo / rel).read_text()
+    (repo / rel).write_text(re.sub(r"claude-\w+-9|\bsonnet\b", "fable", text, count=1))
+    [error] = gen.gate_errors(repo)
+    assert rel in error
+    assert gen.ROLE_INVENTORY in error
+
+
+def test_a_pinned_file_without_its_model_line_fails_the_gate(tmp_path):
+    repo = _model_repo(tmp_path)
+    gen.write(repo)
+    (repo / _LEAD).write_text("nothing here\n")
+    [error] = gen.gate_errors(repo)
+    assert _LEAD in error
+
+
+def test_a_pinned_run_the_inventory_lacks_is_named(tmp_path):
+    repo = _model_repo(tmp_path)
+    inventory = json.loads((repo / gen.ROLE_INVENTORY).read_text())
+    del inventory["runs"]["roadmap-lead"]
+    (repo / gen.ROLE_INVENTORY).write_text(json.dumps(inventory))
+    with pytest.raises(ValueError, match="roadmap-lead"):
+        gen.write(repo)
+    assert any("roadmap-lead" in e for e in gen.gate_errors(repo))

@@ -14,7 +14,16 @@ from typing import TypedDict
 from tools.bundle_gen import gen as bundle_gen
 from tools.repo_lint.reading import ROLE_INVENTORY, _bundle_list, _read
 
-_INV_TOP = ("bundles", "modes", "command_families", "every_subagent", "roles", "activities")
+_INV_TOP = (
+    "bundles",
+    "models",
+    "runs",
+    "modes",
+    "command_families",
+    "every_subagent",
+    "roles",
+    "activities",
+)
 _INV_ROLE_REQUIRED = ("model", "agents", "spawn", "bypass", "deny_commands")
 _INV_ROLE_OPTIONAL = ("effort", "played_by", "activity", "tools", "no_agent_reason")
 _INV_ACTIVITY = ("activity", "agents", "use", "fallback")
@@ -25,6 +34,7 @@ _MODES = ("warn", "deny")
 # The inventory keys whose values the schema checks beyond their presence.
 _BUNDLES_KEY, _MODES_KEY, _FAMILIES_KEY = "bundles", "modes", "command_families"
 _EVERY_KEY, _ROLES_KEY, _ACTIVITIES_KEY = "every_subagent", "roles", "activities"
+_MODELS_KEY, _RUNS_KEY = "models", "runs"
 _MODEL_KEY, _EFFORT_KEY, _SPAWN_KEY = "model", "effort", "spawn"
 _DENY_KEY, _MATCH_KEY, _TOOLS_KEY = "deny_commands", "match", "tools"
 _NO_AGENT_KEY = "no_agent_reason"
@@ -63,7 +73,32 @@ def _deny_errors(where: str, entries: object, ids: list[str]) -> list[str]:
     return out
 
 
-def _role_errors(rid: str, row: object, families: object) -> list[str]:
+def _str_map(value: object) -> bool:
+    return isinstance(value, dict) and all(isinstance(v, str) for v in value.values())
+
+
+def _model_errors(where: str, model: object, models: object) -> list[str]:
+    """`model` is an alias of the inventory's own `models`; without a readable `models` nothing is judged."""
+    if not isinstance(models, dict) or (isinstance(model, str) and model in models):
+        return []
+    return [f"{where} takes '{model}', not one of the catalogue's models: {', '.join(models)}"]
+
+
+def _models_errors(doc: dict[str, object]) -> list[str]:
+    """The `models` key, and `runs`: the work that is no role, each with its model."""
+    p = ROLE_INVENTORY
+    out: list[str] = []
+    models, runs = doc.get("models"), doc.get("runs")
+    if _MODELS_KEY in doc and not _str_map(models):
+        out.append(f"{p}: `models` must map a model alias to its pinned id")
+    if _RUNS_KEY in doc and not _str_map(runs):
+        out.append(f"{p}: `runs` must map a kind of work to a model alias")
+    for run, model in runs.items() if isinstance(runs, dict) else []:
+        out += _model_errors(f"{p}: run '{run}'", model, models)
+    return out
+
+
+def _role_errors(rid: str, row: object, families: object, models: object) -> list[str]:
     if not isinstance(row, dict):
         return [f"{ROLE_INVENTORY}: role '{rid}' must be an object"]
     p = f"{ROLE_INVENTORY}: role '{rid}'"
@@ -73,14 +108,8 @@ def _role_errors(rid: str, row: object, families: object) -> list[str]:
         if k not in _INV_ROLE_REQUIRED + _INV_ROLE_OPTIONAL
     ]
     out += [f"{p} lacks required key `{k}`" for k in _INV_ROLE_REQUIRED if k not in row]
-    if (
-        _MODEL_KEY in row
-        and row["model"] is not None
-        and row["model"] not in bundle_gen.MODEL_ALIASES
-    ):
-        out.append(
-            f"{p} takes '{row['model']}', which is not a model alias ({', '.join(bundle_gen.MODEL_ALIASES)})"
-        )
+    if row.get(_MODEL_KEY) is not None:
+        out += _model_errors(p, row["model"], models)
     if _EFFORT_KEY in row and row["effort"] not in _EFFORTS:
         out.append(f"{p} has effort '{row['effort']}', not one of {', '.join(_EFFORTS)}")
     if _SPAWN_KEY in row and row["spawn"] not in _SPAWNS:
@@ -132,6 +161,7 @@ def _inventory_schema_errors(repo: Path, doc: dict[str, object]) -> list[str]:
         isinstance(families, dict) and all(map(_str_list, families.values()))
     ):
         out.append(f"{p}: `command_families` must map a family id to a list of patterns")
+    out += _models_errors(doc)
     modes = doc.get("modes")
     if _MODES_KEY in doc and not isinstance(modes, dict):
         out.append(f"{p}: `modes` must be an object of rule to mode")
@@ -148,7 +178,7 @@ def _inventory_schema_errors(repo: Path, doc: dict[str, object]) -> list[str]:
         else:
             out.append(f"{p}: `every_subagent` must be an object with `deny_commands`")
     for rid, row in roles.items() if isinstance(roles, dict) else []:
-        out += _role_errors(rid, row, families)
+        out += _role_errors(rid, row, families, doc.get("models"))
         if isinstance(row, dict) and _DENY_KEY in row:
             out += _deny_errors(f"role '{rid}'", row["deny_commands"], ids)
     return out + _activity_errors(doc) + _inventory_bundle_errors(repo, doc)
