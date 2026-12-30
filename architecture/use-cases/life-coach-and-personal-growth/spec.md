@@ -4,7 +4,7 @@
 
 **Brief Description:**
 
-Life coach and personal-growth assistant: "I will provide many ideas and objectives, and will need him to help me organise and realise them … quite an important one."
+Life coach and personal-growth assistant: "I will provide many ideas and objectives, and will need him to help me organise and realise them … quite an important one." The `vault-*` skills named here are in the plugin `vaultsmith`, whose repository is private.
 
 **Trigger:** the owner brings ideas or objectives to organise
 

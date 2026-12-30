@@ -29,13 +29,13 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 - **Consultants** — advisory work: semantic-tech coaching, decision packages, executive communication.
 - **Sales people** — proposals, estimates and the sales pipeline.
 - **Operators** — servers and stacks as code, daily checks and incidents.
-- **Vault keepers** — a personal Obsidian vault. The bundle `vault-assistant` is deprecated, but keep using
-  it: the plugin `vaultsmith`, whose repository is private, is to replace it and cannot do so yet. The bundle leaves
-  in a major version, once the switch works: [what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc).
+
+The bundle `vault-assistant`, for a personal Obsidian vault, is removed in 6.0.0:
+[what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc).
 
 ## What's inside
 
-67 skills in **8 bundles: 6 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
+58 skills in **7 bundles: 6 role bundles and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
 table below is bundle-level only. For the per-skill picture — purpose, which cross-cutting concern
 each one serves, and which skills depend on which — see
 the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) (a generated map + tables, not hand-maintained).
@@ -49,7 +49,6 @@ the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) 
 | [**meaningfy-architecture**](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc) | `architecture` *(workflow)* · `conceptual-modelling` *(workflow)* · `modelling-conventions` · `linkml-engineering` · `formal-reasoning` · `concept-classification` · `living-specification` | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL). | `meaningfy-core`; optional: `meaningfy-building`, to keep decision records |
 | [**meaningfy-building**](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc) | `product-discovery` · `development-style` · `platform-realisation` · `epic-planning` *(workflow)* · `epic-delivery` *(workflow)* · `epic-portfolio-review` · `session-retrospective` · `spec-stewardship` · `clarity-gate` · `bdd-gherkin` · `meaningfy-code-review` · `stage-check` · `cosmic-python` · `design-by-contract` · `test-suite-care` · `ui-testing` · `project-setup` · `assurance-profile` · `ci-cd-delivery` · `meaningfy-release` *(workflow)* | The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release). | `meaningfy-core`, `meaningfy-architecture` |
 | [**meaningfy-devops**](docs/modules/ROOT/pages/bundles/meaningfy-devops/index.adoc) | `infrastructure-operations` *(workflow)* · `stack-operations` · `service-reliability` · `infrastructure-security` | The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer. | `meaningfy-core` |
-| [**vault-assistant**](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc) | `vault-setup` · `vault-conventions` · `vault-project` · `vault-resume` · `vault-capture` · `vault-promote` · `vault-tidy` · `vault-planning` · `vault-daily` | The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated, but keep using it: the plugin vaultsmith, whose repository is private, is to replace it and cannot do so yet; this bundle leaves skillery in a major version, once the switch works. | `meaningfy-core` |
 | [**meaningfy-navigator**](docs/modules/ROOT/pages/bundles/meaningfy-navigator/index.adoc) | the `navigator` mod | Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop). | `meaningfy-core` |
 <!-- /GENERATED -->
 
@@ -66,8 +65,7 @@ with **`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-rev
 a skill marked *(workflow)* above, and each workflow has one lead worker
 ([`workflows.adoc`](docs/modules/ROOT/pages/development/workflows.adoc#workflow-files)). What a worker is
 and how one is written: [§ *Workers* of the agent template](docs/modules/ROOT/pages/development/agent-template.adoc#workers);
-the agents: [the roster](architecture/modules/architecture/pages/index.adoc#agent-roster). A *workflow
-bundle* such as `vault-assistant` is a different thing: a bundle for one personal routine.
+the agents: [the roster](architecture/modules/architecture/pages/index.adoc#agent-roster).
 
 > **The spine is a *capability*, not a bundle.** `meaningfy-building` carries the skills that drive
 > it; the durable spine **assets** (`openspec/` + the forked schema + `docs/development/` docs) are *projected*
@@ -248,7 +246,7 @@ skillery/
 ├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles)
 ├── bundles.yaml   # the one bundle definition: each skill and agent in exactly one bundle
 ├── bundles/       # GENERATED per-bundle plugin roots (committed copies; never hand-edit, run make bundles)
-└── .claude-plugin/# RENDERED marketplace (6 role bundles, 1 workflow bundle, 1 mod bundle); make bundles — never hand-edit
+└── .claude-plugin/# RENDERED marketplace (6 role bundles, 1 mod bundle); make bundles — never hand-edit
 ```
 
 ## Contributing

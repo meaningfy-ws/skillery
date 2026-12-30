@@ -13,7 +13,7 @@ Install `meaningfy-core` and the bundles for your role. Each name opens the bund
 | xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]
 | Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
 | —
-| commit-commands (optional), Langfuse (optional), Langfuse Claude Code plugin (optional), Vale (optional), wondel-ai-skills/meaningfy-core
+| commit-commands (optional), vaultsmith (optional), Langfuse (optional), Langfuse Claude Code plugin (optional), Vale (optional), wondel-ai-skills/meaningfy-core
 
 | xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`]
 | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL).
@@ -44,7 +44,7 @@ Install `meaningfy-core` and the bundles for your role. Each name opens the bund
 | xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]
 | Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
 | —
-| commit-commands (optional), Langfuse (optional), Langfuse Claude Code plugin (optional), Vale (optional), wondel-ai-skills/meaningfy-core
+| commit-commands (optional), vaultsmith (optional), Langfuse (optional), Langfuse Claude Code plugin (optional), Vale (optional), wondel-ai-skills/meaningfy-core
 
 | xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`]
 | The advisory role: semantic-technologies coaching and the Decision Package.
@@ -55,11 +55,6 @@ Install `meaningfy-core` and the bundles for your role. Each name opens the bund
 | The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent.
 | `meaningfy-core`, `meaningfy-consulting`
 | Google Workspace, Odoo, wondel-ai-skills/meaningfy-sales
-
-| xref:bundles/vault-assistant/index.adoc[`vault-assistant`]
-| The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated, but keep using it: the plugin vaultsmith, whose repository is private, is to replace it and cannot do so yet; this bundle leaves skillery in a major version, once the switch works.
-| `meaningfy-core`
-| obsidian-skills, vaultsmith (optional)
 |===
 
 == Requirements
@@ -75,7 +70,6 @@ flowchart LR
   b_meaningfy_architecture["meaningfy-architecture"]
   b_meaningfy_building["meaningfy-building"]
   b_meaningfy_devops["meaningfy-devops"]
-  b_vault_assistant["vault-assistant"]
   b_meaningfy_navigator["meaningfy-navigator"]
   b_meaningfy_sales --> b_meaningfy_consulting
   b_meaningfy_building --> b_meaningfy_architecture

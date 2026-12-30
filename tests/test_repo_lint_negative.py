@@ -2795,20 +2795,13 @@ def _listed(root: Path, name: str, invocation: str | None, desc: str = "x", hidd
     _skill_fm(root, name, fm)
 
 
-HIDDEN_SIX = {
-    "rule-steward",
-    "session-retrospective",
-    "vault-daily",
-    "vault-promote",
-    "vault-setup",
-    "vault-tidy",
-}
+HIDDEN = {"rule-steward", "session-retrospective"}
 
 
-def test_real_hidden_set_is_the_six_procedures():
+def test_real_hidden_set_is_the_two_procedures():
     """INV-6: a new `disable-model-invocation: true` is a reviewed edit of this set, never a silent
     escape from the caps (skill-types D-3)."""
-    assert lint._procedures(Path(__file__).resolve().parent.parent) == HIDDEN_SIX
+    assert lint._procedures(Path(__file__).resolve().parent.parent) == HIDDEN
 
 
 def test_procedures_are_the_skills_with_the_flag(tmp_path):

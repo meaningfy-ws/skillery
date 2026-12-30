@@ -117,27 +117,6 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | the `sales-qualification` skill of `meaningfy-sales` (`partial`)
 |===
 
-=== personal
-
-|===
-| Use case | When to use it | What you get | Start
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/vault-work/spec.md[Vault work]
-| The colleague opens a work session in the vault
-| The vault follows the shared spine (works and tasks, not projects), the colleague's local variations are kept, and the session's changes are saved in place
-| the `vault-setup` skill of `vault-assistant`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/planning-across-horizons/spec.md[Planning across horizons]
-| A planning moment comes due: the day, week, month, quarter or a life review
-| A plan for that horizon exists that follows the longer horizon's direction and reports back up to it
-| the `vault-planning` skill of `vault-assistant` (`partial`)
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/quick-companion-on-the-go/spec.md[Quick companion on the go]
-| The owner needs help with a task on the move, for example at a conference
-| The task is done by the chosen kind of companion and its result is saved to one or more memories or as a quick vault note
-| the `vault-capture` skill of `vault-assistant` (`partial`)
-|===
-
 === business
 
 |===
@@ -220,6 +199,11 @@ What you can ask for: when to use it, what you get and what to start. Install th
 |===
 | Use case | When to use it | What you get | Start
 
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/vault-work/spec.md[Vault work]
+| The colleague opens a work session in the vault
+| The vault follows the shared spine (works and tasks, not projects), the colleague's local variations are kept, and the session's changes are saved in place
+| not yet available
+
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/life-coach-and-personal-growth/spec.md[Life coach and personal growth]
 | The owner brings ideas or objectives to organise
 | Each idea or objective is organised into a plan the owner agrees with, with the next concrete step named
@@ -228,6 +212,16 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/secretary/spec.md[Secretary]
 | A meeting, task or request arrives, or the day starts
 | The calendar and the task list are up to date for both personal and business life, and nothing agreed is left unscheduled
+| not yet available
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/planning-across-horizons/spec.md[Planning across horizons]
+| A planning moment comes due: the day, week, month, quarter or a life review
+| A plan for that horizon exists that follows the longer horizon's direction and reports back up to it
+| not yet available
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/quick-companion-on-the-go/spec.md[Quick companion on the go]
+| The owner needs help with a task on the move, for example at a conference
+| The task is done by the chosen kind of companion and its result is saved to one or more memories or as a quick vault note
 | not yet available
 |===
 

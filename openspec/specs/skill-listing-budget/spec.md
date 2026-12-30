@@ -66,6 +66,6 @@ D-1).
 A skill, an agent or a hook text that needs a `procedure` skill SHALL ask the person to type its full
 command, such as `/meaningfy-core:rule-steward`, and SHALL NOT tell the model to run it (D-3).
 
-#### Scenario: The weekly review reaches its rules step
-- **WHEN** `vault-planning` reaches the rules step of the weekly review
-- **THEN** it asks the owner to type `/meaningfy-core:rule-steward`
+#### Scenario: A change is archived
+- **WHEN** `epic-delivery` has archived a change and writes its closing message
+- **THEN** the message asks the person to type `/meaningfy-building:session-retrospective`

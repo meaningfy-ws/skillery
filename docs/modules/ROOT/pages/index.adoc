@@ -21,7 +21,6 @@ Install `meaningfy-core` and the bundles for your role; xref:bundles/index.adoc[
 * xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]: Cross-cutting basics everyone installs
 * xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`]: The advisory role
 * xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`]: The commercial role (also needs `meaningfy-consulting`)
-* xref:bundles/vault-assistant/index.adoc[`vault-assistant`]: The workflow bundle for people who keep a personal Obsidian vault
 
 // /GENERATED
 

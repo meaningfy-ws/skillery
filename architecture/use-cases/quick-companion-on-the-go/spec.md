@@ -4,7 +4,7 @@
 
 **Brief Description:**
 
-Quick companion on the go: at a conference, pick a type of companion, get tasks done, save results to one or more memories, or a quick note to the vault. Only vault capture exists.
+Quick companion on the go: at a conference, pick a type of companion, get tasks done, save results to one or more memories, or a quick note to the vault. Only vault capture exists, and not in skillery: `vault-capture` is in the plugin `vaultsmith`, whose repository is private.
 
 **Trigger:** the owner needs help with a task on the move, for example at a conference
 
@@ -29,7 +29,7 @@ and planning (UC-W4).
 
 **Evidence:**
 
-- `tests/trigger_probes.yaml`: the `vault-capture` probe.
+- For `vault-capture`: kept in `vaultsmith`.
 - Planned: `tests/features/agents/companion.feature` (`add-personal-assistants`).
 
 **Feedback Loop:**
@@ -39,8 +39,8 @@ scenario row in its feature file. Friction met inside the vault becomes a `kind:
 
 **Slices:**
 
-1. Filing pasted notes into a work's files: released (`vault-capture` in `vault-assistant`), at a
-   workstation that reaches the vault.
+1. Filing pasted notes into a work's files, at a workstation that reaches the vault: served by
+   `vault-capture` in `vaultsmith`, not by skillery.
 2. Kinds of companion on a mobile runtime: planned (`add-personal-assistants`, with the runtime from
    `extend-agent-template`).
 3. Saving to several memories at once: planned (`add-personal-assistants`, `add-odoo-memory-skill`).

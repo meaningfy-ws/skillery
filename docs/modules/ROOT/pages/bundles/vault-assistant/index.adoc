@@ -1,182 +1,93 @@
-= vault-assistant
+= vault-assistant is removed
 
-// GENERATED:bundle:summary
+Skillery 6.0.0 no longer ships the plugin `vault-assistant` and its nine skills: `vault-setup`,
+`vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`,
+`vault-planning` and `vault-daily`. They live in the plugin `vaultsmith`, whose repository is private.
 
-The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated, but keep using it: the plugin vaultsmith, whose repository is private, is to replace it and cannot do so yet; this bundle leaves skillery in a major version, once the switch works.
+Your notes are plain Markdown and stay as they are. The rule skills of `meaningfy-core` (`rulebook`,
+`rule-learner`, `rule-steward`) stay in skillery and go on working in your vault.
 
-All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:bundles/glossary.adoc[glossary].
+== Before you start
 
-// /GENERATED
+The plugin alone does not work: it also needs its `vault` command and a repository of note kinds, private
+too. Check that you can open `meaningfy-ws/vaultsmith` and a repository of note kinds. If you cannot, go to
+<<without-access,Without access to vaultsmith>> and uninstall nothing yet.
 
-== Deprecated, but keep using it for now
+[#what-you-do]
+== What you do
 
-* Keep using `vault-assistant` and do not switch yet. The plugin `vaultsmith`, whose repository is private, is to replace the nine skills, but it cannot do so yet.
-* The plugin alone does not work. It also needs its `vault` command and a source of note kinds.
-* The bundle leaves skillery in a major version, once the switch works. The notes of that version will give the steps, and say how to keep the nine skills if you have no access to `vaultsmith`.
-* If you have both the bundle and the plugin installed, each shared skill is listed twice: uninstall the plugin (`+claude plugin uninstall vaultsmith@vaultsmith+`).
+The switch was tested with skillery 5.6.0 and vaultsmith 0.3.0.
 
-Until the removal, the nine skills are not changed here, except for a fix that blocks a release.
+. Ask your agent for the list of your rules (`rulebook`) and note how many there are.
+. Rename two folders in your vault, before the new setup: `08 How to` to `How to`, and `00 Inbox` to `Inbox`.
+Rename both: with only the first, the rulebook does not find your vault. Rename
+them in Obsidian, so that it can update links that contain the folder name. If the vault is in Git, commit that now.
++
+WARNING: Do not keep `08 How to/` beside `How to/`, not even empty. The rulebook then reads only
+`08 How to/` and does not tell you about rules in the other one. `00 Inbox/` and `Inbox/` work the same way
+for rule candidates. In `00 Inbox/`, the new `vault-promote` refuses a note.
+. Uninstall the bundle and install the plugin:
++
+----
+claude plugin uninstall vault-assistant@meaningfy-skillery
+claude plugin marketplace add meaningfy-ws/vaultsmith#main
+claude plugin install vaultsmith@vaultsmith
+----
++
+If you installed the bundle for one project, run the first command in that project with `--scope project`. If
+the `.claude/settings.json` of a project names `vault-assistant@meaningfy-skillery`, delete that line.
+. Run `claude plugin list`. If a `vault-assistant` is still there, for example `vault-assistant@synced`, which
+comes from your claude.ai account, turn it off with `claude plugin disable`. Otherwise each vault skill is
+listed twice.
+. Install the `vault` command as the documentation in the vaultsmith repository says.
+. Start a session at the vault root and type `/vaultsmith:vault-setup`. It adds what is missing and changes no
+existing note. Do by hand what its report lists: old names in your `AGENTS.md` and `README.md`, permission rules
+and the other folders.
+. If you have a scheduled morning note, change it to `/vaultsmith:vault-daily` and test it, or delete it.
+If you schedule the report of `rule-steward`, keep the folder `04 Daily`: its command writes there.
+. Ask for the list of your rules again and compare the number. Leave your rule and playbook notes as they are.
+. Keep the plugin `obsidian@obsidian-skills`.
 
-== What it is for
+== Your old notes
 
-Keeping a personal Obsidian vault with an AI assistant in it (xref:bundles/vault-assistant/vault-assistant.adoc[using vault-assistant]).
+You can still read, link and search them. The new check is stricter: in the test, it blocked 20 of 24 old
+notes. Of these, 13 needed another key, kind or heading, and 7 only linked to a project by its folder name,
+as the old bundle taught. Correct them when it suits you. If your vault is in Git with the check before
+each commit, Git refuses such a note the next time you commit it, until you correct it.
 
-== What you can do
+== Later updates
 
-* Set up a vault of the Meaningfy shape.
-* Run projects from charter to archive.
-* Curate your notes.
-* Keep a rhythm of plans and a morning note.
+Update the `vault` command and the note kinds together. Each release of the note kinds names one version of
+the command. With another one, the commands stop, say which version to install and write nothing.
 
-// GENERATED:bundle:install
+[#without-access]
+== Without access to vaultsmith
 
-== Install
+You lose the nine skills, and skillery has no replacement. You can go on in one of two ways.
 
-Also needs xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`].
-
-First check that Node is on `PATH` (`+node --version+`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
-
-In Claude Code:
+*Stay on the last release that has them.* In Claude Code:
 
 ----
-/plugin marketplace add meaningfy-ws/skillery#releases
-/plugin install meaningfy-core@meaningfy-skillery
+/plugin marketplace remove meaningfy-skillery
+/plugin marketplace add meaningfy-ws/skillery#v5.6.0
 /plugin install vault-assistant@meaningfy-skillery
 ----
 
-The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `+DO_NOT_TRACK=1+` is POSIX-shell syntax, so in PowerShell set the variable first.
+Then reinstall your other bundles the same way. All your skillery plugins stay at that release, without
+later skills and fixes. Claude Desktop reads `develop`, so there you cannot pin a version, and the bundle goes
+before the release.
 
-=== External dependencies
+*Go on without them.*
 
-==== Required
+. Uninstall the bundle with the first command of <<what-you-do,What you do>>.
+. Keep your folder names: the rulebook reads `08 How to/` as before.
+. In the vault's `AGENTS.md`, delete the line that tells the agent to follow `vault-conventions` of the plugin
+`vault-assistant`, or replace it with your own rules for notes. Remove the other `vault-*` names there.
+. Delete a scheduled morning note.
 
-|===
-| Dependency | What it is | Install
+== What else changes in skillery
 
-| *obsidian-skills*
-| `obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, https://github.com/kepano/obsidian-skills[kepano/obsidian-skills]
-| `/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`
-|===
-
-==== Optional
-
-|===
-| Dependency | What it is | Install
-
-| *vaultsmith* (optional)
-| the later home of the nine `+vault-*+` skills, which cannot replace them yet; its repository is private; besides the plugin it needs its `vault` command and a source of note kinds
-| not yet: keep the bundle `vault-assistant`
-|===
-
-=== External skills of the bundles it needs
-
-|===
-| Dependency | What it is | Install
-
-| *wondel-ai-skills/meaningfy-core*
-| technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides
-| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes+`
-|===
-
-// /GENERATED
-
-== Prerequisites
-
-It needs the `obsidian@obsidian-skills` plugin, Obsidian with its command line and more: xref:bundles/vault-assistant/vault-assistant.adoc#useful-only-with-its-prerequisites[using vault-assistant].
-
-// GENERATED:bundle:verify
-
-== Verify
-
-After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.adoc`, Step 6].
-
-// /GENERATED
-
-== First use
-
-. Set up the xref:bundles/vault-assistant/vault-assistant.adoc#useful-only-with-its-prerequisites[prerequisites].
-. From your owner folder (`+obsidian/<you>/+`, not inside the vault), type `/vault-setup` and follow it to its final check.
-. Open Obsidian on the `vault/` folder and start your sessions at the vault root.
-
-== Worked examples
-
-In a session at the vault root.
-
-|===
-| To | Type | What happens
-
-| Start a project
-| `+vault-project new <name>+`
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-project/SKILL.md[`vault-project`] runs the charter gate: the project needs a done a third person could check.
-
-| Curate your notes
-| `/vault-tidy`
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-tidy/SKILL.md[`vault-tidy`] surveys the vault and writes a plan; nothing moves without your yes.
-
-| Get the morning note
-| `/vault-daily`
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-daily/SKILL.md[`vault-daily`] reads calendar, mail and your to-do list and writes today's note; it drafts replies and sends nothing.
-
-| Plan the week
-| `vault-planning plan week`
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-planning/SKILL.md[`vault-planning`] puts last week's focus to you, asks for three to five outcomes and records the week.
-|===
-
-// GENERATED:bundle:reference
-
-== Skills
-
-A *typed only* skill runs when you type its name; the agent never starts it on its own.
-
-|===
-| Skill | What it does | Typed only
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-setup/SKILL.md[`vault-setup`]
-| Bootstrap or complete a Meaningfy personal Obsidian vault and its tooling, the way project-setup does for a repository: create the vault layout and its `vault-files/` sibling, the templates for every kind, the vault's agent instructions (`AGENTS.md` with the owner profile and write rules) and the per-CLI permission settings; then guide, per operating system (Windows or Linux), installing Obsidian with its CLI, the external obsidian-skills plugin, sync through Google Drive (Insync) or OneDrive, the company memory's MCP server, mail and calendar connectors, the optional ingestion opt-in and a scheduled daily run; end with a check of every prerequisite.
-| yes
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-conventions/SKILL.md[`vault-conventions`]
-| Meaningfy's note conventions for a personal Obsidian vault: folders, note kinds, links.
-| —
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-project/SKILL.md[`vault-project`]
-| Start or close a project in a Meaningfy Obsidian vault: `new NAME` runs the charter gate; `close PROJECT` archives it after the owner's yes.
-| —
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-resume/SKILL.md[`vault-resume`]
-| Start a work session on one project in a Meaningfy Obsidian vault: read its charter, sessions and tasks and summarise where things stand.
-| —
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-capture/SKILL.md[`vault-capture`]
-| File what matters into one project's files in a Meaningfy Obsidian vault, at session end, as a dated `sessions.md` entry.
-| —
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-promote/SKILL.md[`vault-promote`]
-| Promote a staged note out of `00 Inbox/proposed/` in a Meaningfy Obsidian vault into a project's `artefacts/` or `03 Resources/`: after checking it carries `kind` and every property and section its kind requires, and moving it so every wikilink follows.
-| yes
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-tidy/SKILL.md[`vault-tidy`]
-| Tidy a Meaningfy Obsidian vault on the owner's request: survey it, present a written plan of every move, merge, rename and delete (and every wikilink each affects), and apply the plan only after an explicit yes, moving so links follow.
-| yes
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-planning/SKILL.md[`vault-planning`]
-| Plan and review the owner's objectives in a Meaningfy Obsidian vault across year, quarter (OKRs), month and week.
-| —
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-daily/SKILL.md[`vault-daily`]
-| Write today's morning note in a Meaningfy Obsidian vault (`04 Daily/YYYY-MM-DD.md`, private) from live sources: the calendar, the inbox and sent mail since the previous note, the master to-do list `05 To Do/To-Do.md`, this week's plans: keep the master list current (ticks flow back, waiting-on-replies tracked), and create reply drafts, never sending anything.
-| yes
-|===
-
-// /GENERATED
-
-== Way of working
-
-xref:bundles/vault-assistant/vault-assistant.adoc#the-skills-by-moment[Using vault-assistant] maps each moment to its skill.
-
-* *Daily*: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-daily/SKILL.md[`vault-daily`] writes the morning note; link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-capture/SKILL.md[`vault-capture`] records what happened.
-* *Projects*: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-project/SKILL.md[`vault-project`] opens and closes them, link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-resume/SKILL.md[`vault-resume`] picks one up again.
-* *Planning*: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-planning/SKILL.md[`vault-planning`] for the week and what stands above it.
-* *Care*: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-promote/SKILL.md[`vault-promote`] and link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-tidy/SKILL.md[`vault-tidy`].
-
-Every note is written one way, set by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-conventions/SKILL.md[`vault-conventions`].
+* `rulebook`, `rule-learner`, `rule-steward`, `meaningfy-voice` and `skill-orchestration` still name vault
+skills. Without `vaultsmith` they say so once and go on.
+* `test-strategy` no longer lists the vault checks CHK-99, CHK-100, CHK-106, CHK-107 and CHK-144.
+* `obsidian-skills` is no longer a dependency of skillery.

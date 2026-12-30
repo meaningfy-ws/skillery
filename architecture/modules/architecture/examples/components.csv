@@ -5,7 +5,6 @@ C-3,meaningfy-sales holds the commercial role.,present,,Eugeniu Costetchi,2026-1
 C-4,meaningfy-architecture holds the design and modelling role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
 C-5,meaningfy-building holds the delivery and developer role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,C-4,
 C-6,meaningfy-devops holds the operations role.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,C-2,
-C-8,vault-assistant holds the workflow for people who keep a personal Obsidian vault.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
 C-9,meaningfy-navigator holds the hooks that keep Claude Code on the workflow.,present,,Eugeniu Costetchi,2026-12-24,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
 C-10,"The scaffold creates a repository and copies its check scripts, templates and settings into it.",draft,,,,checked,pytest tests/test_code_records.py,skills/project-setup,,DN-1 DN-2 DN-3
 C-11,"Repo lint checks the catalogue's skills, bundles, links, budgets, workflows and plans.",draft,,,,checked,pytest tests/test_code_records.py,tools/repo_lint,,DN-1

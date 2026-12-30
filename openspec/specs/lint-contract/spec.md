@@ -105,8 +105,8 @@ procedure, and a listed skill with no probe; it SHALL report each `procedure` sk
 the reason `procedure: typed, never listed` (F-8; DEC-9; design D-6).
 
 #### Scenario: The catalogue today
-- **WHEN** the lint runs on the catalogue, whose six procedures have no probe and whose listed skills all have one
-- **THEN** `probe_coverage` passes and lists the six procedures as exempt
+- **WHEN** the lint runs on the catalogue, whose two procedures have no probe and whose listed skills all have one
+- **THEN** `probe_coverage` passes and lists the two procedures as exempt
 
 #### Scenario: A listed skill with no probe
 - **WHEN** a listed skill has no probe in `tests/trigger_probes.yaml`

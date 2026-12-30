@@ -1,11 +1,11 @@
-<!-- generated from architecture/use-cases/secretary/spec.md sha256:f3ab3bb1364e8ca1d2b7508d78afb60923ef12cc6328a88f93bc5c193b2897c4; edit the use case -->
+<!-- generated from architecture/use-cases/secretary/spec.md sha256:630941ca51a16cf597ac6100d02db7fa2583ebf6ff2d2f0daaa9000bffb159ae; edit the use case -->
 # UC-W3 Secretary
 
 ## Purpose
 
 **Brief Description:**
 
-Secretary: organises calendar and tasks, personal and business life (calendar connector available).
+Secretary: organises calendar and tasks, personal and business life (calendar connector available). The `vault-*` skills named here are in the plugin `vaultsmith`, whose repository is private.
 
 **Trigger:** a meeting, task or request arrives, or the day starts
 
@@ -29,7 +29,6 @@ clients (UC-W7), and sending anything on the owner's behalf.
 
 **Evidence:**
 
-- `tests/trigger_probes.yaml`: the `vault-daily` probe.
 - Planned: `tests/features/agents/secretary.feature` (`add-personal-assistants`).
 
 **Feedback Loop:**

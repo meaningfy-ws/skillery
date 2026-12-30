@@ -40,13 +40,9 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 | the spine (project-setup, epic-planning, spec-stewardship)
 | `npm i -g @fission-ai/openspec@2.4.2`
 
-| *obsidian-skills* (`obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, https://github.com/kepano/obsidian-skills[kepano/obsidian-skills])
-| every `+vault-*+` skill (mandatory for `vault-assistant`)
-| `/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`
-
-| *vaultsmith* (the later home of the nine `+vault-*+` skills, which cannot replace them yet; its repository is private; besides the plugin it needs its `vault` command and a source of note kinds)
-| nothing yet; it is to replace the bundle `vault-assistant`
-| not yet: keep the bundle `vault-assistant`
+| *vaultsmith* (the home of the nine `+vault-*+` skills; its repository is private; besides the plugin it needs its `vault` command and a repository of note kinds)
+| `rulebook`, `rule-learner`, `rule-steward`, `meaningfy-voice` and `skill-orchestration`, which name its skills and work without them
+| `+/plugin marketplace add meaningfy-ws/vaultsmith#main+` + `/plugin install vaultsmith@vaultsmith`
 
 | *code-review* (read-only PR-review _runner_)
 | optional pair for `meaningfy-code-review`

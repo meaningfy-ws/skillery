@@ -29,8 +29,8 @@ A bundle with no page, or a stale generated block, SHALL fail validation.
 ### Requirement: User guides sit with their bundle
 These user guides SHALL sit in their bundle's folder under `docs/modules/ROOT/pages/bundles/`:
 `rules.adoc` and `communication.adoc` (`meaningfy-core`), `architecture-records.adoc` and
-`conformance-and-drift.adoc` (`meaningfy-building`), `sales-agent.adoc`, `devops-agents.adoc`,
-`navigator.adoc` and `vault-assistant.adoc`. Each bundle page SHALL carry hand-written `First use` and
+`conformance-and-drift.adoc` (`meaningfy-building`), `sales-agent.adoc`, `devops-agents.adoc` and
+`navigator.adoc`. Each bundle page SHALL carry hand-written `First use` and
 `Way of working` sections.
 
 #### Scenario: A reader has installed a bundle
