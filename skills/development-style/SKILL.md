@@ -79,7 +79,8 @@ copy their rows.
 The `style` key and the `[[gate]]` entries of `skillery-conf.toml`, at the repository root
 (`development-style.toml` in a repository not yet moved). No file, or no `style` key, reads as
 `engineered`: write the key only for `prototype-first` or `low-code`. A setup as `engineered` writes
-no entry; entries stay when the style returns to the default. A promoted repository:
+no entry, unless it has a decision id; entries stay when the style returns to the default. A
+promoted repository:
 
 ```toml
 [[gate]]
@@ -117,8 +118,8 @@ nothing changes. On promotion:
 1. Hand over the seed in `product-discovery`'s seed form; the gate has no form of its own.
 2. Append the entry, remove the `style` line from the settings and keep the entries, and remove the
    style line from `AGENTS.md`.
-3. Raise the assurance tier to the new style's default by deleting a written `tier` line; a higher
-   tier stays (`assurance-profile`).
+3. Raise the assurance tier to the new style's default: delete a written `tier` line, and name the
+   new tier in the tier line of `AGENTS.md`. A higher tier stays (`assurance-profile`).
 4. Re-run `project-setup`'s scaffold, keeping existing files, and apply its warnings about them.
 
 **`low-code`: the re-assessment**, at the second EPIC, the first dependant and the first

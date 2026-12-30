@@ -247,9 +247,10 @@ if [[ -z "$SET_STYLE" && "$STYLE_GIVEN" -eq 0 ]]; then
   hint="$(way_out "style = \"$named\"" --style)"
   [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the style $named but no settings file records it; restore it (git log -- development-style.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
 fi
-if [[ "$ARCHETYPE" != "doc-only" && -z "$SET_TIER" && "$ASSURANCE_SET" -eq 0 ]]; then
+# Whatever the archetype (DD-19): a doc-only repository names no tier, so one that is named shows a loss.
+if [[ -z "$SET_TIER" && "$ASSURANCE_SET" -eq 0 ]]; then
   named="$(other_named "Assurance tier" "$DEFAULT_TIER")"
-  flag="--assurance" ; [[ "$MINIMAL" -eq 1 ]] && flag=""   # refused with --minimal
+  flag="--assurance" ; [[ "$MINIMAL" -eq 1 || "$ARCHETYPE" == "doc-only" ]] && flag=""   # refused with these
   hint="$(way_out "tier = \"$named\"" "$flag")"
   [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the tier $named but no settings file records it; restore it (git log -- quality-profile.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
 fi

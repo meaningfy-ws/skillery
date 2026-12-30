@@ -3974,6 +3974,77 @@ def test_lost_new_settings_named_in_agents_stop_the_run(tmp_path, setup, named, 
 
 
 @needs_bash
+@pytest.mark.parametrize("archetype", ["product", "library"])
+@pytest.mark.parametrize("state", ["new-lost", "new-misnamed", "old-lost", "old-misnamed"])
+def test_doc_only_flag_does_not_lift_the_stop_on_a_lost_tier(tmp_path, archetype, state):  # DD-19
+    generation, how = state.split("-")
+    setup = ("-a", archetype, "--assurance", "critical")
+    if generation == "new":
+        lost = [_moved(tmp_path, *setup)]
+    else:
+        _old_files(tmp_path, *setup)
+        lost = [tmp_path / name for name in OLD_FILES]
+    for path in lost:
+        if how == "misnamed":
+            path.rename(path.with_name(path.name.replace("-", "_")))
+        else:
+            path.unlink()
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, "-a", "doc-only", "--force")
+    assert _snapshot(tmp_path) == before
+    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1), done.stderr
+    assert "AGENTS.md names the tier critical but no settings file records it" in done.stderr
+    assert "--assurance" not in done.stderr  # refused with doc-only, so not offered
+
+
+@needs_bash
+def test_a_real_doc_only_repository_runs_again(tmp_path):  # DD-19
+    assert _assure(tmp_path, "-a", "doc-only").returncode == 0
+    assert "**Assurance tier:**" not in _text(tmp_path / "AGENTS.md")
+    done = _assure(tmp_path, "-a", "doc-only", "--force")
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+@needs_bash
+@pytest.mark.parametrize("generation", ["new", "old"])
+def test_the_promotion_steps_end_in_a_scaffold_that_runs(tmp_path, generation):  # DD-20
+    """The numbered steps of `development-style`, *The promotion gate*, done on a repository."""
+    if generation == "new":
+        assert _assure(tmp_path, "--style", "prototype-first").returncode == 0
+        style_file = tmp_path / CONF
+    else:
+        _old_files(tmp_path, "--style", "prototype-first")
+        style_file = tmp_path / OLD_FILES[0]
+    # step 2: the entry, the style line of the settings and the one of AGENTS.md
+    entry = (
+        '\n[[gate]]\noutcome = "promote"\nto = "engineered"\ndate = 2026-02-03\ndecision = "DEC-4"\n'
+        'content_approved_by = "A"\npromotion_approved_by = "B"\n'
+    )
+    settings = _text(style_file).replace('style = "prototype-first"\n', "") + entry
+    style_file.write_text(settings, encoding="utf-8")
+    agents = tmp_path / "AGENTS.md"
+    lines = [n for n in _text(agents).splitlines(True) if "**Development style:**" not in n]
+    # step 3: a written tier line goes, and the tier line of AGENTS.md names the new default
+    for name in (CONF, OLD_FILES[1]):
+        if (tmp_path / name).exists():
+            text = _text(tmp_path / name).replace('tier = "script"\n', "")
+            (tmp_path / name).write_text(text, encoding="utf-8")
+    old_tier, new_tier = "**Assurance tier:** script", "**Assurance tier:** standard"
+    assert old_tier in "".join(lines)
+    agents.write_text("".join(lines), encoding="utf-8")
+    refused = _assure(tmp_path, "--skip-existing")  # what the steps gave without the tier line
+    assert refused.returncode == 2, refused.stdout + refused.stderr
+    agents.write_text("".join(lines).replace(old_tier, new_tier), encoding="utf-8")
+    # step 4
+    done = _assure(tmp_path, "--skip-existing")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "without the tier line" not in done.stdout
+    assert _text(style_file) == settings
+    checked = _check_style(tmp_path)
+    assert checked.returncode == 0, checked.stdout + checked.stderr
+
+
+@needs_bash
 def test_a_lost_style_given_again_is_accepted(tmp_path):
     _moved(tmp_path, "--style", "low-code").unlink()
     done = _assure(tmp_path, "--style", "low-code", "--force")

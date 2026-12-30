@@ -23,7 +23,7 @@ Feature: A repository takes one development style and leaves it only through a g
     When a critical repository is scaffolded with --style low-code and no decision id
     Then the scaffold exits 2 and writes nothing
 
-  # Proved by: tests/test_project_setup_templates.py::test_existing_record_not_overwritten
+  # Proved by: tests/test_project_setup_templates.py::test_rerun_keeps_the_settings_file
   Scenario: A re-run does not rewrite the record
     Given a repository recorded as prototype-first
     When the scaffold runs again with --force

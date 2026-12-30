@@ -16,7 +16,7 @@ def test_the_epic_method_reads_the_style_before_its_first_step(skill: str) -> No
     text = _collapsed(skill)
     guard = (
         "**Read the style first.** If the repository's settings (`skillery-conf.toml`, or "
-        "`development-style.toml` in a repository not yet moved) say `style = \"low-code\"`, this "
+        '`development-style.toml` in a repository not yet moved) say `style = "low-code"`, this '
         "method does not apply: say so, start no EPIC or stage, and follow `development-style` "
         "(a change on the platform: `platform-realisation`). Only an owner's decision recorded in "
         "`AGENTS.md` keeps the EPIC method."
