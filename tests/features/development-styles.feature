@@ -29,6 +29,18 @@ Feature: A repository takes one development style and leaves it only through a g
     When the scaffold runs again with --force
     Then the record is unchanged
 
+  # Proved by: tests/test_check_style.py::test_misnamed_settings_file
+  Scenario: A misnamed settings file
+    Given a low-code repository's file is named skillery_conf.toml and AGENTS.md names low-code
+    When the style check runs
+    Then it exits 1 with one line saying that AGENTS.md names low-code and the record holds engineered
+
+  # Proved by: tests/test_check_style.py::test_promoted_repository_keeps_its_entries
+  Scenario: A promoted repository keeps its entries
+    Given the settings hold a setup and a promote entry and no style line
+    When the style check runs
+    Then it exits 0 and the style reads engineered
+
   # Proved by: tests/test_check_style.py::test_style_edited_without_entry
   Scenario: A style edited without a decision
     Given the recorded style differs from the last gate entry

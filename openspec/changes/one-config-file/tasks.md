@@ -29,7 +29,7 @@ under `Q`, to `scaffold.sh` or to `tools/setup_manifest.py`, run `make bundles`,
   Files: `skills/project-setup/scripts/scaffold.sh`, `T/test_project_setup_templates.py`
   Steps: write a failing test that a scaffold of each archetype holds `scripts/quality/skillery_conf.py` and `scripts/quality/development-styles.tsv`, the second equal to `styles.tsv`; add the two `render` lines beside the one of `check_style.py`.
   Reuses: `render`, `STYLES_FILE`. Keep: what the scaffold writes otherwise. Done when: that test passes.
-- [ ] 1.4 Read the style through the reader and require the style line · D-5 · DEC-7 · small 30
+- [x] 1.4 Read the style through the reader and require the style line · D-5 · DEC-7 · small 30
   Files: `Q/check_style.py`, `T/test_check_style.py`, `T/features/development-styles.feature`
   Steps:
   1. Add the scenarios "A misnamed settings file" and "A promoted repository keeps its entries" of the `development-styles` delta to the feature.
