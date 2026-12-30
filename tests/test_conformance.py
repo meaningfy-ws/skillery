@@ -673,10 +673,16 @@ def test_the_setup_check_needs_the_reader_beside_it(tmp_path, flags) -> None:
 
 @pytest.mark.parametrize("flags", [(), ("--rubric",)], ids=["plain", "rubric"])
 def test_the_setup_check_names_the_guard_the_profile_check_needs(tmp_path, flags) -> None:
+    import subprocess
+    import sys
+
     root, manifest = make_setup(tmp_path)
     (root / "scripts/quality/setup-rubric.tsv").write_bytes(RUBRIC.read_bytes())
     (root / "scripts/quality/check_test_integrity.py").unlink()
-    done = run_setup(manifest, root, *flags)
+    copy = root / "scripts/quality/check_setup.py"  # the template's folder has the guard
+    copy.write_bytes(SETUP_SCRIPT.read_bytes())
+    command = [sys.executable, str(copy), str(manifest), str(root), *flags]
+    done = subprocess.run(command, capture_output=True, text=True)
     assert done.returncode == 2
     assert "needs check_test_integrity.py beside it\n" in done.stderr
     assert "Traceback" not in done.stderr
