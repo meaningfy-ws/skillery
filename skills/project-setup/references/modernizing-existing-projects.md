@@ -89,9 +89,10 @@ through every 5.x release and no longer from 6.0.0. Two pull requests, in this o
      `assets/templates/quality/`.
    - From the project root, run this skill's `scripts/scaffold.sh` with
      `-p <package> -n "<project name>"`, which it requires, and `--skip-existing`, which adds the
-     files the repository lacks. Give `-a library` or `-a doc-only` for such a repository: without it
-     the run adds a product's files. Repeat the flags the repository was scaffolded with, such as
-     `--no-docs`, `--no-infra` or `--no-ci`, or the run adds what they left out.
+     files the repository lacks. A library recorded in the settings stays one; give `-a doc-only` for
+     a documentation-only repository, which no settings file records, or the run adds a product's
+     files. Repeat the flags the repository was scaffolded with, such as `--no-docs`, `--no-infra` or
+     `--no-ci`, or the run adds what they left out.
    - `check-integrity` reports "gate config changed" for each new or changed file under
      `scripts/quality/`, until a commit message of the branch holds one line per file with a decision
      id (`DEC-n`, `D-n` or `ADR-n`) and the file's whole path, for example

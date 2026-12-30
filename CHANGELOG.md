@@ -102,6 +102,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `meaningfy-git-workflow` (#1119): `worktree_claim.py` answers without a traceback on a claim it cannot decode
   (held), a pid too large for the system (a dead holder), a lock it cannot open (exit 2) and a pid variable such
   as `²` (no pid).
+- `project-setup` (#1191): a re-run of `scaffold.sh` without `-a` uses the archetype recorded in the settings, so a
+  library no longer gets a product's files; a given `-a` still wins, and an unknown recorded archetype stops the run.
+  The warning about the `CHECKS` and `ADVISORY` of a `Makefile` now follows the recorded `[[override]]` tables.
 - The living spec `test-integrity-guard` (#757) names the findings the guard gained since the spec was archived;
   no behaviour changes.
 

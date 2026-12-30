@@ -14,7 +14,7 @@ TPL="$SCRIPT_DIR/../assets/templates"
 # ---- defaults -------------------------------------------------------------
 PACKAGE="" ; PROJECT_NAME="" ; SLUG="" ; PYVER="3.12"
 ORG="meaningfy-ws" ; BRANCH="develop" ; DESC="" ; YEAR="$(date +%Y)"
-ARCHETYPE="product" ; TARGET="$(pwd)"
+ARCHETYPE="product" ; ARCHETYPE_SET=0 ; TARGET="$(pwd)"
 WITH_DOCS=1 ; WITH_INFRA="" ; WITH_CI=1 ; DEPLOYABLE=0 ; PUBLIC=0
 FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESCRIPT=0
 UI_TOOL="none" ; TEST_QUEUE=0
@@ -39,7 +39,7 @@ Required:
 
 Options:
   -s, --slug SLUG        repo/kebab slug          (default: derived from package)
-  -a, --archetype TYPE   product|library|doc-only  (default: product)
+  -a, --archetype TYPE   product|library|doc-only  (default: the recorded archetype, else product)
                          legacy aliases service|pipeline|cli -> product
       --deployable       this repo ships a deployable artifact -> CD TODO stub (ci-cd-delivery)
       --neo4j            project the PINNED gen-neo4j-constraints/gen-neomodel generators into
@@ -97,7 +97,7 @@ while [[ $# -gt 0 ]]; do
     -p|--package) PACKAGE="$2"; shift 2;;
     -n|--name)    PROJECT_NAME="$2"; shift 2;;
     -s|--slug)    SLUG="$2"; shift 2;;
-    -a|--archetype) ARCHETYPE="$2"; shift 2;;
+    -a|--archetype) ARCHETYPE="$2"; ARCHETYPE_SET=1; shift 2;;
     --python)     PYVER="$2"; shift 2;;
     --org)        ORG="$2"; shift 2;;
     --conduct-contact)
@@ -133,20 +133,6 @@ done
 
 [[ -z "$PACKAGE" || -z "$PROJECT_NAME" ]] && { echo "ERROR: --package and --name are required." >&2; usage; exit 2; }
 [[ "$PACKAGE" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "ERROR: package must be a valid lowercase python identifier." >&2; exit 2; }
-# Archetypes: product | library | doc-only. Legacy aliases (service/pipeline/cli) collapse to product.
-case "$ARCHETYPE" in
-  service|pipeline|cli) ARCHETYPE="product";;
-  product|library|doc-only|docs-only) ;;
-  *) echo "ERROR: unknown archetype '$ARCHETYPE' (use product|library|doc-only)." >&2; exit 2;;
-esac
-[[ "$ARCHETYPE" == "docs-only" ]] && ARCHETYPE="doc-only"   # tolerate the older spelling
-# Derived flags: product gets code layers + architecture/model/; doc-only is non-code.
-PRODUCT=0 ; CODE=1
-[[ "$ARCHETYPE" == "product" ]] && PRODUCT=1
-[[ "$ARCHETYPE" == "doc-only" ]] && CODE=0
-WITH_INFRA="${WITH_INFRA:-$PRODUCT}"
-# A doc-only repository has no quality profile: this Makefile line tells `make check-setup` what it is.
-ARCHETYPE_LINE="" ; [[ "$CODE" -eq 0 ]] && ARCHETYPE_LINE="ARCHETYPE = doc-only"
 [[ -z "$SLUG" ]] && SLUG="$(echo "$PACKAGE" | tr '_' '-')"
 PYVER_NODOT="${PYVER//./}"
 # Serena language servers: python always; typescript when asked for or a frontend/ folder exists.
@@ -159,8 +145,6 @@ case "$UI_TOOL" in
   none|playwright|cypress) ;;
   *) echo "ERROR: unknown --ui-tool '$UI_TOOL' (use playwright|cypress|none)." >&2; exit 2;;
 esac
-[[ "$UI_TOOL" != "none" && "$ARCHETYPE" != "product" ]] && { echo "ERROR: --ui-tool needs the product archetype." >&2; exit 2; }
-[[ "$TEST_QUEUE" -eq 1 && "$ARCHETYPE" == "doc-only" ]] && { echo "ERROR: --test-queue needs a Python package (not the doc-only archetype)." >&2; exit 2; }
 # Development style (development-styles D-3): the value reaches a TOML file, so both parts are
 # matched whole against strict patterns before anything else reads them.
 STYLE_NAME_RE='^[a-z]+(-[a-z]+)*$' ; DECISION_RE='^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$'
@@ -198,6 +182,25 @@ case "$SET_TIER" in
   ""|script|standard|critical) ;;
   *) echo "ERROR: $TIER_FILE has no readable tier: expected the line tier = \"script|standard|critical\"." >&2; exit 2;;
 esac
+# The recorded archetype is the default of a re-run; a given flag wins over it.
+ARCHETYPE_SOURCE=""
+[[ "$ARCHETYPE_SET" -eq 0 && -n "$SET_ARCHETYPE" ]] && { ARCHETYPE="$SET_ARCHETYPE"; ARCHETYPE_SOURCE=" in $TIER_FILE"; }
+# Archetypes: product | library | doc-only. Legacy aliases (service/pipeline/cli) collapse to product.
+case "$ARCHETYPE" in
+  service|pipeline|cli) ARCHETYPE="product";;
+  product|library|doc-only|docs-only) ;;
+  *) echo "ERROR: unknown archetype '$ARCHETYPE'$ARCHETYPE_SOURCE (use product|library|doc-only)." >&2; exit 2;;
+esac
+[[ "$ARCHETYPE" == "docs-only" ]] && ARCHETYPE="doc-only"   # tolerate the older spelling
+# Derived flags: product gets code layers + architecture/model/; doc-only is non-code.
+PRODUCT=0 ; CODE=1
+[[ "$ARCHETYPE" == "product" ]] && PRODUCT=1
+[[ "$ARCHETYPE" == "doc-only" ]] && CODE=0
+WITH_INFRA="${WITH_INFRA:-$PRODUCT}"
+# A doc-only repository has no quality profile: this Makefile line tells `make check-setup` what it is.
+ARCHETYPE_LINE="" ; [[ "$CODE" -eq 0 ]] && ARCHETYPE_LINE="ARCHETYPE = doc-only"
+[[ "$UI_TOOL" != "none" && "$ARCHETYPE" != "product" ]] && { echo "ERROR: --ui-tool needs the product archetype." >&2; exit 2; }
+[[ "$TEST_QUEUE" -eq 1 && "$ARCHETYPE" == "doc-only" ]] && { echo "ERROR: --test-queue needs a Python package (not the doc-only archetype)." >&2; exit 2; }
 # named_values LABEL : the values AGENTS.md names on such lines, matched as the checks match them.
 named_values() {
   [[ -f "$TARGET/AGENTS.md" ]] || return 0
@@ -323,14 +326,22 @@ fi
 
 # Gate lists (design D-2): the registry's make rows at the tier's enforced and advisory level, in row
 # order. One awk program validates each line against D-1 and prints the two lists (nothing is written
-# before it passes). Minimal mode renders no Makefile and reads no registry.
-CHECKS_LIST="" ; ADVISORY_LIST=""
+# before it passes). Minimal mode renders no Makefile and reads no registry. The SET_ lists are the same
+# with the recorded overrides, as check_profile.py applies them: the warning about a Makefile names them.
+CHECKS_LIST="" ; ADVISORY_LIST="" ; SET_CHECKS="" ; SET_ADVISORY="" ; OVERRIDES=""
 if [[ "$MINIMAL" -eq 0 ]]; then
   [[ -f "$TIERS_FILE" ]] || { echo "MISSING: $TIERS_FILE (reinstall meaningfy-building)" >&2; exit 1; }
-  lists="$(awk -F'\t' -v tier="$ASSURANCE" -v name="$(basename "$TIERS_FILE")" '
+  if [[ "$SET_OVERRIDES" -gt 0 ]]; then
+    OVERRIDES="$(python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import skillery_conf
+for table in skillery_conf.read(sys.argv[2]).override: print(table.get("check"), table.get("level"))' \
+      "$TPL/quality" "$TARGET")" || exit 2
+  fi
+  lists="$(OVERRIDES="$OVERRIDES" awk -F'\t' -v tier="$ASSURANCE" -v name="$(basename "$TIERS_FILE")" '
     function bad(field, why) { printf "%s:%d: %s: %s\n", name, NR, field, why > "/dev/stderr"; failed = 1; exit 1 }
     BEGIN { col = (tier == "script") ? 4 : (tier == "standard") ? 5 : 6
-            rank["off"] = 1; rank["advisory"] = 2; rank["enforced"] = 3 }
+            rank["off"] = 1; rank["advisory"] = 2; rank["enforced"] = 3
+            n = split(ENVIRON["OVERRIDES"], line, "\n")
+            for (i = 1; i <= n; i++) if (split(line[i], pair, " ") == 2 && pair[2] in rank) set[pair[1]] = pair[2] }
     /^#/ || /^[[:space:]]*$/ { next }
     { if (NF != 7) bad("fields", "expected 7, got " NF)
       if ($1 !~ /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/) bad("id", "not kebab-case")
@@ -342,11 +353,15 @@ if [[ "$MINIMAL" -eq 0 ]]; then
       if (rank[$4] > rank[$5] || rank[$5] > rank[$6]) bad("levels", "fall from script to standard to critical")
       if ($7 ~ /^[[:space:]]*$/) bad("concept", "empty")
       if ($2 == "make" && $col == "enforced") { ec = ec sep1 $3; sep1 = " " }
-      if ($2 == "make" && $col == "advisory") { ac = ac sep2 $3; sep2 = " " } }
-    END { if (failed) exit 1; print ec; print ac }' "$TIERS_FILE")" || exit 1
-  CHECKS_LIST="$(sed -n 1p <<<"$lists")" ; ADVISORY_LIST="$(sed -n 2p <<<"$lists")"
+      if ($2 == "make" && $col == "advisory") { ac = ac sep2 $3; sep2 = " " }
+      level = ($1 in set) ? set[$1] : $col
+      if ($2 == "make" && level == "enforced") { es = es sep3 $3; sep3 = " " }
+      if ($2 == "make" && level == "advisory") { as = as sep4 $3; sep4 = " " } }
+    END { if (failed) exit 1; print ec; print ac; print es; print as }' "$TIERS_FILE")" || exit 1
   # A doc-only repository has no tier and no code: only the checks whose files it gets.
-  [[ "$CODE" -eq 0 ]] && { CHECKS_LIST="check-bindings validate-spine check-specs" ; ADVISORY_LIST="" ; }
+  [[ "$CODE" -eq 0 ]] && lists=$'check-bindings validate-spine check-specs\n\ncheck-bindings validate-spine check-specs\n'
+  CHECKS_LIST="$(sed -n 1p <<<"$lists")" ; ADVISORY_LIST="$(sed -n 2p <<<"$lists")"
+  SET_CHECKS="$(sed -n 3p <<<"$lists")" ; SET_ADVISORY="$(sed -n 4p <<<"$lists")"
 fi
 
 [[ "$DRY_RUN" -eq 1 ]] && echo "DRY RUN — gap analysis only, no files written." || true
@@ -795,10 +810,10 @@ if [[ "$UI_TOOL" != "none" && "$DRY_RUN" -eq 0 ]]; then
     "the dev dependencies $(sed 's/^ *//; s/,$//' "$UI_PY_DEPS_FILE" | paste -sd' ' -)"
   ui_missing AGENTS.md "$UI_LINE" "the line '- $UI_LINE'"
 fi
-# A kept Makefile whose lists disagree with the tier (or with doc-only) names what to set (design D-6).
+# A Makefile whose lists disagree with the tier and its overrides (or with doc-only) names what to set (design D-6).
 if [[ "$DRY_RUN" -eq 0 ]]; then
-  { grep -qxF "CHECKS = $CHECKS_LIST" "$TARGET/Makefile" && grep -qxF -e "ADVISORY = $ADVISORY_LIST" -e "ADVISORY =${ADVISORY_LIST:+ $ADVISORY_LIST}" "$TARGET/Makefile"; } \
-    || echo "  WARNING: Makefile was kept with other gate lists: set CHECKS = $CHECKS_LIST and ADVISORY = $ADVISORY_LIST"
+  { grep -qxF "CHECKS = $SET_CHECKS" "$TARGET/Makefile" && grep -qxF -e "ADVISORY = $SET_ADVISORY" -e "ADVISORY =${SET_ADVISORY:+ $SET_ADVISORY}" "$TARGET/Makefile"; } \
+    || echo "  WARNING: Makefile has other gate lists than the settings give: set CHECKS = $SET_CHECKS and ADVISORY = $SET_ADVISORY"
   [[ -z "$ARCHETYPE_LINE" ]] || grep -qxF "$ARCHETYPE_LINE" "$TARGET/Makefile" \
     || echo "  WARNING: Makefile was kept without its archetype: add the line '$ARCHETYPE_LINE' (make check-setup reads it)"
 fi
