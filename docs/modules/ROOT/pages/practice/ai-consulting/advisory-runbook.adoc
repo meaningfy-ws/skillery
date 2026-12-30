@@ -21,13 +21,13 @@ role's view of it.
 
 Establish the deciding persona, the problem in the client's own situation, and the measurable
 outcome they want. See
-the discovery flow of `decision-package` §1.
+§1 of the discovery flow of `decision-package`.
 
 == 2. Landscape reading
 
 Read the data estate, governance maturity, and legacy constraints the recommendation must fit
 inside. See
-the discovery flow §2.
+§2 of the discovery flow.
 
 == 3. Method selection
 
@@ -47,7 +47,7 @@ ambition and classify every gap as blocking, sequenced, or out of scope. Frame t
 initiatives as genuine options, each with its trade-off. Order the chosen option into a pilot to
 scale roadmap, naming what is explicitly not in the first step. For each capability the roadmap
 needs, decide buy, build, or defer, with a one-line rationale. See
-the discovery flow §3-6
+§3-6 of the discovery flow
 for the detail behind each of these four moves; this runbook sequences them, it does not repeat
 their content.
 
@@ -62,7 +62,7 @@ this runbook names the step, the skill owns the artefact.
 
 Assemble the ready-to-contract execution brief and hand it to the build tier, or to the client to
 execute elsewhere. Execution is always a separate engagement. See
-the discovery flow §7.
+§7 of the discovery flow.
 
 '''
 

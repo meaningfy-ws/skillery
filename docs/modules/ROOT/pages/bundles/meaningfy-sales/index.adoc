@@ -88,8 +88,8 @@ step 4.
 == What else changes in skillery
 
 * `executive-communication`, `guardrails`, `meaningfy-voice`, `skill-orchestration`, `test-strategy` and
-`writing-antipatterns` still send you to skills of the two plugins. Without the plugins they say so once, name
-what is lost and go on. `epic-planning` then starts the golden thread at the requirement specification.
+`writing-antipatterns` still send you to skills of the two plugins. Without the plugins they say so once and
+go on. `epic-planning` then starts the golden thread at the requirement specification.
 * Without the plugins, `executive-communication` and the adversarial reader have no criteria for an offer or a
 sales message. They check it as an ordinary message and say so.
 * Navigator no longer has a built-in workflow `sales`, and it does not read the one inside the moved plugin. A

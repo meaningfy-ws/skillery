@@ -18,15 +18,15 @@ versus other building blocks.
 *No skill in this repo owns semantic-maturity assessment today.* A search of every skill under
 `skills/` for maturity, scoring, or assessment-rubric content found none. `decision-package` (in the
 plugin `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private) is
-explicit that its own flow is not one ("the package is the output of a structured flow, not a
-maturity assessment or open-ended discovery"), and the
+explicit that its own flow is not one (the package is the output of a structured flow, not a
+maturity assessment or open-ended discovery), and the
 xref:practice/ai-sales/services/semantic-ontology-modelling.adoc[modelling / ontology] service page has no
 scoring step of its own to fall back on either.
 
 == Where it would fit
 
-If this technique existed, it would slot into ``discovery-flow.md``'s option-framing step (see
-§4) and
+If this technique existed, it would slot into the option-framing step (§4) of the discovery flow of
+`decision-package` and
 xref:practice/ai-consulting/advisory-runbook.adoc[`advisory-runbook.adoc`]'s step 4, giving the recommendation a specific score
 for how fragmented a client's shared vocabulary is instead of a qualitative read.
 xref:practice/ai-consulting/consulting-dod.adoc[`consulting-dod.adoc`] would still need it written before a scored engagement's

@@ -21,7 +21,7 @@ repeat client.
 whose repository is private),
 `proposal-writing` (plugin `meaningfy-sales` of `vaultsmith`),
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`skills/executive-communication/SKILL.md`], and the
-five sales skills behind the `sales-agent` of the same plugin.
+five sales skills behind the `sales-agent` of `meaningfy-sales`.
 * *Artifacts produced:* qualified opportunity, commercial proposal/SoW co-ownership, account-nurture
 cadence.
 

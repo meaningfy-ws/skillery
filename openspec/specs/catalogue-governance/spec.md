@@ -484,7 +484,7 @@ No file under `skills/` SHALL state a commercial package's durations, prices or 
 stage alone is allowed.
 
 #### Scenario: A skill restates a duration
-- **WHEN** a skill file states "4–6 weeks, calendar-boxed" or "1–2 day workshop"
+- **WHEN** a skill file states "Proof of Value: 4–6 weeks, calendar-boxed" or "1–2 day workshop"
 - **THEN** `make validate` fails on the no-package-facts test
 
 ### Requirement: Required bundles are rendered into the installed manifest

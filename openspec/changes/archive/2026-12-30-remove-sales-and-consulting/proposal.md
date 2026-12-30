@@ -50,9 +50,10 @@ They can pin skillery to `v5.6.0` in Claude Code, which holds back all their ski
 
 ## What the remaining skills lose
 
-- `executive-communication`, `guardrails`, `live-conversation`, `meaningfy-voice`, `skill-orchestration`,
-  `test-strategy`, `writing-antipatterns` and `epic-planning` name moved skills. They keep the names, say once
-  that the skill is in a plugin of `vaultsmith`, whose repository is private, offer no install, and go on.
+- `executive-communication`, `guardrails`, `meaningfy-voice`, `skill-orchestration`, `test-strategy` and
+  `writing-antipatterns` send the reader to moved skills. They keep the names, say once that the skill is in a
+  plugin of `vaultsmith`, whose repository is private, offer no install, and go on. `epic-planning` starts the
+  golden thread at the requirement specification instead. `live-conversation` only mentions a moved skill.
 - Without the plugins, `executive-communication` and the reader's brief in `guardrails` have no criteria for an
   offer or a sales message. They use the message profile and say so.
 - Navigator loses its built-in workflow `sales`: no sales phases, and it does not read the copy inside another
