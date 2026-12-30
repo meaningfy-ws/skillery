@@ -491,7 +491,7 @@ def _sync_models(repo: Path, copies: list[tuple[str, re.Pattern[str], str]]) -> 
     for rel, line, model in copies:
         path = repo / rel
         text = path.read_text(encoding="utf-8")
-        new = line.sub(lambda m, to=model: m.group(1) + to, text, count=1)
+        new = line.sub(rf"\g<1>{model}", text, count=1)
         if new != text:
             path.write_text(new, encoding="utf-8")
 

@@ -196,8 +196,8 @@ mode, the denial SHALL become a warning (DEC-17, D-9, D-10, INV-2).
 - **THEN** the call runs and the subagent reads the advice to kill only the process it started
 
 ### Requirement: Opponent roles have named agents (stage 3)
-`skills/guardrails/assets/role-inventory.json` SHALL hold a row for each opponent role, each with the
-model of role `lead`, `spawn: named` and the tools listed here: `attacker` with the agent `plan-attacker`
+`skills/guardrails/assets/role-inventory.json` SHALL hold a row for each opponent role, each with its
+own model, `spawn: named` and the tools listed here: `attacker` with the agent `plan-attacker`
 (Read, Grep, Glob), `gate-reader` with the agent `gate-runner` (Read, Grep, Glob, Skill) and
 `verifier` with the agent `verifier` (Read, Grep, Glob, Bash), the agent `verifier` being the
 agent `checker` renamed, so that `checker` stands in no `agents` list.

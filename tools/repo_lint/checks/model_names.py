@@ -11,7 +11,10 @@ from tools.repo_lint.contract import CheckResult, Exempt, Finding
 from tools.repo_lint.reading import ROLE_INVENTORY
 
 _FOLDERS = ("skills", "agents", "docs/modules", ".github/workflows")
-_SUFFIXES = (".md", ".adoc", ".json", ".yaml", ".yml", ".py", ".tmpl", ".template")
+_SUFFIXES = (
+    *(".md", ".adoc", ".html", ".json", ".yaml", ".yml", ".toml"),
+    *(".py", ".sh", ".js", ".ts", ".tsx", ".hbs", ".j2", ".tmpl", ".template"),
+)
 _NAME = re.compile(
     rf"(?<![\w-])(?:claude-[\d-]*)?({'|'.join(gen.MODEL_ALIASES)})(?!\w)", re.IGNORECASE
 )

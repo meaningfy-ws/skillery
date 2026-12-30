@@ -490,7 +490,8 @@ send (DEC-3, DEC-4; economy-rules DEC-10, DEC-11, DEC-12).
 ### Requirement: The lead's model follows the appetite
 `guardrails` §5 SHALL own the lead's model: the main session's model is chosen when it starts and
 never switched mid-way; the model of role `planner` leads shaping and planning, at every appetite, a worker
-started for either included; the model of role `lead` leads delivery.
+started for either included; the model of role `lead` leads delivery; the model of run `hard-call`
+leads any session started for a hard call.
 
 #### Scenario: A shaping session's model
 - **WHEN** a session, or a worker a lead starts, shapes an EPIC or derives its PLAN

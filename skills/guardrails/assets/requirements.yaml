@@ -143,7 +143,7 @@ requirements:
     family: SK
     statement: A skill names the role that does the work, never its model, which the role inventory alone states; it states no token or money budget.
     level: skill
-    enforcement: [reviewer]
+    enforcement: [lint, reviewer]
     source: assigned
     note: "assigned by economy-rules DEC-5 (X-3): handbook §Common to every skill (l.249) item 5 'Named models', which carries no id of its own"
   - id: BU-1

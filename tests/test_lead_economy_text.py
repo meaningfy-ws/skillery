@@ -3,7 +3,7 @@
 INV-1: the compaction number is written only in guardrails' session-thresholds.json. INV-2: the
 planner role runs above the lead role, and each agent of the two matches its role (rule P-0022).
 INV-3: guardrails section 5 owns the lead's model rule; epic-delivery only points to it. The
-handover Prompt names the role whose model to start on; no workflow phase names a model.
+handover Prompt names the role whose model to start on.
 """
 
 import json
@@ -89,24 +89,11 @@ def test_lead_rule_owned_by_guardrails():
     assert not restating, f"epic-delivery restates the lead rule: {restating}"
 
 
-def test_no_default_workflow_phase_names_a_model():
-    """The phase's `proponent` is its role, and the role inventory gives the role's model."""
-    files = sorted((ROOT / "skills").glob("*/assets/workflows/*.workflow.json"))
-    named = [
-        f"{path.name}:{phase['id']}"
-        for path in files
-        for phase in json.loads(path.read_text(encoding="utf-8"))["phases"]
-        if "model" in phase
-    ]
-    assert files
-    assert not named, f"phases that name a model: {named}"
-
-
 def test_handover_prompt_names_model():
     path = ROOT / "skills" / "epic-delivery" / "assets" / "templates" / "handover.md"
     text = path.read_text(encoding="utf-8")
     assert "## Prompt" in text, f"{path} has no '## Prompt' heading"
     prompt = text.split("## Prompt", 1)[1]
-    assert "Start on the model of role <lead|planner> (guardrails §5)." in prompt, (
-        "the handover Prompt does not name the role whose model to start on"
-    )
+    assert (
+        "Start on the model of <role lead|role planner|run hard-call> (guardrails §5)." in prompt
+    ), "the handover Prompt does not name the role whose model to start on"

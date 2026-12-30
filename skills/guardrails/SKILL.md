@@ -96,10 +96,10 @@ already exists; this skill is the map.
     `assets/role-inventory.json` alone states models: per role, and in `runs` for other work.
     Everything else names the role.
   - **The lead's model follows the appetite.** Picked at start, never switched (§6): the model of
-    role `planner` for shaping and planning (workers too), of `lead` for delivery. A delivery lead
-    hands each hard call (no PLAN recommendation, a re-shape, HIGH or CRITICAL impact) to one
-    `general-purpose` subagent with the model of run `hard-call` and a fresh brief, and records the
-    decision.
+    role `planner` for shaping and planning (workers too), of `lead` for delivery, of run
+    `hard-call` for a hard call. A delivery lead hands each hard call (no PLAN recommendation, a
+    re-shape, HIGH or CRITICAL impact) to one `general-purpose` subagent with that model and a fresh
+    brief, and records the decision.
   - **The base report back**, plus the fields of its purpose. Read `references/subagent-reports.md`
     when you name the report in a brief or judge one that came back: it gives the base report, the
     fields per purpose and the upstream findings. Long material goes to a file; the report carries the path.
