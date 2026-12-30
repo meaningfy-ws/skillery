@@ -65,7 +65,7 @@ under `Q`, to `scaffold.sh` or to `tools/setup_manifest.py`, run `make bundles`,
   4. Implement D-6.
   Reuses: the row comparison of `profile_findings`. Impact: `profile_findings` has one caller, `findings`, which `read` calls once per changed path.
   Keep: standard library only, no import of the reader (the test at lines 1745 to 1754 passes); `test_profile_tier_changes` passes unedited (it proves a lowered and a raised tier in the old file); `--settings` mode; every other rule. Done when: `pytest tests/test_check_test_integrity.py tests/test_check_test_integrity_adversarial.py tests/test_check_test_integrity_present.py` passes.
-- [ ] 1.9 Load the reader in the status script · D-9 · DEC-8 · small 15
+- [x] 1.9 Load the reader in the status script · D-9 · DEC-8 · small 15
   Files: `skills/development-style/scripts/progress.py`, `T/test_progress.py`
   Steps: write failing tests that `show` gives the low-code block for a new file, for an old file, and one error line for both together and for a missing reader; replace `read_style`'s own read.
   Reuses: `skillery_conf.read`. Impact: `read_style` has one caller, `main`.
