@@ -29,6 +29,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `epic-planning`, `clarity-gate`: in a project with architecture tables, a plan now names each component and
+  interface the change adds, changes or removes, with its row in `components.csv` or `contracts.csv` or what writes
+  that row, and the clarity gate looks for one left out. Before, planning was not told to, and a system could be
+  approved with empty tables. In a `development` change the plan names an architecture change that writes the rows,
+  because `make check-fit` keeps the tables out of it; you open that change.
 - `spec-stewardship`: closing a change no longer brings back older wording of a rule. When two open changes edit
   the same requirement, OpenSpec archives the second one without a word and undoes the first. Now the closing stops
   before the archive and names the requirement; update the change to the new wording, then close it. The check, a
