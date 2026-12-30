@@ -28,9 +28,10 @@ finds it closed: pass, logged in `evidence/clarity-gate.md`.
 
 ## Workflow (maps to the OpenSpec build-tier flow)
 
-**Read the style first.** If `development-style.toml` says `style = "low-code"`, this method does not
-apply: say so, start no EPIC or stage, and follow `development-style` (a change on the platform:
-`platform-realisation`). Only an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
+**Read the style first.** If the repository's settings (`skillery-conf.toml`, or `development-style.toml`
+in a repository not yet moved) say `style = "low-code"`, this method does not apply: say so, start no
+EPIC or stage, and follow `development-style` (a change on the platform: `platform-realisation`). Only
+an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
 
 **Mark first.** Your first reply holds on its own line `mark: change=<id> phase=shape stage=-` from
 seeds, or `phase=plan` from a shaped EPIC; write the `phase=plan` line again at step 6. In the reply,

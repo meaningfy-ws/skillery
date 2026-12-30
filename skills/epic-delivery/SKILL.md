@@ -47,9 +47,10 @@ closing round; the PR merged with nobody asked, read by the developer afterwards
 
 ## Workflow
 
-**Read the style first.** If `development-style.toml` says `style = "low-code"`, this method does not
-apply: say so, start no EPIC or stage, and follow `development-style` (a change on the platform:
-`platform-realisation`). Only an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
+**Read the style first.** If the repository's settings (`skillery-conf.toml`, or `development-style.toml`
+in a repository not yet moved) say `style = "low-code"`, this method does not apply: say so, start no
+EPIC or stage, and follow `development-style` (a change on the platform: `platform-realisation`). Only
+an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
 
 ### Sessions
 

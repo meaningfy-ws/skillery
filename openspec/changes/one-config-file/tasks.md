@@ -102,7 +102,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   Files: `skills/development-style/SKILL.md`, `skills/assurance-profile/SKILL.md`, `T/trigger_probes.yaml`
   Steps: in `development-style`, rewrite *The record* for D-2 and promotion steps 2 and 3 for D-9; in `assurance-profile`, name the new file in the description and the body; add one positive probe ("lower mutation to advisory in our skillery-conf.toml") and one near miss ("add a `[tool.ruff]` setting to pyproject.toml"); run `make skill-inventory`.
   Reuses: the present sections. Keep: every rule of both skills; the facets. Done when: `make lint` passes.
-- [ ] 2.6 Name both files where the style is read first · D-9 · small 0
+- [x] 2.6 Name both files where the style is read first · D-9 · small 0
   Files: `skills/epic-planning/SKILL.md`, `skills/epic-delivery/SKILL.md`, `T/test_low_code_path_text.py`
   Steps: correct the test to expect "If the repository's settings (`skillery-conf.toml`, or `development-style.toml` in a repository not yet moved) say `style = "low-code"`"; change the sentence in both skills.
   Reuses: the sentence. Keep: the rest of it. Done when: `pytest tests/test_low_code_path_text.py` passes; the test still proves that both skills stop in a low-code repository.
