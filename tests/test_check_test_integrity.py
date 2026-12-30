@@ -1361,6 +1361,7 @@ def test_the_guards_copy_reads_each_state_as_the_reader(texts, tier):
     assert load().settings_of(*texts, STYLES) == (tier, [])
 
 
+THE_MOVE = None  # the branch runs `skillery_conf.py move`, which writes and deletes by itself
 # (files at the base, files the branch writes, files it deletes, the finding lines)
 SETTINGS_CASES = {
     "new-file-added": ({}, {CONF: 'tier = "script"\n'}, [], [f"{CONF}:{TO_SCRIPT}"]),
@@ -1395,14 +1396,14 @@ SETTINGS_CASES = {
     ),
     "move": (
         {OLD_STYLE: LOW_CODE, OLD_PROFILE: R1_OFF},
-        {CONF: 'tier = "standard"\n' + LOW_CODE + R1_OFF[R1_OFF.index("[[") :]},
-        [OLD_STYLE, OLD_PROFILE],
+        THE_MOVE,
+        [],
         [],
     ),
     "move-of-a-default-repository": (
         {OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")},
-        {},
-        [OLD_STYLE, OLD_PROFILE],
+        THE_MOVE,
+        [],
         [],
     ),
     "move-that-lowers-is-reported-once": (
@@ -1456,6 +1457,10 @@ SETTINGS_CASES = {
 )
 def test_settings_of_both_sides_are_compared(tmp_path, base, edits, remove, lines):
     make_repo(tmp_path, {**TIERED, **base})
+    if edits is THE_MOVE:
+        reader = SCRIPT.with_name("skillery_conf.py")
+        subprocess.run([sys.executable, str(reader), "move", str(tmp_path)], check=True)
+        assert not (tmp_path / OLD_PROFILE).exists()
     commit(tmp_path, "edit", edits, remove)
     assert run(tmp_path, "develop") == (1 if lines else 0, lines, "")
 

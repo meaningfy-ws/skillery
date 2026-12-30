@@ -738,14 +738,6 @@ def test_doc_only_drift_is_reported(tmp_path) -> None:  # 935
     assert lines[1] == "scripts/quality/project_specs.py:1: files: missing"
 
 
-def test_doc_only_key_does_not_narrow_the_common_files(tmp_path) -> None:  # 935: code, no profile
-    root, manifest = make_setup(tmp_path, profile=False)
-    _edit_manifest(manifest, lambda d: d["files"].update({"doc-only": ["Makefile"]}))
-    (root / "AGENTS.md").unlink()
-    done = run_setup(manifest, root)
-    assert done.stdout.splitlines() == ["AGENTS.md:1: files: missing"]
-
-
 def test_pin_ahead_is_quiet(tmp_path) -> None:
     root, manifest = make_setup(tmp_path, quality="v4.10.0", template="3.2.0")
     done = run_setup(manifest, root)
@@ -1133,3 +1125,6 @@ def test_exit_is_the_larger(tmp_path) -> None:
     done = run_setup(manifest, root)
     assert done.returncode == 2  # setup 0, profile 2 (the registry is malformed)
     assert "assurance-tiers.tsv" in done.stderr
+    (root / ".importlinter").unlink()
+    done = run_setup(manifest, root)
+    assert (done.returncode, done.stdout) == (2, ".importlinter:1: files: missing\n")  # 1 and 2

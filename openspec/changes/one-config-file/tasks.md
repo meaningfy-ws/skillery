@@ -84,7 +84,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   Steps:
   1. In the feature, name the settings in the scenarios of "The profile file records the choice" and add "The default tier of a set-up repository wins too".
   2. Write failing tests: a set-up default repository refuses `--assurance critical`; a repository with old files gets the NOTE, with the template's path when it has no reader; settings lacking a needed `tier` line exit 2 with nothing written; a fresh default scaffold runs with a `python3` stub that fails.
-  3. Replace the three `sed` and `awk` reads by the `show` call of D-7.
+  3. Replace the three `sed` and `awk` reads by the `show` call of D-7, and remove the stop of DD-6 with its test.
   Reuses: `skillery_conf.py show`. Impact: `scaffold.sh` is called by `tools/setup_manifest.py` and the tests.
   Keep: the refusals of a differing `--style` or `--assurance`. Done when: `pytest tests/test_project_setup_templates.py` passes.
 - [ ] 2.3 Write the settings with `init` in the scaffold · D-7 · DEC-2 · small 20
@@ -108,7 +108,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   Reuses: the sentence. Keep: the rest of it. Done when: `pytest tests/test_low_code_path_text.py` passes; the test still proves that both skills stop in a low-code repository.
 - [ ] 2.7 State the rule and the upgrade · DEC-5 · DEC-6 · DEC-9 · small 0
   Files: `AGENTS.md`, `CHANGELOG.md`, `skills/project-setup/references/modernizing-existing-projects.md`
-  Steps: add under Maintain the bullet "**Repository setting:** one key of `skillery-conf.toml`, read through `skillery_conf.py`; absent means its default"; add the changelog entry with the 6.0.0 end of the old files and RISK-3; add the upgrade steps: in a first pull request copy the newer `scripts/quality/` and re-run the scaffold with `--skip-existing`, adding the tier line to `AGENTS.md` if RISK-3 applies; once it is merged, run the move in a second (RISK-7).
+  Steps: add under Maintain the bullet "**Repository setting:** one key of `skillery-conf.toml`, read through `skillery_conf.py`; absent means its default"; add the changelog entry with the 6.0.0 end of the old files and RISK-3; add the upgrade steps: in a first pull request copy the newer `scripts/quality/` and re-run the scaffold with `--skip-existing`, adding the tier line or the style line to `AGENTS.md` if RISK-3 applies; once it is merged, run the move in a second (RISK-7).
   Reuses: the present sections. Keep: the GitNexus block of `AGENTS.md`. Done when: `make lint` passes.
 - [ ] 2.8 Correct the two documentation pages · DEC-5 · small 0
   Files: `docs/modules/ROOT/pages/development/upgrading-to-5.adoc`, `docs/modules/ROOT/pages/bundles/meaningfy-building/conformance-and-drift.adoc`

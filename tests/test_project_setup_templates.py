@@ -1985,6 +1985,32 @@ def test_force_rerun_renders_same_lists(tmp_path, tier):  # INV-1
     assert "WARNING" not in again.stdout
 
 
+@needs_bash
+@pytest.mark.parametrize("mode", ["--force", "--skip-existing", "--dry-run"])
+def test_a_rerun_keeps_the_profile_and_its_overrides(tmp_path, mode):
+    assert _assure(tmp_path).returncode == 0
+    profile = tmp_path / "quality-profile.toml"
+    text = _text(profile) + '\n[[override]]\ncheck = "mutation"\nlevel = "enforced"\n'
+    profile.write_text(text, encoding="utf-8")
+    again = _assure(tmp_path, mode)
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert _text(profile) == text
+    assert "  = keep   quality-profile.toml" in again.stdout.splitlines()
+
+
+@needs_bash
+@pytest.mark.parametrize("flags", [("--force",), ("--dry-run",), ("--minimal",)])
+@pytest.mark.parametrize("link", [False, True], ids=["file", "broken-link"])
+def test_a_rerun_beside_the_new_settings_file_writes_nothing(tmp_path, flags, link):
+    """Until task 2.2 teaches the scaffold to read it."""
+    new = tmp_path / "skillery-conf.toml"
+    new.symlink_to("absent") if link else new.write_text('tier = "critical"\n', encoding="utf-8")
+    done = _assure(tmp_path, *flags)
+    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1)
+    assert "does not read skillery-conf.toml yet" in done.stderr
+    assert list(tmp_path.iterdir()) == [new]
+
+
 def _edited_registry(tmp_path: Path, edit) -> dict:
     rows = TIERS_TSV.read_text(encoding="utf-8").splitlines()
     registry = tmp_path / "reg" / "tiers.tsv"

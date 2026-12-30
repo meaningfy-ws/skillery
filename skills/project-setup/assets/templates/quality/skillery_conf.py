@@ -52,6 +52,7 @@ MOVE_NEEDS = {
     "check_setup.py": "skillery_conf",
     "check_test_integrity.py": "settings_of",
 }
+OLD_KEYS = {OLD_STYLE: ("style", "gate"), OLD_PROFILE: ("tier", "archetype", "override")}
 SETUP_ENTRY = {"outcome": "setup", "to": DEFAULT_STYLE}
 
 
@@ -102,6 +103,21 @@ def tables(table, key, name):
     return found
 
 
+def refuse_inner_names(answer):
+    """Stop on a name that is found only below a table header: TOML gives it to that table, and the
+    setting would read as its default."""
+    read_tables = (
+        ("gate", answer.gate, answer.style_file),
+        ("override", answer.override, answer.profile_file),
+    )
+    for key in ("style", "tier", "archetype"):
+        for inner, items, name in read_tables:
+            if getattr(answer, key) is None and any(key in item for item in items):
+                raise UnreadableError(
+                    f"{name}: {key}: inside a [[{inner}]] table: move it above the first table"
+                )
+
+
 def parse(new, old_style, old_profile):
     """The Settings of three texts, None for an absent file."""
     texts = {CONF: new, OLD_STYLE: old_style, OLD_PROFILE: old_profile}
@@ -116,7 +132,7 @@ def parse(new, old_style, old_profile):
         if key not in KEYS:
             raise UnreadableError(f"{CONF}: {key}: unknown key")
     lines = (texts[profile_file] or "").split("\n")
-    return Settings(
+    answer = Settings(
         style=style_table.get("style"),
         tier=profile_table.get("tier"),
         archetype=profile_table.get("archetype"),
@@ -127,6 +143,8 @@ def parse(new, old_style, old_profile):
         profile_file=profile_file,
         override_lines=[n for n, line in enumerate(lines, start=1) if OVERRIDE_HEADER.match(line)],
     )
+    refuse_inner_names(answer)
+    return answer
 
 
 def read(root):
@@ -182,6 +200,15 @@ def refuse_older_scripts(root):
             raise UnreadableError(
                 f"scripts/quality/{name}: older than the move: copy the newer one"
             )
+
+
+def refuse_dropped_keys(text, name):
+    """Stop on a key of an old file that no reader takes from it: the move would delete it."""
+    for key in table_of(text, name):
+        if key not in OLD_KEYS[name]:
+            home = next((other for other, keys in OLD_KEYS.items() if key in keys), None)
+            reason = f"belongs in {home}" if home else "unknown key"
+            raise UnreadableError(f"nothing moved, {name}: {key}: {reason}: take it out first")
 
 
 def kept(gate):
@@ -253,7 +280,10 @@ def prove_written(root, old, styles, interrupted):
         old = old._replace(tier=new.tier, archetype=new.archetype, override=new.override)
     part = differing(old, new, styles)
     if part:
-        raise UnreadableError(f"{part} differs between {' or '.join(old.files)} and {CONF}")
+        files = " or ".join(old.files)
+        raise UnreadableError(
+            f"{part} differs between {files} and {CONF}: make them agree, then run move again"
+        )
 
 
 def write_whole(path, text):
@@ -272,6 +302,13 @@ def write_whole(path, text):
         raise UnreadableError(f"{path.name}: cannot write: {error}") from error
 
 
+def refuse_changed(root, texts):
+    """Stop when an old file is no longer the one that was read and proved."""
+    for name, text in texts.items():
+        if read_optional(root / name, newline="") != text:
+            raise UnreadableError(f"{name}: changed during the move, not deleted: run move again")
+
+
 def delete(path):
     try:
         path.unlink()
@@ -287,6 +324,12 @@ def move(root):
     old = parse(None, old_style, old_profile)
     if not old.files:
         raise UnreadableError(f"{root}: no old settings file to move")
+    if (root / CONF).is_symlink():
+        raise UnreadableError(
+            f"{CONF}: is a link: delete the link or put a file in its place, then run move again"
+        )
+    refuse_dropped_keys(old_style, OLD_STYLE)
+    refuse_dropped_keys(old_profile, OLD_PROFILE)
     refuse_older_scripts(root)
     styles = read_optional(root / STYLES)
     agents = (read_optional(root / "AGENTS.md") or "").splitlines()
@@ -298,8 +341,11 @@ def move(root):
             write_whole(root / CONF, text)
             yield f"written: {CONF}"
     prove_written(root, old, styles, interrupted)
+    texts = {OLD_STYLE: old_style, OLD_PROFILE: old_profile}
     for name in old.files:
+        refuse_changed(root, texts)  # both before the first delete, the second again before its own
         delete(root / name)
+        del texts[name]
         yield f"deleted: {name}"
     for number, line in enumerate(agents, start=1):
         if OLD_STYLE in line or OLD_PROFILE in line:

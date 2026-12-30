@@ -69,13 +69,15 @@ The answer holds `style`, `tier` and `archetype` as written (`None` when absent)
 `override`, `files` (the names read), `style_file` and `profile_file` (the file holding each part,
 else the new file's name) and `override_lines` (the line of each uncommented `[[override]]` header).
 A `gate` or `override` that is not a list of tables raises `UnreadableError`: `<file>: gate: not a
-list of tables`. `tier_of(answer, table_text)` gives the written tier, else the style's default;
+list of tables`. So does a `style`, `tier` or `archetype` that stands inside one of these tables, where
+TOML puts a key written after a table header, while no top level gives it (DD-5). `tier_of(answer, table_text)` gives the written tier, else the style's default;
 with neither a tier nor a table it raises `UnreadableError` naming the style table and "re-run the
 scaffold with `--skip-existing`", and for a style the table lacks, `<file>: style: unknown style
 <x>`.
 
 Commands, each exit 2 with one line on `UnreadableError`: `show <root>` prints six `key=value` lines (`found` 0 or 1, `style`, `tier` and `archetype` as written or empty, `decided` 1
-when the last gate entry has a decision, `overrides` a count); `move` (D-8); `init` (D-7).
+when the last gate entry has a decision, `overrides` a count) and refuses a value that is not a plain
+name; `move` (D-8); `init` (D-7).
 
 The fallback row holds through 5.x. Its test is named `test_old_files_are_read_until_6`, so the
 change that ends it finds it and turns the row into an `UnreadableError`.
@@ -126,12 +128,18 @@ files; the written tier, else the style's default. It raises for nothing but mal
 missing style table when no tier is written. The rows of `test_states` that give a tier run against
 it too, so the two copies cannot part.
 
-- Path `quality-profile.toml`, edited or added: as today, every line and exit code.
-- Path `quality-profile.toml`, deleted: no finding when the tree holds the new file (that path
-  carries the comparison). Else the comparison below, its findings on `quality-profile.toml:1`. The
-  finding `profile deleted` goes: a deleted Standard profile under `engineered` lowers nothing.
+One path carries the comparison, so no row is found twice: the first of these that applies.
+
 - Path `skillery-conf.toml`, when its text differs: the comparison below, its findings on the line
   of the row's override header in the new text, else line 1.
+- Path `quality-profile.toml`, edited: as today, every line and exit code.
+- Path `quality-profile.toml`, added or deleted: the comparison below, its findings on
+  `quality-profile.toml:1`, also when the tree holds a new file that git does not show as changed. The
+  finding `profile deleted` goes: a deleted Standard profile under `engineered` lowers nothing.
+- Path `development-style.toml`, when its text differs: the comparison below, its findings on line
+  1. With no tier written, its style alone sets the tier (delivery decision DD-3).
+- A compared file that is a link, or gives an unknown style or tier, is exit 2, `<file>: cannot
+  parse`. A branch that deletes the registry gets the registry's own finding and no comparison.
 - The comparison: nothing if the merge base holds no registry (no tier applied before). Else
   `before = settings_of` the three texts at the merge base, `after` those of the tree; the registry
   and the style table are the tree's. A registry row whose level falls is `level lowered: <id>`,
@@ -184,7 +192,13 @@ which deletes two files and writes none. `read` gathers the six texts and the ba
 5. Write the new file when the text holds a key or a table, then delete the old files. Print one
    line per file written or deleted, and the line to correct when `AGENTS.md` names an old file.
 6. When the new file already exists, an earlier move was interrupted: if it passes the proof of
-   step 4, delete the old files; if not, exit 2 naming the part that differs.
+   step 4, delete the old files; if not, exit 2 naming the part that differs. When only one old
+   file is left, the proof compares the parts that file holds; an absent `tier` takes the default of
+   the new file's style (DD-2).
+7. The new file is written whole beside its place and renamed, so a crash leaves no half file. Just
+   before the first delete the old files are read again: exit 2 when they changed since step 2. Exit 2
+   also when the new file is a link, and when a top-level key, or a table other than the lone entry of
+   step 3, would be left out (DD-4).
 
 ### D-9 The status script, the texts and the rule (DEC-4, DEC-8, DEC-9)
 
@@ -243,7 +257,8 @@ writes the old files; it can ship alone. Stage 2 changes what is written and cor
   tier line. Unlikely, severe. Mitigate: DEC-7 requires the line, and the guard reports a deletion.
 - **RISK-3** A repository whose tier is not its style's default, with an `AGENTS.md` that has no
   tier line, gets one new finding when it takes the new scripts and the style table. Certain for
-  such repositories, mild: one line to add. Accept; the changelog and the upgrade steps say it.
+  such repositories, mild: one line to add. Accept; the changelog and the upgrade steps say it. The
+  same holds for a lighter style and the style line (DD-10).
 - **RISK-4** A person deletes the file by hand, and its gate history with it. As today for
   `development-style.toml`; git keeps it. Accept.
 - **RISK-5** Scope trap: validating the tables' inner keys, or a schema, in the reader. Do not; the

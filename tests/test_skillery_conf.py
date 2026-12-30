@@ -34,6 +34,7 @@ promotion_approved_by = "Dan"
 # tests/test_check_test_integrity.py runs the rows that give a tier against the guard's own copy.
 WRITTEN_DEFAULTS = 'style = "engineered"\ntier = "standard"\narchetype = "product"\n'
 BOTH = f"and {NEW} both exist: run skillery_conf.py move"
+ABOVE = "move it above the first table"
 STATES = {
     "no-file": ((None, None, None), None, "standard", None),
     "new-empty": (("", None, None), None, "standard", None),
@@ -74,6 +75,42 @@ STATES = {
         None,
         None,
         f"{NEW}: style: unknown style 'waterfall'",
+    ),
+    "new-tier-in-an-override": (
+        ('[[override]]\ncheck = "x"\ntier = "critical"', None, None),
+        None,
+        None,
+        f"{NEW}: tier: inside a [[override]] table: {ABOVE}",
+    ),
+    "new-style-in-the-last-gate": (
+        ('tier = "script"\n' + PROMOTED + 'style = "low-code"', None, None),
+        None,
+        None,
+        f"{NEW}: style: inside a [[gate]] table: {ABOVE}",
+    ),
+    "old-archetype-in-an-override": (
+        (None, None, 'tier = "script"\n[[override]]\narchetype = "library"'),
+        None,
+        None,
+        f"{OLD_PROFILE}: archetype: inside a [[override]] table: {ABOVE}",
+    ),
+    "old-tier-in-a-gate": (
+        (None, LOW_CODE + 'tier = "critical"', None),
+        None,
+        None,
+        f"{OLD_STYLE}: tier: inside a [[gate]] table: {ABOVE}",
+    ),
+    "old-tier-in-a-gate-beside-a-profile": (
+        (None, LOW_CODE + 'tier = "script"', 'tier = "critical"'),
+        "low-code",
+        "critical",
+        None,
+    ),
+    "new-tier-above-and-inside": (
+        ('tier = "critical"\n[[gate]]\ntier = "script"', None, None),
+        None,
+        "critical",
+        None,
     ),
 }
 
@@ -362,6 +399,65 @@ def test_move_writes_the_tier_as_it_is_without_a_style_table(tmp_path):
 )
 def test_move_refuses_what_it_cannot_carry(tmp_path, style, profile, word):
     assert_nothing_changed(repository(tmp_path / "repo", None, style, profile), word)
+
+
+@pytest.mark.parametrize(
+    ("style", "profile", "word"),
+    [
+        (SETUP + "\n" + OVERRIDE, None, f"{OLD_STYLE}: override: belongs in {OLD_PROFILE}"),
+        (SETUP + "[owner]\nname = 1\n", None, f"{OLD_STYLE}: owner: unknown key"),
+        ('approved_by = "Ana"\n' + SETUP, None, f"{OLD_STYLE}: approved_by: unknown key"),
+        ('tier = "critical"\n' + SETUP, None, f"{OLD_STYLE}: tier: belongs in {OLD_PROFILE}"),
+        (None, "gate = []\n" + DEFAULT_PROFILE, f"{OLD_PROFILE}: gate: belongs in {OLD_STYLE}"),
+    ],
+    ids=["override", "table", "key", "tier", "gate"],
+)
+def test_move_refuses_a_key_it_would_drop(tmp_path, style, profile, word):  # INV-1
+    assert_nothing_changed(repository(tmp_path / "repo", None, style, profile), word)
+
+
+def test_move_takes_the_files_of_the_old_templates(conf, tmp_path):
+    """The texts the scaffold of 5.5 wrote, every comment line included."""
+    style = (
+        "# The development style of this repository (rules: the development-style skill).\n"
+        "# One [[gate]] entry per gate passed: append, never rewrite. `style` is the last"
+        " entry's `to`.\n" + SETUP
+    )
+    profile = (
+        "# Assurance profile: which checks block, report or are off.\n"
+        'archetype = "library"\ntier = "critical"\n'
+        "# [[override]]   at most three; check is an id of scripts/quality/assurance-tiers.tsv\n"
+        '# check = "port-contract-tests"\n# level = "enforced"\n'
+    )
+    root = repository(tmp_path / "repo", None, style, profile)
+    assert move(root).returncode == 0
+    answer = conf.read(root)
+    assert (answer.tier, answer.archetype, answer.gate) == ("critical", "library", [])
+
+
+@pytest.mark.parametrize("target", [OLD_STYLE, "elsewhere.toml", "absent"])
+def test_move_refuses_a_new_file_that_is_a_link(tmp_path, target):
+    root = repository(tmp_path / "repo", None, LOW_CODE, None)
+    (root / "elsewhere.toml").write_text(LOW_CODE, encoding="utf-8")
+    (root / NEW).symlink_to(target)
+    assert_nothing_changed(root, f"{NEW}: is a link: ")
+    assert (root / NEW).is_symlink()
+
+
+@pytest.mark.parametrize("deleted", [0, 1])
+def test_an_old_file_edited_during_the_move_is_not_deleted(conf, tmp_path, monkeypatch, deleted):
+    """The edit comes just before the first delete, then between the two."""
+    root = repository(tmp_path / "repo", None, LOW_CODE, CRITICAL_LIBRARY)
+    edited = CRITICAL_LIBRARY + OVERRIDE
+    steps = conf.move(root)
+    for _ in range(1 + deleted):
+        next(steps)
+    (root / OLD_PROFILE).write_text(edited, encoding="utf-8")
+    with pytest.raises(conf.UnreadableError, match=f"^{OLD_PROFILE}: changed during the move"):
+        next(steps)
+    assert settings_files(root)[OLD_PROFILE] == edited.encode()
+    assert (root / OLD_STYLE).exists() == (deleted == 0)
+    assert_nothing_changed(root, "override differs")
 
 
 def test_move_that_cannot_prove_itself_changes_nothing(conf, tmp_path, monkeypatch, capsys):

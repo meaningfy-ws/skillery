@@ -30,3 +30,20 @@
 2026-12-30 · gate, D-6 · a deleted profile is compared by what the settings give, and the finding `profile deleted` goes · the move of a default repository deletes two files and writes none
 2026-12-30 · closing round · none sent; RISK-1 to RISK-7 accepted or mitigated by the planner's recommendation; the merge policy is the repository's; no external library · the coordinator's task (rule P-0010)
 2026-12-30 · size · `proposal.md`, `design.md` and `tasks.md` exceed the MEDIUM note of 22,528 bytes (rule P-0018), kept · 18 tasks with their files, kept behaviour and the changed tests named, and an error matrix of 16 states; cutting them would return the breaks the attack found
+
+## Delivery decisions
+
+Numbered `DD-n`, because `design.md` uses `D-n`. The coordinator set the conditions of stage 1: old
+repositories keep working, no gate entry, approval or override is lost, and no lost or unreadable
+settings file reads silently as defaults ("the three conditions" below).
+
+- 2026-12-30 · DD-1 · stage 1 · one task per builder (rule P-0011, not the bundles of the stage loop), in parallel in this one worktree on separate files; builders on Opus or Sonnet, reviewer and verifier on Opus · undo: none needed
+- 2026-12-30 · DD-2 · 1.2, D-8 · a move stopped between the two deletes leaves one old file beside the new one; the proof then compares only the parts that file holds. As designed, the re-run would have refused for ever · undo: remove that case from `differing`
+- 2026-12-30 · DD-3 · 1.8, D-6 · the guard also compares a changed `development-style.toml` when no other settings file carries the comparison: with no tier written, its style alone sets the tier, and a change from Standard to Script passed unseen. Also taken: an added old profile is compared; a link, an unknown style or an unknown tier is exit 2; a deleted registry gives only its own finding · the spec delta asks for it · undo: remove the branch in `compared_settings`
+- 2026-12-30 · DD-4 · fix pass, D-8 · found by the tester and the reviewer, taken as Critical because each could lose an approval or an override: `move` reads an old file again before it deletes it; refuses a new file that is a link; refuses any table or top-level key it would leave out · undo: none, a loss would return
+- 2026-12-30 · DD-5 · fix pass, D-3 · a `style`, `tier` or `archetype` written inside a `[[gate]]` or `[[override]]` table, and absent at the top level, stops the reader: `tier = "critical"` at the end of the file read silently as Standard. Not the schema that RISK-5 refuses: only a misplaced setting is caught · undo: remove the check in `parse`
+- 2026-12-30 · DD-6 · fix pass, scaffold · until task 2.2, a scaffold run on a repository that has `skillery-conf.toml` exits 2 and writes nothing; before, it wrote two old files with default values beside it · tasks 2.2 and 2.3 replace this stop · undo: they do it
+- 2026-12-30 · DD-7 · fix pass, scaffold · `--force` keeps an existing `quality-profile.toml`; it deleted the overrides. The fault is older than this change, but breaks the second condition; task 2.3 would have fixed it one stage later · undo: the `render` line
+- 2026-12-30 · DD-8 · fix pass, tests · three tests that this stage had weakened prove again what they proved (the larger exit code, the doc-only key, the guard on a file the real `move` wrote) · "existing tests keep their assertions" (`tasks.md`) · undo: none needed
+- 2026-12-30 · DD-9 · 1.9 · a `development-style.toml` with no `style` line reads as `engineered` in the status script, where it was an error · D-2: absent means the default · undo: none
+- 2026-12-30 · DD-10 · RISK-3 · it also holds for the style: a low-code or prototype-first repository whose own `AGENTS.md` names no style gets one new finding when it takes the new scripts · DEC-7 asks for the line; task 2.7 names it in the changelog and the upgrade steps · undo: none

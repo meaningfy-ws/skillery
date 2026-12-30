@@ -172,6 +172,10 @@ if [[ "$STYLE_GIVEN" -eq 1 ]]; then
     [[ "$DECISION_ID" =~ $DECISION_RE ]] || { echo "ERROR: the --style decision id must be letters, digits and hyphens." >&2; exit 2; }
   fi
 fi
+# Without this stop a re-run would write the two old files beside the new one. Removed by task 2.2.
+if [[ -e "$TARGET/skillery-conf.toml" || -L "$TARGET/skillery-conf.toml" ]]; then
+  echo "ERROR: this version of the scaffold does not read skillery-conf.toml yet; nothing written." >&2; exit 2
+fi
 # The recorded style: the record's, else engineered for a repository set up before the record.
 RECORD="$TARGET/development-style.toml" ; RECORDED="" ; HAS_RECORD=0
 if [[ -e "$RECORD" || -L "$RECORD" ]]; then
@@ -374,6 +378,11 @@ write_record() { # development-style.toml is written once and never overwritten,
   render "$TPL/root/development-style.toml.tmpl" "$RECORD"
 }
 
+write_profile() { # the same for quality-profile.toml: it holds the overrides
+  if [[ -e "$PROFILE" || -L "$PROFILE" ]]; then echo "  = keep   quality-profile.toml"; return 0; fi
+  render "$TPL/root/quality-profile.toml.tmpl" "$PROFILE"
+}
+
 pyinit() { # create a package dir with an __init__.py if absent
   local dir="$1" body="${2:-}"
   if [[ "$DRY_RUN" -eq 1 ]]; then
@@ -537,7 +546,7 @@ render "$STYLE_GATE_FILE"                         "$TARGET/scripts/quality/style
 render "$TPL/quality/check_setup.py"              "$TARGET/scripts/quality/check_setup.py"
 # The profile and a copy of the registry (design D-5): product and library only.
 if [[ "$CODE" -eq 1 ]]; then
-  render "$TPL/root/quality-profile.toml.tmpl"    "$TARGET/quality-profile.toml"
+  write_profile
   render "$TIERS_FILE"                            "$TARGET/scripts/quality/assurance-tiers.tsv"
   render "$LIMITS_FILE"                           "$TARGET/scripts/quality/assurance-limits.tsv"
   render "$TPL/quality/check_profile.py"          "$TARGET/scripts/quality/check_profile.py"
