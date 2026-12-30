@@ -29,6 +29,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `spec-stewardship`: closing a change no longer brings back older wording of a rule. When two open changes edit
+  the same requirement, OpenSpec archives the second one without a word and undoes the first. Now the closing stops
+  before the archive and names the requirement; update the change to the new wording, then close it. The check, a
+  script of `epic-delivery`, reads the Git history, needs nothing new in a project, and can also stop a change that replaces the newer
+  wording on purpose: you confirm that one.
 - `project-setup`: in `make check-integrity`, the shell no longer reads the value of `BASE`. `BASE='"--settings"'`, with quotes inside the value, compared only `ruff.toml` and `mypy.ini`, and passed on a
   branch that had removed tests. An existing project gets this when it copies the `check-integrity` target from the
   new `Makefile`.
