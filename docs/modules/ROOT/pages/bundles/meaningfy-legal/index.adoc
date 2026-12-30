@@ -2,11 +2,17 @@
 
 // GENERATED:bundle:summary
 
-The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation.
+The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. Deprecated: its skill and its agent live in the contract repository meaningfy-ws/legal-agreements, which is private, and this bundle leaves skillery in the next major version.
 
 All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:bundles/glossary.adoc[glossary].
 
 // /GENERATED
+
+== Deprecated: contract work lives in the contract repository
+
+* The skill `contract-practice` and the agent `lawyer` live in the contract repository `meaningfy-ws/legal-agreements`, which is private. The bundle `meaningfy-legal` leaves skillery in the next major version. Until then it goes on working as it is.
+* If you work on contracts in that repository, you need nothing from this bundle and can switch it off (`+claude plugin disable meaningfy-legal@meaningfy-skillery+`). The commands on this page need the bundle switched on.
+* Everybody else has nothing to do until the major version.
 
 == What it is for
 
