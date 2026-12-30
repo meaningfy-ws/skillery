@@ -813,7 +813,7 @@ fi
 # A Makefile whose lists disagree with the tier and its overrides (or with doc-only) names what to set (design D-6).
 if [[ "$DRY_RUN" -eq 0 ]]; then
   { grep -qxF "CHECKS = $SET_CHECKS" "$TARGET/Makefile" && grep -qxF -e "ADVISORY = $SET_ADVISORY" -e "ADVISORY =${SET_ADVISORY:+ $SET_ADVISORY}" "$TARGET/Makefile"; } \
-    || echo "  WARNING: Makefile has other gate lists than the settings give: set CHECKS = $SET_CHECKS and ADVISORY = $SET_ADVISORY"
+    || echo "  WARNING: Makefile has other gate lists, or another order, than the settings give: set CHECKS = $SET_CHECKS and ADVISORY = $SET_ADVISORY"
   [[ -z "$ARCHETYPE_LINE" ]] || grep -qxF "$ARCHETYPE_LINE" "$TARGET/Makefile" \
     || echo "  WARNING: Makefile was kept without its archetype: add the line '$ARCHETYPE_LINE' (make check-setup reads it)"
 fi
