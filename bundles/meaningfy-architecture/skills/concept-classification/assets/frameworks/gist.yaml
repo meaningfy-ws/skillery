@@ -1,0 +1,146 @@
+# Derived from gist 14.1.0 by Semantic Arts, Inc.; see `attribution`. Semantic Arts has not checked,
+# validated or endorsed this file, and its ids are not terms of gist.
+id: gist
+name: gist minimalist upper ontology (core classes)
+version: "1"
+attribution:
+  source: https://github.com/semanticarts/gist
+  licence: CC-BY-4.0; this adaptation is shipped under this skill's GPL-3.0.
+  retrieved: v14.1.0, commit c73068bfe779db2643b1e43c920cc8039b15a013
+  checked_on: "2026-12-29"
+  status: derived
+  changes: >-
+    Adapted from "gist: A Minimalist Upper Ontology for the Enterprise" by Semantic Arts, Inc., file
+    gistCore.ttl (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The categories are ours,
+    each derived from the gist class that its `source` names, and none of them is a term of gist.
+    The two levels of questions and the groups are ours as well. Every question and definition is in
+    our own words and the examples are invented; the other classes, the properties and the axioms of
+    gist are left out.
+questions:
+  - id: kind-of-thing
+    text: "What sort of thing is a []?"
+    concept: Thing
+    source: "gist 14.1.0, the classes named by the questions below"
+    status: derived
+    options:
+      - {label: "Something that goes on for a while, whether past, present or planned; e.g., a wedding, a power cut", next: event-kind}
+      - {label: "Someone who can act and take on duties, alone or as a body; e.g., a beekeeper, an orchestra", next: party-kind}
+      - {label: "An arrangement, a promise, or a rule on what may be done; e.g., a lease, a ban on night flights", next: agreement-kind}
+      - {label: "Something that informs, names, sorts or describes; e.g., a poem, a number plate", next: content-kind}
+      - {label: "Something one could touch; e.g., a snowman, a load of gravel", next: physical-kind}
+      - {label: "A place, or the directions that lead to one, online places included; e.g., an island, a street and house number", next: place-kind}
+      - {label: "Something used in measuring, or a stretch of time; e.g., thickness, the millimetre, a school term", next: measure-kind}
+      - {label: "A whole seen as the sum of its parts or members; e.g., a jigsaw puzzle, a handful of marbles", next: structure-kind}
+  - id: event-kind
+    text: "Which of these describes a [] most closely?"
+    concept: Event
+    source: "gist 14.1.0, classes Event, Transaction, Task and Project"
+    status: derived
+    options:
+      - {label: "Something that goes on, and none of the cases below; e.g., a power cut", category: event}
+      - {label: "Money, things or work pass from one side to another; e.g., a barter of eggs for honey", category: transaction}
+      - {label: "Someone does it, or is to do it, with a goal; e.g., repainting a fence", category: task}
+      - {label: "It serves a goal and is put together from smaller jobs, mostly over a longer time; e.g., restoring a windmill", category: project}
+  - id: party-kind
+    text: "Is a [] one human being, or a body set up for a purpose?"
+    concept: Party
+    source: "gist 14.1.0, classes Person and Organization"
+    status: derived
+    options:
+      - {label: "One real human being, living or dead; e.g., a beekeeper", category: person}
+      - {label: "A body set up for a purpose, mostly but not always with members; e.g., an orchestra", category: organization}
+  - id: agreement-kind
+    text: "Which of these describes a [] most closely?"
+    concept: Arrangement
+    source: "gist 14.1.0, classes Agreement, Commitment, Offer, Contract, Account, Permission and Restriction"
+    status: derived
+    options:
+      - {label: "Each side promises the other something, and none of the cases below fits; e.g., neighbours who take turns to drive to work", category: agreement}
+      - {label: "One side alone gives its word; e.g., a vow of silence", category: commitment}
+      - {label: "One side will give something if it gets something back; e.g., a bid at an auction", category: offer}
+      - {label: "The sides promise each other something, and a court could hold them to it; e.g., a lease", category: contract}
+      - {label: "The sides keep a running total of what is owed or left; e.g., a tab at a pub", category: account}
+      - {label: "It says what someone may do; e.g., leave to fish in a pond", category: permission}
+      - {label: "It says what someone may not do; e.g., a ban on night flights", category: restriction}
+  - id: content-kind
+    text: "Which of these describes a [] most closely?"
+    concept: Content
+    source: "gist 14.1.0, classes Content, Specification, Category, ID and Message"
+    status: derived
+    options:
+      - {label: "Something written, drawn, recorded or otherwise put into a form, and none of the cases below; e.g., a poem", category: content}
+      - {label: "The exact demands a thing must meet to count as a thing of its type; e.g., what a cheese must be to bear a protected name", category: specification}
+      - {label: "A mere heading under which things are sorted; e.g., the mark 'spicy' on a menu", category: category}
+      - {label: "A name or number that points to one thing and no other; e.g., a number plate", category: id}
+      - {label: "What one party sends to another; e.g., a postcard", category: message}
+  - id: physical-kind
+    text: "Which of these describes a [] most closely?"
+    concept: Physical thing
+    source: "gist 14.1.0, classes PhysicalIdentifiableItem, PhysicalSubstance, Equipment and LivingThing"
+    status: derived
+    options:
+      - {label: "A single object that one can count, whose pieces are something else than the object, and none of the cases below; e.g., a snowman", category: physical-identifiable-item}
+      - {label: "An amount of some material, any portion of which is the same material; e.g., a load of gravel", category: physical-substance}
+      - {label: "A made object that serves to get something done, but no land and no building; e.g., a ladder", category: equipment}
+      - {label: "A creature or plant, living or dead; e.g., a hedgehog", category: living-thing}
+  - id: place-kind
+    text: "Which of these describes a [] most closely?"
+    concept: Place
+    source: "gist 14.1.0, classes GeoRegion, GeoPoint and Address"
+    status: derived
+    options:
+      - {label: "A stretch of land or water with limits, in one piece or several; e.g., an island", category: geo-region}
+      - {label: "One exact spot, at ground level or higher up; e.g., the tip of a church spire", category: geo-point}
+      - {label: "The directions by which something reaches a place, on the ground or online; e.g., a street and house number", category: address}
+  - id: measure-kind
+    text: "Which of these describes a [] most closely?"
+    concept: Measure
+    source: "gist 14.1.0, classes Aspect, Magnitude, UnitOfMeasure and TimeInterval"
+    status: derived
+    options:
+      - {label: "What is measured; e.g., thickness", category: aspect}
+      - {label: "The result of measuring, a number with its unit; e.g., 12 millimetres, or three days", category: magnitude}
+      - {label: "The fixed amount that one counts in; e.g., the millimetre", category: unit-of-measure}
+      - {label: "A stretch of time that begins and ends at set moments; e.g., a school term", category: time-interval}
+  - id: structure-kind
+    text: "Which of these describes a [] most closely?"
+    concept: Composite
+    source: "gist 14.1.0, classes Composite, Collection and System"
+    status: derived
+    options:
+      - {label: "A whole whose parts can each be told apart, and none of the cases below; e.g., a jigsaw puzzle", category: composite}
+      - {label: "Things that are simply taken together; e.g., a handful of marbles", category: collection}
+      - {label: "Parts that act on each other and so do something as one; e.g., a central heating", category: system}
+categories:
+  - {id: event, label: Event, group: Occurrence, status: derived, source: "gist 14.1.0, class Event", definition: "Anything that goes on for a while, be it done by someone or by nature, and whether or not its dates are set."}
+  - {id: transaction, label: Transaction, group: Occurrence, status: derived, source: "gist 14.1.0, class Transaction", definition: "An event in which money, things or work pass from one side to another, one way or both ways."}
+  - {id: task, label: Task, group: Occurrence, status: derived, source: "gist 14.1.0, class Task", definition: "An event that serves a goal, done or still to come, out of duty or for pleasure; the mere instructions for it are none."}
+  - {id: project, label: Project, group: Occurrence, status: derived, source: "gist 14.1.0, class Project", definition: "A task put together from smaller tasks, which mostly takes longer than one of them."}
+  - {id: person, label: Person, group: Party, status: derived, source: "gist 14.1.0, class Person", definition: "A real human being, living or dead; nobody invented."}
+  - {id: organization, label: Organization, group: Party, status: derived, source: "gist 14.1.0, class Organization", definition: "A body with an order of its own, set up for a purpose; mostly it has members, each with a part to play."}
+  - {id: agreement, label: Agreement, group: Arrangement, status: derived, source: "gist 14.1.0, class Agreement", definition: "What two or more sides have promised each other, known to all of them."}
+  - {id: commitment, label: Commitment, group: Arrangement, status: derived, source: "gist 14.1.0, class Commitment", definition: "The word one side gives to others that it will act, or hold back from acting, in some way; it binds that side only."}
+  - {id: offer, label: Offer, group: Arrangement, status: derived, source: "gist 14.1.0, class Offer", definition: "The word one side gives that it will hand over or do something, on condition that it gets something named in return."}
+  - {id: contract, label: Contract, group: Arrangement, status: derived, source: "gist 14.1.0, class Contract", definition: "An agreement that a court could make its sides keep."}
+  - {id: account, label: Account, group: Arrangement, status: derived, source: "gist 14.1.0, class Account", definition: "An agreement under which a running total is kept of what is owed or left."}
+  - {id: permission, label: Permission, group: Arrangement, status: derived, source: "gist 14.1.0, class Permission", definition: "Says what someone may do, in broad terms or in one single case."}
+  - {id: restriction, label: Restriction, group: Arrangement, status: derived, source: "gist 14.1.0, class Restriction", definition: "Says what someone may not do, or only up to a limit."}
+  - {id: content, label: Content, group: Information, status: derived, source: "gist 14.1.0, class Content", definition: "What is told or shown in at least one form, such as print or sound; a mere idea is none yet."}
+  - {id: specification, label: Specification, group: Information, status: derived, source: "gist 14.1.0, class Specification", definition: "The demands a thing must meet to count as one of its type, exact enough to test it against; not how to make or do it."}
+  - {id: category, label: Category, group: Information, status: derived, source: "gist 14.1.0, class Category", definition: "A heading under which things are sorted, with no exact meaning laid down for it."}
+  - {id: id, label: ID, group: Information, status: derived, source: "gist 14.1.0, class ID", definition: "A name, number or code that points to one thing or human being and to no other."}
+  - {id: message, label: Message, group: Information, status: derived, source: "gist 14.1.0, class Message", definition: "What one party sends to another, or to several, on one occasion, in writing or by voice."}
+  - {id: physical-identifiable-item, label: PhysicalIdentifiableItem, group: Physical, status: derived, source: "gist 14.1.0, class PhysicalIdentifiableItem", definition: "One object that can be touched and counted; taken to pieces, it is no longer there, for no piece is such an object."}
+  - {id: physical-substance, label: PhysicalSubstance, group: Physical, status: derived, source: "gist 14.1.0, class PhysicalSubstance", definition: "An amount of material that has weight and fills space; shared out, each portion is the same material."}
+  - {id: equipment, label: Equipment, group: Physical, status: derived, source: "gist 14.1.0, class Equipment", definition: "An object made by people and used to get something done; land and buildings do not count."}
+  - {id: living-thing, label: LivingThing, group: Physical, status: derived, source: "gist 14.1.0, class LivingThing", definition: "A real creature, plant or other form of life, living or dead."}
+  - {id: geo-region, label: GeoRegion, group: Place, status: derived, source: "gist 14.1.0, class GeoRegion", definition: "A part of the globe that has limits; it may lie in several pieces."}
+  - {id: geo-point, label: GeoPoint, group: Place, status: derived, source: "gist 14.1.0, class GeoPoint", definition: "One exact spot on the globe or over it, given by its coordinates and, where it matters, its height."}
+  - {id: address, label: Address, group: Place, status: derived, source: "gist 14.1.0, class Address", definition: "Directions precise enough for post, goods or data to reach a place, on the ground or online."}
+  - {id: aspect, label: Aspect, group: Measure, status: derived, source: "gist 14.1.0, class Aspect", definition: "A feature that can be measured, apart from any result of measuring it."}
+  - {id: magnitude, label: Magnitude, group: Measure, status: derived, source: "gist 14.1.0, class Magnitude", definition: "How much there is of a feature that can be measured, as a number with its unit."}
+  - {id: unit-of-measure, label: UnitOfMeasure, group: Measure, status: derived, source: "gist 14.1.0, class UnitOfMeasure", definition: "The fixed amount in which one counts when measuring."}
+  - {id: time-interval, label: TimeInterval, group: Measure, status: derived, source: "gist 14.1.0, class TimeInterval", definition: "One stretch of the calendar or clock whose beginning and end are both set; not how long it lasts, nor what goes on in it."}
+  - {id: composite, label: Composite, group: Structure, status: derived, source: "gist 14.1.0, class Composite", definition: "A whole whose parts can each be told apart; most often it is, more exactly, a collection or a system."}
+  - {id: collection, label: Collection, group: Structure, status: derived, source: "gist 14.1.0, class Collection", definition: "Things taken together, in order or not; it may even be empty."}
+  - {id: system, label: System, group: Structure, status: derived, source: "gist 14.1.0, class System", definition: "A whole, made or natural, whose parts act on each other and so do something as one."}

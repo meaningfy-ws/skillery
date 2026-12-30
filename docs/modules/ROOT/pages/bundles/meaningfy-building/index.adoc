@@ -363,7 +363,7 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 | —
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/assurance-profile/SKILL.md[`assurance-profile`]
-| Use to choose or change a project's assurance tier (Script, Standard, Critical) and its quality-profile.toml: which checks block, report or are off.
+| Use to choose or change a project's assurance tier (Script, Standard, Critical) and its overrides in skillery-conf.toml: which checks block, report or are off.
 | —
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ci-cd-delivery/SKILL.md[`ci-cd-delivery`]

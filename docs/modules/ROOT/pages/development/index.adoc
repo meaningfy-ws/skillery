@@ -211,7 +211,11 @@ a skill. If you find yourself writing method in an agent, stop and move it.
 variables in the step text, under `tests/features/`. An agent is "in" when its scenarios reference
 the installed skills by name.
 
-Model names are family aliases (`fable`, `opus`, `sonnet`, `haiku`).
+*One place states the models*: `skills/guardrails/assets/role-inventory.json`, rendered in
+xref:development/agent-roles.adoc[`agent-roles.adoc`]. `models` lists the models the catalogue may
+use, `roles` gives each role its model, and `runs` gives one to work that is no role. A skill, an
+agent, a page or a template names the role, never the model (lint `+model_named_once+`). To change a
+model, edit that file and run `make bundles` and `make skill-inventory`.
 
 == 5. Documentation standard — what every skill and agent must carry
 
@@ -579,6 +583,11 @@ at any depth below it.
 | Setting up a delivery bot for another repository
 | —
 
+| `docs/modules/ROOT/pages/development/standing-bot.adoc`
+| hand-written
+| Making any installed scheduled agent a standing bot: its specification, limits, supervised run, pausing and retiring
+| —
+
 | `docs/modules/ROOT/pages/development/lead-without-orca.adoc`
 | hand-written
 | Running the roadmap lead from cron, without Orca: set-up, the allow-list and its limits, checks, switching off
@@ -607,6 +616,11 @@ at any depth below it.
 | `docs/modules/ROOT/pages/development/creating-skills.adoc`
 | hand-written
 | Step-by-step authoring, structure, scripts, assets
+| —
+
+| `docs/modules/ROOT/pages/development/callable-skill-lint.adoc`
+| hand-written
+| How another repository runs skillery's skill checks
 | —
 
 | `docs/modules/ROOT/pages/development/agent-template.adoc`

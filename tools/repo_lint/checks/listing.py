@@ -34,7 +34,7 @@ def description_caps(repo: Path) -> CheckResult:
         desc = str(fm.get("description", ""))
         cap = CAPS.get(kind) if isinstance(kind, str) else None
         if cap is None:
-            result.exempt.append(Exempt(rel, "untyped: skill_type_declared reports it"))
+            result.exempt.append(Exempt(rel, "no cap: untyped, or a type without one"))
         elif len(desc) > cap:
             result.findings.append(
                 Finding(

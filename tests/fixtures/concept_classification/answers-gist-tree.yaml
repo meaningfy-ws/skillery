@@ -1,0 +1,106 @@
+# Invented answers to the 9 questions of the gist file for the invented lending library in `model/`,
+# for the mode `tree`. No model and no person gave them; they only make the results end in different
+# ways. `words` holds one word for each option, by its position. A list holds one answer for each of
+# the five runs; any other answer counts for every run.
+
+# Firm: physical-identifiable-item.
+BookCopy:
+  kind-of-thing: {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "yes", 6: "no", 7: "no", 8: "no"}, reason: "A copy can be carried home."}
+  event-kind: {words: {1: "probably no", 2: "probably no", 3: "no", 4: "no"}, reason: "Nothing goes on in a copy."}
+  party-kind: {words: {1: "no", 2: "no"}, reason: "A copy cannot act."}
+  agreement-kind: {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "no", 6: "no", 7: "no"}, reason: "A copy promises nothing."}
+  content-kind: {words: {1: "yes", 2: "no", 3: "no", 4: "no", 5: "no"}, reason: "It would be the text of the book."}
+  physical-kind: {words: {1: "yes", 2: "no", 3: "no", 4: "no"}, reason: "Copies are counted, and a page is not a copy."}
+  place-kind: {words: {1: "no", 2: "probably no", 3: "no"}, reason: "A copy only has a place."}
+  measure-kind: {words: {1: "no", 2: "no", 3: "no", 4: "no"}, reason: "A copy is not used to measure."}
+  structure-kind: {words: {1: "yes", 2: "probably no", 3: "no"}, reason: "It would be the pages and the cover."}
+
+# Leaning: transaction, with one "probably" at the last step.
+BookLoan:
+  kind-of-thing: {words: {1: "yes", 2: "no", 3: "probably no", 4: "no", 5: "no", 6: "no", 7: "no", 8: "no"}, reason: "The definition calls it an event."}
+  event-kind: {words: {1: "probably no", 2: "probably yes", 3: "no", 4: "no"}, reason: "The copy is taken to pass to the reader, although it comes back."}
+  party-kind: {words: {1: "no", 2: "no"}, reason: "A loan cannot act."}
+  agreement-kind: {words: {1: "yes", 2: "probably no", 3: "no", 4: "probably no", 5: "no", 6: "probably no", 7: "no"}, reason: "The library lends and the reader promises to return."}
+  content-kind: {words: {1: "probably yes", 2: "no", 3: "no", 4: "no", 5: "no"}, reason: "It would be the record of the loan."}
+  physical-kind: {words: {1: "probably yes", 2: "no", 3: "no", 4: "no"}, reason: "It would be the copy that is lent."}
+  place-kind: {words: {1: "no", 2: "no", 3: "no"}, reason: "A loan is nowhere in particular."}
+  measure-kind: {words: {1: "no", 2: "no", 3: "no", 4: "yes"}, reason: "It would be the time the copy is away."}
+  structure-kind: {words: {1: "yes", 2: "no", 3: "no"}, reason: "It would be the lending, the keeping and the return."}
+
+# Firm: time-interval.
+LoanPeriod:
+  kind-of-thing: {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "no", 6: "no", 7: "yes", 8: "no"}, reason: "The definition calls it a stretch of time."}
+  event-kind: {words: {1: "yes", 2: "no", 3: "no", 4: "no"}, reason: "It would be the loan that fills the period."}
+  party-kind: {words: {1: "no", 2: "no"}, reason: "A period cannot act."}
+  agreement-kind: {words: {1: "probably yes", 2: "probably no", 3: "no", 4: "no", 5: "no", 6: "probably no", 7: "no"}, reason: "It would be a term of the loan."}
+  content-kind: {words: {1: "yes", 2: "no", 3: "no", 4: "no", 5: "no"}, reason: "It would be the two dates on a slip."}
+  physical-kind: {words: {1: "no", 2: "no", 3: "no", 4: "no"}, reason: "Nobody can touch a period."}
+  place-kind: {words: {1: "no", 2: "no", 3: "no"}, reason: "A period is in time only."}
+  measure-kind: {words: {1: "no", 2: "no", 3: "no", 4: "yes"}, reason: "The first day and the due day are both set."}
+  structure-kind: {words: {1: "probably no", 2: "yes", 3: "no"}, reason: "It would be the days taken together."}
+
+# Leaning: aspect, with one "probably" at the last step.
+CopyCondition:
+  kind-of-thing: {words: {1: "no", 2: "no", 3: "no", 4: "probably no", 5: "no", 6: "no", 7: "yes", 8: "no"}, reason: "Wear is measured as a grade."}
+  event-kind: {words: {1: "yes", 2: "no", 3: "no", 4: "no"}, reason: "It would be the wearing down of the copy."}
+  party-kind: {words: {1: "no", 2: "no"}, reason: "A condition cannot act."}
+  agreement-kind: {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "no", 6: "no", 7: "no"}, reason: "Wear promises nothing."}
+  content-kind: {words: {1: "probably no", 2: "no", 3: "probably yes", 4: "no", 5: "no"}, reason: "It would be a heading such as new or worn."}
+  physical-kind: {words: {1: "probably yes", 2: "no", 3: "no", 4: "no"}, reason: "It would be the worn copy."}
+  place-kind: {words: {1: "no", 2: "no", 3: "no"}, reason: "A condition is no place."}
+  measure-kind: {words: {1: "probably yes", 2: "probably no", 3: "no", 4: "no"}, reason: "The condition is taken to be the wear, and the grade its result."}
+  structure-kind: {words: {1: "no", 2: "probably no", 3: "no"}, reason: "Wear has no parts."}
+
+# Weak: the runs disagree, three to two, on whether a room is an object or a place.
+ReadingRoom:
+  kind-of-thing:
+    - {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "yes", 6: "no", 7: "no", 8: "no"}, reason: "One can touch its walls."}
+    - {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "no", 6: "yes", 7: "no", 8: "no"}, reason: "Readers go there."}
+    - {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "yes", 6: "no", 7: "no", 8: "no"}, reason: "It is a part of the building."}
+    - {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "no", 6: "yes", 7: "no", 8: "no"}, reason: "Copies are kept in it."}
+    - {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "yes", 6: "no", 7: "no", 8: "no"}, reason: "It was built."}
+  event-kind: {words: {1: "yes", 2: "no", 3: "probably no", 4: "no"}, reason: "It would be the reading that goes on there."}
+  party-kind: {words: {1: "no", 2: "probably no"}, reason: "A room cannot act."}
+  agreement-kind: {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "no", 6: "probably no", 7: "no"}, reason: "A room promises nothing."}
+  content-kind: {words: {1: "no", 2: "no", 3: "no", 4: "probably no", 5: "no"}, reason: "Only its name tells anything."}
+  physical-kind: {words: {1: "yes", 2: "no", 3: "no", 4: "no"}, reason: "A room is counted, and no tool."}
+  place-kind: {words: {1: "yes", 2: "no", 3: "no"}, reason: "The walls are its limits."}
+  measure-kind: {words: {1: "no", 2: "probably no", 3: "no", 4: "no"}, reason: "Only its number of seats would fit."}
+  structure-kind: {words: {1: "yes", 2: "no", 3: "no"}, reason: "It would be the walls, the seats and the door."}
+
+# Firm: person.
+LibraryReader:
+  kind-of-thing: {words: {1: "no", 2: "yes", 3: "no", 4: "no", 5: "no", 6: "no", 7: "no", 8: "no"}, reason: "A reader borrows and has duties."}
+  event-kind: {words: {1: "no", 2: "no", 3: "probably yes", 4: "no"}, reason: "It would be the reading."}
+  party-kind: {words: {1: "yes", 2: "no"}, reason: "The definition says a human being."}
+  agreement-kind: {words: {1: "yes", 2: "no", 3: "no", 4: "probably no", 5: "probably no", 6: "probably no", 7: "no"}, reason: "It would be the membership."}
+  content-kind: {words: {1: "no", 2: "no", 3: "no", 4: "yes", 5: "no"}, reason: "It would be the card number."}
+  physical-kind: {words: {1: "no", 2: "no", 3: "no", 4: "yes"}, reason: "A human being is alive."}
+  place-kind: {words: {1: "no", 2: "no", 3: "no"}, reason: "A reader is no place."}
+  measure-kind: {words: {1: "no", 2: "no", 3: "no", 4: "no"}, reason: "A reader is not used to measure."}
+  structure-kind: {words: {1: "no", 2: "no", 3: "probably yes"}, reason: "It would be the living body."}
+
+# Firm: person, as its parent.
+YoungReader:
+  kind-of-thing: {words: {1: "no", 2: "yes", 3: "no", 4: "no", 5: "no", 6: "no", 7: "no", 8: "no"}, reason: "A child can borrow too."}
+  event-kind: {words: {1: "yes", 2: "no", 3: "no", 4: "no"}, reason: "It would be the years before sixteen."}
+  party-kind: {words: {1: "yes", 2: "no"}, reason: "A child is a human being."}
+  agreement-kind: {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "no", 6: "yes", 7: "no"}, reason: "It would be the consent of the adult."}
+  content-kind: {words: {1: "no", 2: "no", 3: "yes", 4: "no", 5: "no"}, reason: "It would be the age group."}
+  physical-kind: {words: {1: "no", 2: "no", 3: "no", 4: "yes"}, reason: "A child is alive."}
+  place-kind: {words: {1: "no", 2: "no", 3: "no"}, reason: "A child is no place."}
+  measure-kind: {words: {1: "probably yes", 2: "no", 3: "no", 4: "no"}, reason: "It would be the age."}
+  structure-kind: {words: {1: "no", 2: "no", 3: "probably yes"}, reason: "It would be the living body."}
+
+# Weak: account, level with other branches at the first question. The class has no definition, so its
+# name and its slot are all there is.
+CardStanding:
+  kind-of-thing: {words: {1: "no", 2: "no", 3: "yes", 4: "probably yes", 5: "no", 6: "no", 7: "probably yes", 8: "no"}, reason: "The standing is taken to be about what a reader owes."}
+  event-kind: {words: {1: "yes", 2: "no", 3: "no", 4: "no"}, reason: "It would be the time the fees are open."}
+  party-kind: {words: {1: "no", 2: "no"}, reason: "A standing cannot act."}
+  agreement-kind: {words: {1: "no", 2: "no", 3: "no", 4: "no", 5: "yes", 6: "probably no", 7: "probably no"}, reason: "Open fees are counted up."}
+  content-kind: {words: {1: "probably no", 2: "no", 3: "yes", 4: "no", 5: "no"}, reason: "It would be a heading such as good or blocked."}
+  physical-kind: {words: {1: "probably no", 2: "no", 3: "no", 4: "no"}, reason: "Only the card can be touched."}
+  place-kind: {words: {1: "no", 2: "no", 3: "no"}, reason: "A standing is no place."}
+  measure-kind: {words: {1: "probably yes", 2: "yes", 3: "no", 4: "no"}, reason: "It would be the number of fees."}
+  structure-kind: {words: {1: "no", 2: "yes", 3: "no"}, reason: "It would be the open fees taken together."}

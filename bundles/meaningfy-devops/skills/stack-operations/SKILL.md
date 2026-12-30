@@ -74,7 +74,7 @@ written and reasoned. Merging it deploys the stack health-gated.
 | Copying another stack or the old single-instance workflow | it brings a missing guard, a non-failing verify and another service's values | start from the templates; the template wins, the difference is a gap to report |
 | Addresses and secret tables kept by hand in several files | they drift | name each fact once; `.env.example` lists secret names, never values |
 | The same status in the stack README, the root README and a wiki | they contradict | the stack README holds it; the others point there |
-| `check_stack.py`, `docker compose config` or the smoke scenarios run only by hand | unrun checks decay | wire them into the stacks repo's PR checks |
+| `check_stack.py` or `docker compose config` run only by hand | unrun checks decay | wire them into the stacks repo's PR checks |
 | Leftovers from experiments: a feature-branch deploy, a `${VAR:-changeme}` | an untested deploy, a known password | deploy from `main` only; S9 fails the default |
 
 ## Before you hand over

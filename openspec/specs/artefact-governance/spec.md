@@ -106,9 +106,15 @@ other file; it SHALL refuse a name that is not on `architecture/readers.txt`.
 - **THEN** it prints one line, exits with a failure and writes nothing
 
 ### Requirement: The scaffolded CI runs the enforced architecture checks
-The scaffolded CI workflow SHALL have a job of its own that, on each pull request to the default branch, runs every check that
+The CI workflow scaffolded with `--public` SHALL have a job of its own that, on each pull request to the default branch, runs every check that
 the project's `CHECKS` holds and a registry row cites, and no other, against the pull request's target
 branch. It SHALL fail when the list cannot be made. The workflow SHALL name none of these checks itself.
+Without `--public` the workflow SHALL hold no such job, because a private repository runs no tests or
+heavy jobs on CI.
+
+#### Scenario: A private repository
+- **WHEN** a product or library project is scaffolded without `--public`
+- **THEN** its CI workflow holds the job `lint` and no other
 
 #### Scenario: A broken record
 - **WHEN** a pull request of a Standard project holds a driver row with the id `DR-x`

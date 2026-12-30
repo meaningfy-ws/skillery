@@ -99,6 +99,7 @@ gates.
 Under `merge-on: ci` with `ci-lanes: all` the lead SHALL NOT run the local full gates after the fix
 pass; it SHALL run the failing tests, the selected tests and the non-test checks, and the workflow
 runs on the head commit SHALL be the full run. The full gates before the pull request SHALL stay.
+`ci-lanes: all` SHALL be for a public repository only: a private one runs no tests on CI.
 
 #### Scenario: CI runs every lane
 - **WHEN** a stage of a repository with `merge-on: ci` and `ci-lanes: all` ends its fix pass

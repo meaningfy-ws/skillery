@@ -14,7 +14,7 @@ import shutil
 from collections.abc import Callable
 from fnmatch import fnmatch
 from pathlib import Path
-from typing import TypedDict
+from typing import NamedTuple, TypedDict
 
 import yaml
 
@@ -30,6 +30,59 @@ VERSION_FILE = "VERSION"
 # The fourth rendered file: the project Makefile template pins the shared checks at this release.
 PROJECT_MAKEFILE = "skills/project-setup/assets/templates/root/Makefile.tmpl"
 _QUALITY_PIN = re.compile(r"^(QUALITY_VERSION\s*=\s*)\S*$", re.MULTILINE)
+# The one place that states a model (SK-12). What cannot read it at run time carries a copy, written here.
+ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
+_CLASSIFIER = "skills/concept-classification"
+
+
+class ModelPin(NamedTuple):
+    """One copy of a model in a file: `line` captures the text before it, then the model."""
+
+    path: str
+    line: re.Pattern[str]
+    run: str  # the key of the inventory's `runs`
+    full_id: bool  # the pinned id, or else the alias
+
+
+MODEL_PINS = (
+    ModelPin(
+        f"{_CLASSIFIER}/scripts/classifier/domain/settings.py",
+        re.compile(r'^(DEFAULT_MODEL = ")([^"]*)', re.MULTILINE),
+        "classification",
+        full_id=False,
+    ),
+    ModelPin(
+        f"{_CLASSIFIER}/scripts/classifier/domain/settings.py",
+        re.compile(r'^(DEFAULT_SECOND_MODEL = ")([^"]*)', re.MULTILINE),
+        "classification-second-look",
+        full_id=False,
+    ),
+    ModelPin(
+        f"{_CLASSIFIER}/assets/examples/settings.yaml",
+        re.compile(r"^(model: )(\S*)", re.MULTILINE),
+        "classification",
+        full_id=False,
+    ),
+    ModelPin(
+        f"{_CLASSIFIER}/assets/examples/settings.yaml",
+        re.compile(r"^(second_look_model: )(\S*)", re.MULTILINE),
+        "classification-second-look",
+        full_id=False,
+    ),
+    ModelPin(
+        "skills/epic-delivery/scripts/lead-automation.py",
+        re.compile(r'("--model", default=")([^"]*)'),
+        "roadmap-lead",
+        full_id=True,
+    ),
+    ModelPin(
+        ".github/workflows/plugin-eval.yml",
+        re.compile(r"^(\s+default: )(claude-\S*)", re.MULTILINE),
+        "catalogue-eval",
+        full_id=True,
+    ),
+)
+AGENT_MODEL = re.compile(r"^(model: *)(\S*)", re.MULTILINE)
 SKILLS_DIR = "skills"
 AGENTS_DIR = "agents"
 MODS_DIR = "mods"
@@ -410,10 +463,56 @@ def _sync_makefile_pin(repo: Path, ver: str) -> None:
         path.write_text(_QUALITY_PIN.sub(lambda m: f"{m.group(1)}v{ver}", text), encoding="utf-8")
 
 
+def model_copies(repo: Path) -> list[tuple[str, re.Pattern[str], str]]:
+    """(file, pattern, model) of each copy of a model that the role inventory states and an existing
+    file carries: the pins, and the `model:` line of each agent, which Claude Code reads nowhere else."""
+    path = repo / ROLE_INVENTORY
+    if not path.is_file():
+        return []
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    models, runs = doc.get("models", {}), doc.get("runs", {})
+    out: list[tuple[str, re.Pattern[str], str]] = []
+    for pin in MODEL_PINS:
+        if not (repo / pin.path).is_file():
+            continue
+        alias = runs.get(pin.run)
+        if alias not in models:
+            raise ValueError(f"{ROLE_INVENTORY}: run '{pin.run}' has no model of `models`")
+        out.append((pin.path, pin.line, models[alias] if pin.full_id else alias))
+    for row in doc.get("roles", {}).values():
+        for name in row.get("agents", []):
+            rel = f"{AGENTS_DIR}/{name}.md"
+            if row.get("model") is not None and (repo / rel).is_file():
+                out.append((rel, AGENT_MODEL, row["model"]))
+    return out
+
+
+def _sync_models(repo: Path, copies: list[tuple[str, re.Pattern[str], str]]) -> None:
+    for rel, line, model in copies:
+        path = repo / rel
+        text = path.read_text(encoding="utf-8")
+        new = line.sub(rf"\g<1>{model}", text, count=1)
+        if new != text:
+            path.write_text(new, encoding="utf-8")
+
+
+def _model_copy_errors(repo: Path) -> list[str]:
+    out: list[str] = []
+    for rel, line, model in model_copies(repo):
+        found = line.search((repo / rel).read_text(encoding="utf-8"))
+        if found is None or found.group(2) != model:
+            has = f"'{found.group(2)}'" if found else "no model line"
+            out.append(
+                f"{rel} has {has}, {ROLE_INVENTORY} states '{model}' — change it there, run make bundles"
+            )
+    return out
+
+
 def write(repo: Path) -> list[str]:
     """Write the marketplace, recreate bundles/ (links + plugin.json), refresh the schema copy
-    and sync package.json (idempotent)."""
+    and sync package.json and the copies of the role inventory's models (idempotent)."""
     market, links = render(repo)  # raises before anything is written
+    _sync_models(repo, model_copies(repo))
     manifests = plugin_manifests(repo)
     shutil.rmtree(repo / BUNDLES_DIR, ignore_errors=True)
     for rel, data in ((MARKETPLACE, market), *manifests.items()):
@@ -597,9 +696,9 @@ def gate_errors(repo: Path) -> list[str]:
     versions agree. [] == clean."""
     try:
         market, links = render(repo)
+        out = _model_copy_errors(repo)
     except ValueError as exc:
         return [str(exc)]
-    out: list[str] = []
     path = repo / MARKETPLACE
     if not path.exists() or path.read_bytes() != market:
         out.append(f"{MARKETPLACE} {_STALE}")

@@ -20,4 +20,4 @@ Gherkin itself is `bdd-gherkin`'s. Start from [`assets/templates/acceptance.feat
 
 - Before a non-trivial change (failures are expected and recorded as the baseline) and after it.
 - After every deploy: the smoke scenarios.
-- In CI where the runner can reach the stack, even if only the smoke scenarios.
+- In CI only in a public repository (`project-setup`'s rule) whose runner can reach the stack.

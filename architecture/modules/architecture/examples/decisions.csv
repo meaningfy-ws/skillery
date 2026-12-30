@@ -1,7 +1,7 @@
 id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,level,file,supersedes
 ADR-0001,Record architecture decisions,present,,Eugeniu Costetchi,2026-12-24,reviewed,Every decision has a page under pages/decisions/ and a row here.,,decisions/adr-0001-record-architecture-decisions.adoc,
 ADR-0002,One bundle definition,present,,Eugeniu Costetchi,2026-12-24,reviewed,The record quotes the archived decision and names no command for it.,L2,decisions/adr-0002-single-bundle-definition.adoc,
-ADR-0003,Bundles follow activities,present,,Eugeniu Costetchi,2026-12-24,reviewed,The record quotes the archived decision and names no command for it.,L2,decisions/adr-0003-bundles-follow-activities.adoc,
+ADR-0003,Bundles follow activities,present,,Eugeniu Costetchi,2026-12-29,reviewed,The record quotes the archived decision and names no command for it.,L2,decisions/adr-0003-bundles-follow-activities.adoc,
 ADR-0004,Four neutral habits stay enforced,present,,Eugeniu Costetchi,2026-12-24,reviewed,The record quotes the archived decision and names no command for it.,L2,decisions/adr-0004-four-neutral-habits.adoc,
 ADR-0005,Only released items are installable,present,,Eugeniu Costetchi,2026-12-24,reviewed,The record quotes the archived decision and names no command for it.,L2,decisions/adr-0005-only-released-items-installable.adoc,
 ADR-0006,Skills are never copied,present,,Eugeniu Costetchi,2026-12-24,reviewed,The record quotes the archived decision and names no command for it.,L2,decisions/adr-0006-skills-never-copied.adoc,

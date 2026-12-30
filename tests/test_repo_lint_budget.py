@@ -35,6 +35,8 @@ def _row(model, agents, tools=None, **extra) -> dict:
 
 INVENTORY = {
     "bundles": ["meaningfy-core"],
+    "models": {"opus": "claude-opus-9", "sonnet": "claude-sonnet-9"},
+    "runs": {"classification": "sonnet"},
     "modes": {"spawn-model": "warn", "sandbox-bypass": "warn"},
     "command_families": {"git-write": ["git add"], "test-run": ["pytest"]},
     "every_subagent": {
@@ -51,7 +53,7 @@ INVENTORY = {
             bypass=["git-write", "test-run"],
         ),
         "lead": _row("opus", ["team-lead"], ["Read", "Agent"]),
-        "explorer": _row("haiku", ["scout"], ["Read"]),
+        "explorer": _row("sonnet", ["scout"], ["Read"]),
     },
     "activities": [
         {"activity": "Read a file", "agents": ["lead"], "use": "`Read`", "fallback": "none"}
@@ -107,7 +109,7 @@ def _fleet(root: Path) -> None:
         "lead",
         tools=["Read", "Agent(checker, meaningfy-building:checker)"],
     )
-    _agent(root, "scout", "haiku", "explorer", tools=["Read"])
+    _agent(root, "scout", "sonnet", "explorer", tools=["Read"])
 
 
 def _changed(**roles_edit) -> dict:
@@ -129,6 +131,24 @@ def test_model_that_differs_from_the_inventory_names_agent_and_role(tmp_path):
     assert len(errors) == 1
     assert "implementer" in errors[0]
     assert "builder" in errors[0]
+
+
+def test_a_role_on_an_accepted_alias_outside_the_catalogue_models_is_an_error(tmp_path):
+    _fleet(tmp_path)
+    _inventory(tmp_path, _changed(explorer={"model": "haiku"}))
+    _agent(tmp_path, "scout", "haiku", "explorer", tools=["Read"])
+    [error] = lint.role_inventory(tmp_path)
+    assert "role 'explorer' takes 'haiku', not one of the catalogue's models: opus, sonnet" in error
+
+
+def test_the_allowed_models_are_the_ones_the_inventory_lists(tmp_path):
+    """The list lives in the inventory alone: one more alias there and the same row passes."""
+    _fleet(tmp_path)
+    inv = _changed(explorer={"model": "haiku"})
+    inv["models"]["haiku"] = "claude-haiku-9"
+    _inventory(tmp_path, inv)
+    _agent(tmp_path, "scout", "haiku", "explorer", tools=["Read"])
+    assert lint.role_inventory(tmp_path) == []
 
 
 def test_unknown_role_is_an_error(tmp_path):
@@ -181,8 +201,9 @@ def test_inventory_without_its_required_keys_names_each(tmp_path):
     _fleet(tmp_path)
     _inventory(tmp_path, raw="{}")
     errors = lint.role_inventory(tmp_path)
-    for key in ("bundles", "modes", "command_families", "every_subagent", "roles", "activities"):
+    for key in lint._INV_TOP:
         assert any(f"`{key}`" in e for e in errors), key
+    assert {"models", "runs", "roles"} <= set(lint._INV_TOP)
 
 
 def test_inventory_value_that_is_not_an_alias_names_role_and_value(tmp_path):
@@ -428,7 +449,7 @@ def test_effort_that_differs_names_agent_and_expected_effort(tmp_path):
 
 def test_effort_on_the_agent_only_is_a_difference(tmp_path):
     _fleet(tmp_path)
-    _agent(tmp_path, "scout", "haiku", "explorer", effort="high", tools=["Read"])
+    _agent(tmp_path, "scout", "sonnet", "explorer", effort="high", tools=["Read"])
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1
     assert "scout" in errors[0]

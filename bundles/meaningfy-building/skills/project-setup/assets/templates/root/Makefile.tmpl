@@ -58,8 +58,9 @@ COV_FLAGS = --cov=$(PACKAGE_NAME) \
             --cov-fail-under=80
 
 # Shared checks (Semgrep rules, ls-lint, checkmake) fetched from skillery at one pin.
-# Raise the pin by hand; the tool versions move together with scripts/quality/tools.sha256.
-QUALITY_VERSION   = v5.5.2
+# Raise the pin by hand; the tool versions move together with scripts/quality/semgrep.lock and
+# scripts/quality/tools.sha256.
+QUALITY_VERSION   = v5.6.0
 # scripts/quality/external_sources.py assumes QUALITY_DIR is .quality.
 QUALITY_DIR       = .quality
 SEMGREP_VERSION   = 1.185.0
@@ -78,7 +79,9 @@ SPARQL_RULE = mfy-sparql-built-from-strings
 
 QUALITY_OS   = $(shell uname -s | tr '[:upper:]' '[:lower:]')
 QUALITY_ARCH = $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
-SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet
+# Outside git Semgrep takes each scanned folder as the root, so a rule that includes or excludes tests/
+# never matches it. In git, --project-root would make Semgrep scan the git-ignored files.
+SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet $(if $(shell git rev-parse --show-toplevel 2>/dev/null),,--project-root .)
 LS_LINT      = "$(QUALITY_DIR)/bin/ls-lint-$(LS_LINT_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 CHECKMAKE    = "$(QUALITY_DIR)/bin/checkmake-$(CHECKMAKE_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 
@@ -123,7 +126,7 @@ install: install-uv ## Install project dependencies (all groups; does NOT lock)
 install-lint: install-uv ## Install only the lint group (what CI's lint job needs; run with UV_NO_SYNC=1 afterwards)
 	@ uv sync --only-group lint --locked
 
-install-checks: install-uv ## Install the lint and dev groups (what CI's artefacts job needs; run with UV_NO_SYNC=1 afterwards)
+install-checks: install-uv ## Install the lint and dev groups (what the CI job artefacts of a public repository needs; run with UV_NO_SYNC=1 afterwards)
 	@ uv sync --only-group lint --only-group dev --locked
 
 lock: ## Update uv.lock
@@ -197,7 +200,7 @@ check-architecture: ## Check architecture constraints with import-linter
 	@ python3 scripts/quality/check_contracts.py $(REPO_ROOT)/.importlinter
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Architecture checks passed$(END_BUILD_PRINT)"
 
-check-port-contracts: ## Check each port has a shared contract suite (quality-profile.toml)
+check-port-contracts: ## Check each port has a shared contract suite (skillery-conf.toml)
 	@ python3 scripts/quality/check_port_contracts.py $(PACKAGE_NAME) $(TEST_PATH)
 
 # A gate prints its result: one summary line, the failures, and coverage.xml (no coverage table;
@@ -237,7 +240,7 @@ check-features: ## Check that each feature scenario is bound to a test (pytest-b
 	  --generate-missing --feature $(TEST_PATH)/feature 2>&1) || { echo "$$out"; exit 1; }; \
 	  bad=$$(echo "$$out" | grep -E '^(Scenario "|ERROR )'); [ -z "$$bad" ] || { echo "$$bad"; exit 1; }; }
 
-test-fast: ## Developer lane: unit and feature tests, no slow ones, no coverage (CI still runs all)
+test-fast: ## Developer lane: unit and feature tests, no slow ones, no coverage (check-all still runs all)
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "(unit or feature) and not slow$(NOT_QUARANTINE)"
 
 ifndef TEST_CONTROL
@@ -286,9 +289,13 @@ quality-fetch: ## Fetch the shared checks at the pinned skillery release
 
 quality-tools: quality-fetch ## Install Semgrep, ls-lint and checkmake into .quality/ (checksum-verified)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Installing the shared check tools$(END_BUILD_PRINT)"
-	@ [ "$$("$(QUALITY_DIR)/venv/bin/semgrep" --version 2>/dev/null)" = "$(SEMGREP_VERSION)" ] \
+	@ grep -q "^semgrep==$(SEMGREP_VERSION) " scripts/quality/semgrep.lock \
+	    || { echo "$(ICON_ERROR) scripts/quality/semgrep.lock does not hold semgrep $(SEMGREP_VERSION)"; exit 1; }
+	@ { cmp -s scripts/quality/semgrep.lock "$(QUALITY_DIR)/venv/semgrep.lock" \
+	    && [ "$$("$(QUALITY_DIR)/venv/bin/semgrep" --version 2>/dev/null)" = "$(SEMGREP_VERSION)" ]; } \
 	    || { rm -rf "$(QUALITY_DIR)/venv" && python3 -m venv "$(QUALITY_DIR)/venv" \
-	    && "$(QUALITY_DIR)/venv/bin/pip" install --quiet semgrep==$(SEMGREP_VERSION); }
+	    && "$(QUALITY_DIR)/venv/bin/pip" install --quiet --require-hashes --only-binary :all: -r scripts/quality/semgrep.lock \
+	    && cp scripts/quality/semgrep.lock "$(QUALITY_DIR)/venv/semgrep.lock"; }
 	@ mkdir -p "$(QUALITY_DIR)/bin"
 	@ $(call get-tool,ls-lint,$(LS_LINT_VERSION),https://github.com/loeffel-io/ls-lint/releases/download/v$(LS_LINT_VERSION)/ls-lint-$(QUALITY_OS)-$(QUALITY_ARCH))
 	@ $(call get-tool,checkmake,$(CHECKMAKE_VERSION),https://github.com/checkmake/checkmake/releases/download/v$(CHECKMAKE_VERSION)/checkmake-v$(CHECKMAKE_VERSION).$(QUALITY_OS).$(QUALITY_ARCH))
@@ -337,7 +344,7 @@ check-bindings: ## Check that CLAUDE.md carries no GitNexus block and AGENTS.md 
 
 check-integrity: ## Check that no test, scenario, contract or gate was weakened without a decision
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking test integrity$(END_BUILD_PRINT)"
-	@ python3 scripts/quality/check_test_integrity.py $(BASE)
+	@ python3 scripts/quality/check_test_integrity.py $(BASE)$(if $(filter -%,$(BASE)),$(error BASE names a branch or commit, not an option: $(BASE)))
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) No test, scenario, contract or gate was weakened$(END_BUILD_PRINT)"
 
 .PHONY: check-records page-read records-rdf
@@ -422,7 +429,7 @@ check-models: ## Check that $(MODEL_DIR)/generated/ is what the generators give 
 
 .PHONY: check-profile
 
-check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (quality-profile.toml)
+check-profile: ## Check that the enforced checks are in CHECKS and the config floors hold (skillery-conf.toml)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Checking the quality profile$(END_BUILD_PRINT)"
 	@ python3 scripts/quality/check_profile.py
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) The profile is honoured$(END_BUILD_PRINT)"
@@ -449,14 +456,14 @@ reindex: ## Re-index the code for GitNexus (the lead runs it at stage start and 
 .PHONY: check-style check-quality check-all ci-quick ci-full
 
 # A prerequisite of check-all, not a row of CHECKS: no tier switches it off.
-check-style: ## Check the development style record (development-style.toml)
+check-style: ## Check the development style record (skillery-conf.toml)
 	@ python3 scripts/quality/check_style.py
 
 check-quality: lint typecheck check-architecture check-bindings check-semgrep check-layout check-makefile ## Static checks: lint, types, architecture, bindings, Semgrep, layout, Makefile
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All quality checks passed$(END_BUILD_PRINT)"
 
-# The heavy gate runs here; CI runs only the light lint and, on pull requests, the checks of CHECKS
-# that artefacts.csv cites (`check-artefacts`). Each check is its own target, so
+# The heavy gate runs here; CI runs only the light lint and, on a public repository's pull requests,
+# the checks of CHECKS that artefacts.csv cites (`check-artefacts`). Each check is its own target, so
 # make runs them side by side: -j for the jobs, -O to keep each target's output together, -k to
 # report every failure instead of the first. Only `test` writes coverage.xml, test-results.xml and
 # .coverage; keep any other target that writes them (coverage-report) out of CHECKS, or run it
@@ -464,7 +471,7 @@ check-quality: lint typecheck check-architecture check-bindings check-semgrep ch
 CHECKS = <<CHECKS>>
 ADVISORY = <<ADVISORY>>
 
-check-all: check-style ## Full local gate: CHECKS block, ADVISORY reports (quality-profile.toml); JOBS=n to change; put its result line in the PR body
+check-all: check-style ## Full local gate: CHECKS block, ADVISORY reports (skillery-conf.toml); JOBS=n to change; put its result line in the PR body
 	@ $(MAKE) -k -O -j$(JOBS) $(CHECKS)
 	@ $(if $(strip $(ADVISORY)),$(MAKE) -k -O -j$(JOBS) $(ADVISORY) || echo "$(ICON_WARNING) advisory checks failed: $(ADVISORY) (not blocking)")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"
@@ -472,15 +479,15 @@ check-all: check-style ## Full local gate: CHECKS block, ADVISORY reports (quali
 .PHONY: check-artefacts
 
 # The list is made first, so a list that cannot be made fails the recipe instead of running nothing.
-check-artefacts: ## Run the checks of CHECKS that the artefact registry cites (CI runs this on pull requests)
+check-artefacts: ## Run the checks of CHECKS that the artefact registry cites (a public repository's CI runs this on pull requests)
 	@ lane=$$(python3 scripts/quality/artefact_checks.py architecture/modules/architecture/examples/artefacts.csv \
 	      scripts/quality/assurance-tiers.tsv $(CHECKS)) || exit $$?; \
 	  if [ -z "$$lane" ]; then echo "$(ICON_DONE) no artefact check to run"; else $(MAKE) -k -O $$lane; fi
 
-ci-quick: check-quality test-unit ## CI fast: quality + unit tests
+ci-quick: check-quality test-unit ## Quick local gate (no workflow of a private repository): quality + unit tests
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) CI quick checks passed$(END_BUILD_PRINT)"
 
-ci-full: check-all clean-code ## CI full: quality + all tests + clean-code
+ci-full: check-all clean-code ## Full local gate (no workflow of a private repository): quality + all tests + clean-code
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) CI full checks passed$(END_BUILD_PRINT)"
 
 #-----------------------------------------------------------------------------

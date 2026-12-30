@@ -14,8 +14,8 @@ TPL="$SCRIPT_DIR/../assets/templates"
 # ---- defaults -------------------------------------------------------------
 PACKAGE="" ; PROJECT_NAME="" ; SLUG="" ; PYVER="3.12"
 ORG="meaningfy-ws" ; BRANCH="develop" ; DESC="" ; YEAR="$(date +%Y)"
-ARCHETYPE="product" ; TARGET="$(pwd)"
-WITH_DOCS=1 ; WITH_INFRA="" ; WITH_CI=1 ; DEPLOYABLE=0
+ARCHETYPE="product" ; ARCHETYPE_SET=0 ; TARGET="$(pwd)"
+WITH_DOCS=1 ; WITH_INFRA="" ; WITH_CI=1 ; DEPLOYABLE=0 ; PUBLIC=0
 FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESCRIPT=0
 UI_TOOL="none" ; TEST_QUEUE=0
 CONDUCT_CONTACT="CONDUCT-CONTACT-NOT-SET"   # no default address: check_setup.py reports this marker
@@ -39,7 +39,7 @@ Required:
 
 Options:
   -s, --slug SLUG        repo/kebab slug          (default: derived from package)
-  -a, --archetype TYPE   product|library|doc-only  (default: product)
+  -a, --archetype TYPE   product|library|doc-only  (default: the recorded archetype, else product)
                          legacy aliases service|pipeline|cli -> product
       --deployable       this repo ships a deployable artifact -> CD TODO stub (ci-cd-delivery)
       --neo4j            project the PINNED gen-neo4j-constraints/gen-neomodel generators into
@@ -55,7 +55,7 @@ Options:
                          block, report or are off (rules: the assurance-profile skill)
       --style NAME[:ID]  engineered|prototype-first|low-code, with a decision id (letters, digits,
                          hyphens) where needed (default: the recorded style, else engineered), written
-                         once to development-style.toml; gives the default --assurance tier
+                         once to skillery-conf.toml; gives the default --assurance tier
                          (rules: the development-style skill)
       --test-queue      add the test queue to a Python package (product|library); a doc-only
                          repository is refused (exit 2)
@@ -72,6 +72,8 @@ Options:
       --infra            add the Docker/infra pillar (default: only for a product)
       --no-infra         skip the Docker/infra pillar
       --no-ci            skip the GitHub Actions pillar
+      --public           the GitHub repository is public: CI also gets the job `artefacts`
+                         (product|library; default: private, see references/ci-and-infra.md)
       --no-lock          do not run `uv lock` after scaffolding
       --dry-run          report a gap analysis (+ create / = keep) and write NOTHING
       --force            overwrite existing files without asking
@@ -95,7 +97,7 @@ while [[ $# -gt 0 ]]; do
     -p|--package) PACKAGE="$2"; shift 2;;
     -n|--name)    PROJECT_NAME="$2"; shift 2;;
     -s|--slug)    SLUG="$2"; shift 2;;
-    -a|--archetype) ARCHETYPE="$2"; shift 2;;
+    -a|--archetype) ARCHETYPE="$2"; ARCHETYPE_SET=1; shift 2;;
     --python)     PYVER="$2"; shift 2;;
     --org)        ORG="$2"; shift 2;;
     --conduct-contact)
@@ -119,6 +121,7 @@ while [[ $# -gt 0 ]]; do
     --infra)      WITH_INFRA=1; shift;;
     --no-infra)   WITH_INFRA=0; shift;;
     --no-ci)      WITH_CI=0; shift;;
+    --public)     PUBLIC=1; shift;;
     --no-lock)    NO_LOCK=1; shift;;
     --dry-run)    DRY_RUN=1; shift;;
     --force)      FORCE=1; shift;;
@@ -130,20 +133,6 @@ done
 
 [[ -z "$PACKAGE" || -z "$PROJECT_NAME" ]] && { echo "ERROR: --package and --name are required." >&2; usage; exit 2; }
 [[ "$PACKAGE" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "ERROR: package must be a valid lowercase python identifier." >&2; exit 2; }
-# Archetypes: product | library | doc-only. Legacy aliases (service/pipeline/cli) collapse to product.
-case "$ARCHETYPE" in
-  service|pipeline|cli) ARCHETYPE="product";;
-  product|library|doc-only|docs-only) ;;
-  *) echo "ERROR: unknown archetype '$ARCHETYPE' (use product|library|doc-only)." >&2; exit 2;;
-esac
-[[ "$ARCHETYPE" == "docs-only" ]] && ARCHETYPE="doc-only"   # tolerate the older spelling
-# Derived flags: product gets code layers + architecture/model/; doc-only is non-code.
-PRODUCT=0 ; CODE=1
-[[ "$ARCHETYPE" == "product" ]] && PRODUCT=1
-[[ "$ARCHETYPE" == "doc-only" ]] && CODE=0
-WITH_INFRA="${WITH_INFRA:-$PRODUCT}"
-# A doc-only repository has no quality profile: this Makefile line tells `make check-setup` what it is.
-ARCHETYPE_LINE="" ; [[ "$CODE" -eq 0 ]] && ARCHETYPE_LINE="ARCHETYPE = doc-only"
 [[ -z "$SLUG" ]] && SLUG="$(echo "$PACKAGE" | tr '_' '-')"
 PYVER_NODOT="${PYVER//./}"
 # Serena language servers: python always; typescript when asked for or a frontend/ folder exists.
@@ -156,8 +145,6 @@ case "$UI_TOOL" in
   none|playwright|cypress) ;;
   *) echo "ERROR: unknown --ui-tool '$UI_TOOL' (use playwright|cypress|none)." >&2; exit 2;;
 esac
-[[ "$UI_TOOL" != "none" && "$ARCHETYPE" != "product" ]] && { echo "ERROR: --ui-tool needs the product archetype." >&2; exit 2; }
-[[ "$TEST_QUEUE" -eq 1 && "$ARCHETYPE" == "doc-only" ]] && { echo "ERROR: --test-queue needs a Python package (not the doc-only archetype)." >&2; exit 2; }
 # Development style (development-styles D-3): the value reaches a TOML file, so both parts are
 # matched whole against strict patterns before anything else reads them.
 STYLE_NAME_RE='^[a-z]+(-[a-z]+)*$' ; DECISION_RE='^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$'
@@ -169,27 +156,78 @@ if [[ "$STYLE_GIVEN" -eq 1 ]]; then
     [[ "$DECISION_ID" =~ $DECISION_RE ]] || { echo "ERROR: the --style decision id must be letters, digits and hyphens." >&2; exit 2; }
   fi
 fi
-# The recorded style: the record's, else engineered for a repository set up before the record.
-RECORD="$TARGET/development-style.toml" ; RECORDED="" ; HAS_RECORD=0
-if [[ -e "$RECORD" || -L "$RECORD" ]]; then
-  HAS_RECORD=1
-  [[ -f "$RECORD" ]] && RECORDED="$(sed -n -E "s/^style[[:space:]]*=[[:space:]]*[\"']([a-z-]+)[\"'][[:space:]]*(#.*)?\$/\\1/p" "$RECORD")"
-  [[ "$RECORDED" =~ $STYLE_NAME_RE ]] || { echo "ERROR: development-style.toml has no readable style: expected the line style = \"<name>\"." >&2; exit 2; }
-elif [[ -d "$TARGET/openspec" || -f "$TARGET/quality-profile.toml" ]]; then
-  RECORDED="engineered"
+# The settings (one-config-file D-7): skillery-conf.toml, or the two old files until they are moved. The
+# reader's `show` answers for both and stops the run on a file it cannot read. STYLE_FILE and TIER_FILE
+# are the files that exist and hold each part, empty for none. With either, the run writes no settings.
+exists() { [[ -e "$1" || -L "$1" ]]; }
+STYLE_FILE="" ; TIER_FILE="" ; MOVE_COMMAND=""
+SET_STYLE="" ; SET_TIER="" ; SET_ARCHETYPE="" ; SET_DECIDED=0 ; SET_OVERRIDES=0
+exists "$TARGET/development-style.toml" && STYLE_FILE="development-style.toml"
+exists "$TARGET/quality-profile.toml" && TIER_FILE="quality-profile.toml"
+if [[ -n "$STYLE_FILE$TIER_FILE" ]]; then
+  reader="$TARGET/scripts/quality/skillery_conf.py" ; [[ -f "$reader" ]] || reader="$TPL/quality/skillery_conf.py"
+  MOVE_COMMAND="$(printf 'python3 %q move %q' "$reader" "$TARGET")"
 fi
+exists "$TARGET/skillery-conf.toml" && { STYLE_FILE="skillery-conf.toml"; TIER_FILE="skillery-conf.toml"; }
+if [[ -n "$STYLE_FILE$TIER_FILE" ]]; then
+  shown="$(python3 -I "$TPL/quality/skillery_conf.py" show "$TARGET")" || exit 2
+  while IFS='=' read -r key value; do
+    case "$key" in
+      style) SET_STYLE="$value";; tier) SET_TIER="$value";; archetype) SET_ARCHETYPE="$value";;
+      decided) SET_DECIDED="$value";; overrides) SET_OVERRIDES="$value";;
+    esac
+  done <<<"$shown"
+fi
+case "$SET_TIER" in
+  ""|script|standard|critical) ;;
+  *) echo "ERROR: $TIER_FILE has no readable tier: expected the line tier = \"script|standard|critical\"." >&2; exit 2;;
+esac
+# The recorded archetype is the default of a re-run; a given flag wins over it.
+ARCHETYPE_SOURCE=""
+[[ "$ARCHETYPE_SET" -eq 0 && -n "$SET_ARCHETYPE" ]] && { ARCHETYPE="$SET_ARCHETYPE"; ARCHETYPE_SOURCE=" in $TIER_FILE"; }
+# Archetypes: product | library | doc-only. Legacy aliases (service/pipeline/cli) collapse to product.
+case "$ARCHETYPE" in
+  service|pipeline|cli) ARCHETYPE="product";;
+  product|library|doc-only|docs-only) ;;
+  *) echo "ERROR: unknown archetype '$ARCHETYPE'$ARCHETYPE_SOURCE (use product|library|doc-only)." >&2; exit 2;;
+esac
+[[ "$ARCHETYPE" == "docs-only" ]] && ARCHETYPE="doc-only"   # tolerate the older spelling
+# Derived flags: product gets code layers + architecture/model/; doc-only is non-code.
+PRODUCT=0 ; CODE=1
+[[ "$ARCHETYPE" == "product" ]] && PRODUCT=1
+[[ "$ARCHETYPE" == "doc-only" ]] && CODE=0
+WITH_INFRA="${WITH_INFRA:-$PRODUCT}"
+# A doc-only repository has no quality profile: this Makefile line tells `make check-setup` what it is.
+ARCHETYPE_LINE="" ; [[ "$CODE" -eq 0 ]] && ARCHETYPE_LINE="ARCHETYPE = doc-only"
+[[ "$UI_TOOL" != "none" && "$ARCHETYPE" != "product" ]] && { echo "ERROR: --ui-tool needs the product archetype." >&2; exit 2; }
+[[ "$TEST_QUEUE" -eq 1 && "$ARCHETYPE" == "doc-only" ]] && { echo "ERROR: --test-queue needs a Python package (not the doc-only archetype)." >&2; exit 2; }
+# named_values LABEL : the values AGENTS.md names on such lines, matched as the checks match them.
+named_values() {
+  [[ -f "$TARGET/AGENTS.md" ]] || return 0
+  LC_ALL=C sed -n -E "s/^[[:space:]]*-[[:space:]]*\*\*$1:\*\*[[:space:]]*\`?([[:alnum:]_-]+).*/\1/p" "$TARGET/AGENTS.md"
+}
+names() { grep -qxF -- "$2" <<<"$(named_values "$1")"; }   # names LABEL VALUE
+other_named() { named_values "$1" | awk -v value="$2" '$0 != value && !found++'; }   # the first other one
+# The recorded style: the settings', else engineered for a repository already set up.
+HAS_REGISTRY=0 ; [[ -f "$TARGET/scripts/quality/assurance-tiers.tsv" ]] && HAS_REGISTRY=1
+RECORDED="$SET_STYLE"
+[[ -z "$RECORDED" && ( -n "$STYLE_FILE$TIER_FILE" || -d "$TARGET/openspec" || "$HAS_REGISTRY" -eq 1 ) ]] && RECORDED="engineered"
 if [[ "$STYLE_GIVEN" -eq 1 && -n "$RECORDED" && "$STYLE" != "$RECORDED" ]]; then
-  echo "ERROR: the recorded style is $RECORDED but --style says $STYLE; a style changes only through the promotion gate (development-style)." >&2; exit 2
+  # With no settings file, a flag that agrees with AGENTS.md gives a lost value again (DD-13).
+  if [[ -n "$STYLE_FILE$TIER_FILE" ]] || ! names "Development style" "$STYLE"; then
+    echo "ERROR: the recorded style is $RECORDED but --style says $STYLE; a style changes only through the promotion gate (development-style)." >&2; exit 2
+  fi
 fi
 STYLE="${STYLE:-${RECORDED:-engineered}}"
-# The style's data lives in the sibling skill; a --minimal run without --style needs none of it.
-if [[ "$MINIMAL" -eq 0 || "$STYLE_GIVEN" -eq 1 ]]; then
+# The style's data lives in the sibling skill; a --minimal run with no style given or recorded needs none.
+DEFAULT_TIER="standard"
+if [[ "$MINIMAL" -eq 0 || "$STYLE_GIVEN" -eq 1 || -n "$STYLE_FILE$TIER_FILE" ]]; then
   for f in "$STYLES_FILE" "$STYLE_GATE_FILE"; do
     [[ -f "$f" ]] || { echo "MISSING: $f (the development-style skill; reinstall meaningfy-building)" >&2; exit 1; }
   done
   DEFAULT_TIER="$(awk -F'\t' -v style="$STYLE" '!/^#/ && $1 == style { print $3 }' "$STYLES_FILE")"
-  [[ -n "$DEFAULT_TIER" ]] || { echo "ERROR: unknown style '$STYLE' (--style or development-style.toml; see $(basename "$STYLES_FILE"))." >&2; exit 2; }
-  # The style's tier is a default: --assurance and, below, an existing profile win over it.
+  [[ -n "$DEFAULT_TIER" ]] || { echo "ERROR: unknown style '$STYLE' (--style${STYLE_FILE:+ or $STYLE_FILE}; see $(basename "$STYLES_FILE"))." >&2; exit 2; }
+  # The style's tier is a default: --assurance and, below, a written tier win over it.
   [[ "$ASSURANCE_SET" -eq 0 && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]] && ASSURANCE="$DEFAULT_TIER"
 fi
 # Assurance tier (design D-4): the default never triggers a refusal, only a given flag does.
@@ -199,36 +237,66 @@ case "$ASSURANCE" in
 esac
 [[ "$ASSURANCE_SET" -eq 1 && ( "$ARCHETYPE" == "doc-only" || "$MINIMAL" -eq 1 ) ]] \
   && { echo "ERROR: --assurance does not apply to a doc-only repository or --minimal." >&2; exit 2; }
-# An existing profile (design D-6): its tier is used when no flag is given; another tier is refused.
-PROFILE="$TARGET/quality-profile.toml"
-if [[ -f "$PROFILE" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
-  existing="$(sed -n -E 's/^tier = "(script|standard|critical)"$/\1/p' "$PROFILE")"
-  [[ -n "$existing" ]] || { echo "ERROR: quality-profile.toml has no readable tier: expected the line tier = \"script|standard|critical\"." >&2; exit 2; }
-  if [[ "$ASSURANCE_SET" -eq 1 && "$ASSURANCE" != "$existing" ]]; then
-    echo "ERROR: quality-profile.toml says tier $existing but --assurance says $ASSURANCE; edit the profile or drop the flag." >&2; exit 2
+# A value that AGENTS.md names and no settings file records (one-config-file DD-13): the file, or its
+# line, is lost or misnamed, and a run would write the default over the only sign of it. A given flag is
+# not stopped, and the hint offers one only where the run then accepts it: with no settings file.
+# way_out LINE FLAG : the way out other than git; a run completes no settings file that exists (DD-17).
+# Older check scripts refuse the move, so the upgrade steps that copy the newer ones are named (DD-23).
+MOVE_STEPS="${MOVE_COMMAND:+copy the newer scripts (project-setup, references/modernizing-existing-projects.md), run $MOVE_COMMAND}"
+way_out() {
+  if [[ -n "$STYLE_FILE$TIER_FILE" ]]; then echo ", or ${MOVE_STEPS:+$MOVE_STEPS and }add the line $1 at the top of skillery-conf.toml"
+  elif [[ -n "$2" ]]; then echo ", or give $2"; fi
+}
+if [[ -z "$SET_STYLE" && "$STYLE_GIVEN" -eq 0 ]]; then
+  named="$(other_named "Development style" "$STYLE")"
+  hint="$(way_out "style = \"$named\"" --style)"
+  [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the style $named but no settings file records it; restore it (git log -- development-style.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
+fi
+# Whatever the archetype (DD-19): a doc-only repository names no tier, so one that is named shows a loss.
+if [[ -z "$SET_TIER" && "$ASSURANCE_SET" -eq 0 ]]; then
+  named="$(other_named "Assurance tier" "$DEFAULT_TIER")"
+  flag="--assurance" ; [[ "$MINIMAL" -eq 1 || "$ARCHETYPE" == "doc-only" ]] && flag=""   # refused with these
+  hint="$(way_out "tier = \"$named\"" "$flag")"
+  [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the tier $named but no settings file records it; restore it (git log -- quality-profile.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
+fi
+# The recorded tier: the settings', else the style's default where the registry shows that a tier
+# applies. It is used when no flag is given; another tier is refused.
+if [[ "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
+  recorded_tier="$SET_TIER"
+  if [[ -z "$SET_TIER" && "$HAS_REGISTRY" -eq 1 ]] && ! names "Assurance tier" "$ASSURANCE"; then recorded_tier="$DEFAULT_TIER"; fi
+  if [[ "$ASSURANCE_SET" -eq 1 && -n "$recorded_tier" && "$ASSURANCE" != "$recorded_tier" ]]; then
+    source="the default of the style $STYLE" ; [[ -n "$SET_TIER" ]] && source="$TIER_FILE"
+    echo "ERROR: the recorded tier is $recorded_tier ($source) but --assurance says $ASSURANCE; change the tier in the settings (assurance-profile) or drop the flag." >&2; exit 2
   fi
-  ASSURANCE="$existing"
-  grep -q '^\[\[override\]\]' "$PROFILE" \
-    && echo "NOTE: quality-profile.toml has [[override]] tables: move their targets between CHECKS and ADVISORY in the Makefile by hand."
+  ASSURANCE="${recorded_tier:-$ASSURANCE}"
+  # An existing file is never written, so a line this run needs must be in it already.
+  if [[ -n "$STYLE_FILE$TIER_FILE" ]]; then
+    lacking=""
+    [[ -z "$SET_TIER" && "$ASSURANCE" != "$DEFAULT_TIER" ]] && lacking="tier = \"$ASSURANCE\""
+    [[ -z "$SET_ARCHETYPE" && "$ARCHETYPE" != "product" ]] && lacking="${lacking:+$lacking and }archetype = \"$ARCHETYPE\""
+    advice="add it at the top of skillery-conf.toml" ; [[ -n "$MOVE_STEPS" ]] && advice="first $MOVE_STEPS, then $advice"
+    [[ -z "$lacking" ]] || { echo "ERROR: ${TIER_FILE:-$STYLE_FILE} lacks a line this run needs: $lacking; $advice; nothing written." >&2; exit 2; }
+  fi
+  [[ "$SET_OVERRIDES" -eq 0 ]] \
+    || echo "NOTE: $TIER_FILE has [[override]] tables: move their targets between CHECKS and ADVISORY in the Makefile by hand."
 fi
 # A lighter style on a critical tier needs a decision id (D-3). An existing record is never
 # rewritten, so there the id is the one its last gate entry holds, not the flag's.
 if [[ "$ASSURANCE" == "critical" && "$STYLE" != "engineered" ]]; then
-  if [[ "$HAS_RECORD" -eq 1 ]]; then
-    decided="$(awk '/^\[\[gate\]\]/ { found = 0 } /^[[:space:]]*decision[[:space:]]*=[[:space:]]*["\047][^"\047]/ { found = 1 }
-      END { if (found) print 1 }' "$RECORD")"
-  else decided="$DECISION_ID"; fi
-  [[ -n "$decided" ]] || { echo "ERROR: a critical repository takes the engineered style; $STYLE needs a decision id (--style $STYLE:<id>, or on the last entry of an existing development-style.toml)." >&2; exit 2; }
+  if [[ -n "$STYLE_FILE" ]]; then decided="$SET_DECIDED"
+  else decided=0 ; [[ -n "$DECISION_ID" ]] && decided=1 ; fi
+  [[ "$decided" -eq 1 ]] || { echo "ERROR: a critical repository takes the engineered style; $STYLE needs a decision id (--style $STYLE:<id>, or on the last gate entry of an existing settings file)." >&2; exit 2; }
 fi
+[[ -z "$MOVE_COMMAND" ]] || echo "NOTE: move the old settings files: $MOVE_COMMAND"
 # The AGENTS.md style line (D-3): a lighter style only.
 STYLE_LINE=""
-[[ "$STYLE" != "engineered" ]] && STYLE_LINE="- **Development style:** $STYLE (development-style.toml): load the **development-style** skill before you act."
+[[ "$STYLE" != "engineered" ]] && STYLE_LINE="- **Development style:** $STYLE (skillery-conf.toml): load the **development-style** skill before you act."
 [[ "$STYLE" == "prototype-first" ]] && STYLE_LINE="${STYLE_LINE%.}, and get the fate decision before you build anything."
 SCRIPT=0 ; [[ "$ASSURANCE" == "script" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]] && SCRIPT=1
 [[ "$SCRIPT" -eq 1 ]] && WITH_CI=0   # Script writes no CI workflow (design D-5)
-# The AGENTS.md tier line (design D-7): only where a profile is written.
+# The AGENTS.md tier line (design D-7): only where a tier applies.
 ASSURANCE_LINE=""
-[[ "$CODE" -eq 1 && "$MINIMAL" -eq 0 ]] && ASSURANCE_LINE="- **Assurance tier:** $ASSURANCE (\`quality-profile.toml\`); levels and changes → **assurance-profile**"
+[[ "$CODE" -eq 1 && "$MINIMAL" -eq 0 ]] && ASSURANCE_LINE="- **Assurance tier:** $ASSURANCE (\`skillery-conf.toml\`); levels and changes → **assurance-profile**"
 if [[ "$ASSURANCE" == "script" ]]; then
   for pair in "--ui-tool:$([[ "$UI_TOOL" != none ]] && echo 1 || echo 0)" "--test-queue:$TEST_QUEUE" \
               "--neo4j:$NEO4J" "--deployable:$DEPLOYABLE"; do
@@ -258,14 +326,22 @@ fi
 
 # Gate lists (design D-2): the registry's make rows at the tier's enforced and advisory level, in row
 # order. One awk program validates each line against D-1 and prints the two lists (nothing is written
-# before it passes). Minimal mode renders no Makefile and reads no registry.
-CHECKS_LIST="" ; ADVISORY_LIST=""
+# before it passes). Minimal mode renders no Makefile and reads no registry. The SET_ lists are the same
+# with the recorded overrides, as check_profile.py applies them: the warning about a Makefile names them.
+CHECKS_LIST="" ; ADVISORY_LIST="" ; SET_CHECKS="" ; SET_ADVISORY="" ; OVERRIDES=""
 if [[ "$MINIMAL" -eq 0 ]]; then
   [[ -f "$TIERS_FILE" ]] || { echo "MISSING: $TIERS_FILE (reinstall meaningfy-building)" >&2; exit 1; }
-  lists="$(awk -F'\t' -v tier="$ASSURANCE" -v name="$(basename "$TIERS_FILE")" '
+  if [[ "$SET_OVERRIDES" -gt 0 ]]; then
+    OVERRIDES="$(python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import skillery_conf
+for table in skillery_conf.read(sys.argv[2]).override: print(table.get("check"), table.get("level"))' \
+      "$TPL/quality" "$TARGET")" || exit 2
+  fi
+  lists="$(OVERRIDES="$OVERRIDES" awk -F'\t' -v tier="$ASSURANCE" -v name="$(basename "$TIERS_FILE")" '
     function bad(field, why) { printf "%s:%d: %s: %s\n", name, NR, field, why > "/dev/stderr"; failed = 1; exit 1 }
     BEGIN { col = (tier == "script") ? 4 : (tier == "standard") ? 5 : 6
-            rank["off"] = 1; rank["advisory"] = 2; rank["enforced"] = 3 }
+            rank["off"] = 1; rank["advisory"] = 2; rank["enforced"] = 3
+            n = split(ENVIRON["OVERRIDES"], line, "\n")
+            for (i = 1; i <= n; i++) if (split(line[i], pair, " ") == 2 && pair[2] in rank) set[pair[1]] = pair[2] }
     /^#/ || /^[[:space:]]*$/ { next }
     { if (NF != 7) bad("fields", "expected 7, got " NF)
       if ($1 !~ /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/) bad("id", "not kebab-case")
@@ -277,11 +353,15 @@ if [[ "$MINIMAL" -eq 0 ]]; then
       if (rank[$4] > rank[$5] || rank[$5] > rank[$6]) bad("levels", "fall from script to standard to critical")
       if ($7 ~ /^[[:space:]]*$/) bad("concept", "empty")
       if ($2 == "make" && $col == "enforced") { ec = ec sep1 $3; sep1 = " " }
-      if ($2 == "make" && $col == "advisory") { ac = ac sep2 $3; sep2 = " " } }
-    END { if (failed) exit 1; print ec; print ac }' "$TIERS_FILE")" || exit 1
-  CHECKS_LIST="$(sed -n 1p <<<"$lists")" ; ADVISORY_LIST="$(sed -n 2p <<<"$lists")"
+      if ($2 == "make" && $col == "advisory") { ac = ac sep2 $3; sep2 = " " }
+      level = ($1 in set) ? set[$1] : $col
+      if ($2 == "make" && level == "enforced") { es = es sep3 $3; sep3 = " " }
+      if ($2 == "make" && level == "advisory") { as = as sep4 $3; sep4 = " " } }
+    END { if (failed) exit 1; print ec; print ac; print es; print as }' "$TIERS_FILE")" || exit 1
   # A doc-only repository has no tier and no code: only the checks whose files it gets.
-  [[ "$CODE" -eq 0 ]] && { CHECKS_LIST="check-bindings validate-spine check-specs" ; ADVISORY_LIST="" ; }
+  [[ "$CODE" -eq 0 ]] && lists=$'check-bindings validate-spine check-specs\n\ncheck-bindings validate-spine check-specs\n'
+  CHECKS_LIST="$(sed -n 1p <<<"$lists")" ; ADVISORY_LIST="$(sed -n 2p <<<"$lists")"
+  SET_CHECKS="$(sed -n 3p <<<"$lists")" ; SET_ADVISORY="$(sed -n 4p <<<"$lists")"
 fi
 
 [[ "$DRY_RUN" -eq 1 ]] && echo "DRY RUN — gap analysis only, no files written." || true
@@ -323,17 +403,18 @@ render() {
       TEST_QUEUE_DEPS) f="$TQ_DEPS_FILE";; *) f="$TQ_SOURCES_FILE";; esac
     if [[ -n "$f" ]]; then ui_sed+=(-e "/^<<$m>>\$/{" -e "r $f" -e "d" -e "}"); else ui_sed+=(-e "/^<<$m>>\$/d"); fi
   done
-  # The tier line shows only when a profile is written; Script drops the spine and layering ranges.
+  # The tier line shows only where a tier applies; Script drops the spine and layering ranges.
   if [[ -n "$ASSURANCE_LINE" ]]; then ui_sed+=(-e "s|^<<ASSURANCE_LINE>>\$|$(esc "$ASSURANCE_LINE")|")
   else ui_sed+=(-e "/^<<ASSURANCE_LINE>>\$/d"); fi
   if [[ -n "$ARCHETYPE_LINE" ]]; then ui_sed+=(-e "s|^<<ARCHETYPE_LINE>>\$|$ARCHETYPE_LINE|")
   else ui_sed+=(-e "/^<<ARCHETYPE_LINE>>\$/d"); fi
   if [[ -n "$STYLE_LINE" ]]; then ui_sed+=(-e "s|^<<STYLE_LINE>>\$|$(esc "$STYLE_LINE")|")
   else ui_sed+=(-e "/^<<STYLE_LINE>>\$/d"); fi
-  if [[ -n "$DECISION_ID" ]]; then ui_sed+=(-e "s|^<<DECISION_LINE>>\$|decision = \"$(esc "$DECISION_ID")\"|")
-  else ui_sed+=(-e "/^<<DECISION_LINE>>\$/d"); fi
   if [[ "$SCRIPT" -eq 1 ]]; then ui_sed+=(-e "/^<<NOT_SCRIPT>>\$/,/^<<\\/NOT_SCRIPT>>\$/d")
   else ui_sed+=(-e "/^<<\\/\\{0,1\\}NOT_SCRIPT>>\$/d"); fi
+  # The ranges of a public repository's CI; a private one's holds no heavy job (references/ci-and-infra.md).
+  if [[ "$PUBLIC" -eq 1 ]]; then ui_sed+=(-e "/^# <<\\/\\{0,1\\}PUBLIC>>\$/d")
+  else ui_sed+=(-e "/^# <<PUBLIC>>\$/,/^# <<\\/PUBLIC>>\$/d"); fi
   if [[ -n "$UI_LINE" ]]; then ui_sed+=(-e "s|^<<UI_TESTS_LINE>>\$|- $(esc "$UI_LINE")|")
   else ui_sed+=(-e "/^<<UI_TESTS_LINE>>\$/d"); fi
   if ! sed "${ui_sed[@]}" "$src" | sed \
@@ -352,10 +433,6 @@ render() {
            -e "s|<<SERENA_EXTRA_SERVERS>>|$(esc "$SERENA_EXTRA")|g" \
            -e "s|<<CHECKS>>|$(esc "$CHECKS_LIST")|g" \
            -e "s|<<ADVISORY>>|$(esc "$ADVISORY_LIST")|g" \
-           -e "s|<<ASSURANCE_TIER>>|$(esc "$ASSURANCE")|g" \
-           -e "s|<<ARCHETYPE>>|$(esc "$ARCHETYPE")|g" \
-           -e "s|<<STYLE>>|$(esc "$STYLE")|g" \
-           -e "s|<<DATE>>|$(date +%Y-%m-%d)|g" \
            > "$dst.tmp"; then
     echo "  RENDER FAILED: $src" >&2; rm -f "$dst.tmp"; exit 1
   fi
@@ -363,9 +440,23 @@ render() {
   echo "  wrote ${dst#"$TARGET"/}"
 }
 
-write_record() { # development-style.toml is written once and never overwritten, --force included
-  if [[ -e "$RECORD" || -L "$RECORD" ]]; then echo "  = keep   development-style.toml"; return 0; fi
-  render "$TPL/root/development-style.toml.tmpl" "$RECORD"
+# write_settings : the first settings file, only for what differs from the defaults (one-config-file D-2).
+# An existing one, of either generation, is never overwritten or completed, --force included.
+write_settings() {
+  if [[ -n "$STYLE_FILE$TIER_FILE" ]]; then
+    [[ -z "$STYLE_FILE" ]] || echo "  = keep   $STYLE_FILE"
+    [[ -z "$TIER_FILE" || "$TIER_FILE" == "$STYLE_FILE" ]] || echo "  = keep   $TIER_FILE"
+    return 0
+  fi
+  # A doc-only or --minimal repository has no tier and no archetype to record.
+  local tier="$DEFAULT_TIER" archetype="product"
+  [[ "$CODE" -eq 1 && "$MINIMAL" -eq 0 ]] && { tier="$ASSURANCE"; archetype="$ARCHETYPE"; }
+  [[ "$STYLE" == "engineered" && "$tier" == "$DEFAULT_TIER" && "$archetype" == "product" && -z "$DECISION_ID" ]] && return 0
+  if [[ "$DRY_RUN" -eq 1 ]]; then echo "  + create skillery-conf.toml"; return 0; fi
+  mkdir -p "$TARGET"
+  python3 -I "$TPL/quality/skillery_conf.py" init "$TARGET" --style "$STYLE" --tier "$tier" --archetype "$archetype" \
+    --date "$(date +%Y-%m-%d)" ${DECISION_ID:+--decision "$DECISION_ID"} --styles "$STYLES_FILE" >/dev/null || exit 2
+  echo "  wrote skillery-conf.toml"
 }
 
 pyinit() { # create a package dir with an __init__.py if absent
@@ -491,11 +582,13 @@ scaffold_neo4j_generators() {
   fi
 }
 
+# The settings come first: a run that cannot write them writes nothing.
+write_settings
+
 # ---- minimal mode: agentic files + .claude/ layout only -------------------
 if [[ "$MINIMAL" -eq 1 ]]; then
   echo "MINIMAL mode — agentic files (AGENTS.md + CLAUDE.md pointer) + .claude/ layout only."
   scaffold_agentic
-  [[ "$STYLE_GIVEN" -eq 1 ]] && write_record
   cat <<EOF
 
 Minimal scaffold complete. Install the spine + skillery so AGENTS.md's routing resolves:
@@ -522,14 +615,14 @@ render "$TPL/root/dot-serena-project.yml.tmpl"    "$TARGET/.serena/project.yml"
 [[ "$SCRIPT" -eq 1 ]] || render "$TPL/root/dot-importlinter.tmpl" "$TARGET/.importlinter"
 MAKEFILE_KEPT=0 ; [[ -f "$TARGET/Makefile" && "$FORCE" -ne 1 ]] && MAKEFILE_KEPT=1
 render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
-# The style record and its check (D-1, D-5): every archetype and tier.
-write_record
+# The settings' reader and the style check (D-1, D-5): every archetype and tier.
 render "$TPL/quality/check_style.py"              "$TARGET/scripts/quality/check_style.py"
+render "$TPL/quality/skillery_conf.py"            "$TARGET/scripts/quality/skillery_conf.py"
+render "$STYLES_FILE"                             "$TARGET/scripts/quality/development-styles.tsv"
 render "$STYLE_GATE_FILE"                         "$TARGET/scripts/quality/style-gate.tsv"
 render "$TPL/quality/check_setup.py"              "$TARGET/scripts/quality/check_setup.py"
-# The profile and a copy of the registry (design D-5): product and library only.
+# A copy of the registry and the profile check (design D-5): product and library only.
 if [[ "$CODE" -eq 1 ]]; then
-  render "$TPL/root/quality-profile.toml.tmpl"    "$TARGET/quality-profile.toml"
   render "$TIERS_FILE"                            "$TARGET/scripts/quality/assurance-tiers.tsv"
   render "$LIMITS_FILE"                           "$TARGET/scripts/quality/assurance-limits.tsv"
   render "$TPL/quality/check_profile.py"          "$TARGET/scripts/quality/check_profile.py"
@@ -554,6 +647,7 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 [[ "$CODE" -eq 1 ]] && render "$TPL/root/SECURITY.md.tmpl" "$TARGET/SECURITY.md"
 # Shared-check scripts and tool checksums (D-1): code archetypes only; `make quality-tools` reads them.
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/tools.sha256"        "$TARGET/scripts/quality/tools.sha256"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/semgrep.lock"        "$TARGET/scripts/quality/semgrep.lock"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/external_sources.py" "$TARGET/scripts/quality/external_sources.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_contracts.py"  "$TARGET/scripts/quality/check_contracts.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/derive_importlinter.py" "$TARGET/scripts/quality/derive_importlinter.py"
@@ -716,15 +810,15 @@ if [[ "$UI_TOOL" != "none" && "$DRY_RUN" -eq 0 ]]; then
     "the dev dependencies $(sed 's/^ *//; s/,$//' "$UI_PY_DEPS_FILE" | paste -sd' ' -)"
   ui_missing AGENTS.md "$UI_LINE" "the line '- $UI_LINE'"
 fi
-# A kept Makefile whose lists disagree with the tier (or with doc-only) names what to set (design D-6).
+# A Makefile whose lists disagree with the tier and its overrides (or with doc-only) names what to set (design D-6).
 if [[ "$DRY_RUN" -eq 0 ]]; then
-  { grep -qxF "CHECKS = $CHECKS_LIST" "$TARGET/Makefile" && grep -qxF -e "ADVISORY = $ADVISORY_LIST" -e "ADVISORY =${ADVISORY_LIST:+ $ADVISORY_LIST}" "$TARGET/Makefile"; } \
-    || echo "  WARNING: Makefile was kept with other gate lists: set CHECKS = $CHECKS_LIST and ADVISORY = $ADVISORY_LIST"
+  { grep -qxF "CHECKS = $SET_CHECKS" "$TARGET/Makefile" && grep -qxF -e "ADVISORY = $SET_ADVISORY" -e "ADVISORY =${SET_ADVISORY:+ $SET_ADVISORY}" "$TARGET/Makefile"; } \
+    || echo "  WARNING: Makefile has other gate lists, or another order, than the settings give: set CHECKS = $SET_CHECKS and ADVISORY = $SET_ADVISORY"
   [[ -z "$ARCHETYPE_LINE" ]] || grep -qxF "$ARCHETYPE_LINE" "$TARGET/Makefile" \
     || echo "  WARNING: Makefile was kept without its archetype: add the line '$ARCHETYPE_LINE' (make check-setup reads it)"
 fi
 if [[ "$CODE" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
-  [[ "$MINIMAL" -eq 1 ]] || grep -qxF -- "$ASSURANCE_LINE" "$TARGET/AGENTS.md" 2>/dev/null \
+  names "Assurance tier" "$ASSURANCE" \
     || echo "  WARNING: AGENTS.md was kept without the tier line: add '$ASSURANCE_LINE'"
 fi
 if [[ "$MAKEFILE_KEPT" -eq 1 && "$DRY_RUN" -eq 0 ]] && ! grep -q '^check-style:' "$TARGET/Makefile"; then
@@ -767,7 +861,7 @@ if [[ "$WITH_CI" -eq 1 ]]; then
     render "$TPL/ci/ci-doc-only.yaml.tmpl" "$TARGET/.github/workflows/ci.yaml"
   fi
   [[ "$WITH_DOCS" -eq 1 ]] && render "$TPL/ci/docs.yaml.tmpl" "$TARGET/.github/workflows/docs.yaml"
-  # _reusable-tests.yml is opt-in (large projects only) — see references/ci-and-infra.md
+  # _reusable-tests.yml is opt-in (public repositories only) — see references/ci-and-infra.md
 fi
 
 # ---- 8b. CD seam (deployable products only) -------------------------------

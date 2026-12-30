@@ -59,6 +59,9 @@ expert and the developer decide. It runs when the model changes; in a delivery i
    `formal-reasoning`'s.
 3. **Domain-expert review.** A person who knows the domain reads the diagrams and examples and
    confirms each class and property means what the domain means.
+4. **Kinds of thing, on offer.** For a LinkML model, when it matters what kind of thing each class
+   is, or a class's nature is disputed, offer to classify the classes with `concept-classification`.
+   Its result is a question to the modeller, never a verdict.
 
 Once validated, the instances and questions are kept as tests; the review's record goes to
 `evidence/`.
@@ -78,6 +81,8 @@ model2owl first when the team models in UML (it generates the LinkML that drives
 generators, a prerequisite stage, not an alternative); other OWL-first tooling as a named pattern. No source-adapter abstraction (YAGNI). Read `references/ontology-practices.md` when
 deciding the source, namespace, modules or vocabularies a model aligns to: it holds the
 source-decision table and the ontology policy.
+
+**In UML, a controlled list is linked by a dependency.** Draw it from the class to the enumeration, with the property as its target role name, never an attribute typed by the enumeration (SEMIC style guide). Only when the model leaves the list open on purpose, use an attribute typed `Code` or `skos:Concept`.
 
 **Generation is deterministic.** This skill owns that the model becomes artefacts by a reproducible,
 CI-checked toolchain; the LinkML authoring, generators, templates and gates are `linkml-engineering`'s. The model owns the contract: the generated Pydantic and JSON Schema are the

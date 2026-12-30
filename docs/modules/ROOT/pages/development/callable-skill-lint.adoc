@@ -1,0 +1,89 @@
+= Skill checks for another repository
+
+`lint_skills` runs skillery's checks of a skill on a skills folder of any repository. Use it when you
+keep skills outside skillery and want them held to the same rules.
+
+It is an interface: other repositories pin it to a release. A change of its name, its arguments or the
+fields of its result is a breaking change, and the changelog says so. A new release may add a check or
+make one stricter, so a new pin can bring new findings.
+
+== Call it
+
+Check out a release of skillery that has `tools/repo_lint/skills.py`, by its tag, and put the checkout
+on `PYTHONPATH`. It needs Python 3.10 or later and PyYAML.
+
+[source,shell]
+----
+git clone --depth 1 --branch <tag> https://github.com/meaningfy-ws/skillery .skillery
+PYTHONPATH=.skillery python check_skills.py
+----
+
+[source,python]
+----
+from pathlib import Path
+
+from tools.repo_lint.skills import lint_skills
+
+result = lint_skills(
+    Path("skills"),
+    facets=Path("facets.yaml"),
+    probes=Path("tests/trigger_probes.yaml"),
+    budget=Path("skill-budget.yaml"),
+)
+for finding in result.findings:
+    print(finding.message)
+for skipped in result.exempt:
+    print("not checked:", skipped.file, skipped.reason)
+raise SystemExit(1 if result.findings else 0)
+----
+
+The package is named `tools`. If your repository has a Python package `tools` too, keep the script in
+another folder than the one that holds it, for example in `ci/`; otherwise Python finds yours first.
+
+|===
+| Argument | What it is | When you leave it out
+
+| `skills_dir`
+| the folder that holds one folder per skill; it may have any name, and a linked skill is read like a real one
+| required
+
+| `facets`
+| the vocabulary of the skills' `metadata`, in the form of skillery's `facets.yaml`
+| `facets_declared` and `skill_type_declared` do not run; a file without `facets` leaves out the first, one without `skill_facets.type` the second
+
+| `probes`
+| the trigger probes, in the form of skillery's `tests/trigger_probes.yaml`
+| `probe_coverage` does not run
+
+| `budget`
+| the recorded exceptions to the size limits, in the form of skillery's `skill-budget.yaml`
+| the size checks run without exceptions
+|===
+
+== Read the result
+
+The result has two lists.
+
+* `findings`: each has `message`, which starts with the name of the check, `file`, `line` and `fix`. Many
+checks fill only `message`. A folder without a skill, a file or link that cannot be read, a given file that
+does not exist and a check that crashed are findings too. No finding means that every check that ran passed.
+* `exempt`: what was not checked, each with `file` and `reason`.
+
+Whatever your files are called, a finding names them `skills/...`, `facets.yaml`,
+`tests/trigger_probes.yaml` and `skill-budget.yaml`.
+
+A link to `https://github.com/meaningfy-ws/skillery/blob/develop/...` (or `tree`) is looked up in the
+release you pinned, so a page that is newer than the release is reported as a broken link.
+
+== What it does not cover
+
+* Agents, workflows and hooks.
+* Probes that must not trigger a skill (near misses): `probe_coverage` asks only that each listed skill has
+a probe.
+* The total length of all descriptions, which needs skillery's `bundles.yaml`; `exempt` says so on each run.
+* The length cap per type, for a skill without a type or with a type that is not one of skillery's; `exempt`
+names the skill.
+* Links in the files under a skill's `references/`, except those that lead out of the skill.
+* Names of tools in the text (`body_agnosticism`) of a skill that is called like one of the few skillery
+skills that may use them, such as `project-setup`.
+* Whether a skill triggers or works: no model runs.

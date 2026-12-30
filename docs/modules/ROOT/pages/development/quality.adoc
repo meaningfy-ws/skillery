@@ -4,6 +4,10 @@ How to add and test the *Quality check* type: the executable rules and configura
 `quality/` that a project runs through `make check-quality`. The type itself is defined in
 xref:development/governance.adoc[`governance.adoc`]. The list of checks is link:https://github.com/meaningfy-ws/skillery/blob/develop/quality/README.md[`quality/README.md`].
 
+A project fetches `quality/` at the version tag in its `QUALITY_VERSION` and relies on that tag: a
+repository ruleset stops anyone from moving or deleting a `v*` tag of skillery. The fetch itself compares
+no checksum.
+
 == Add a Semgrep rule
 
 . Decide where it starts. A new rule starts in `quality/semgrep/report-only/`. A rule moves to
@@ -49,6 +53,11 @@ against Meaningfy's voice; never commit a style file. Vale is a writer's step wi
 dependency tables.
 . Add the `make` target in the template and a `skipif` test group in `+tests/test_quality.py+`. A
 test there fails when a version differs between these files.
+
+At a Semgrep update, regenerate `semgrep.lock`, the file that `make quality-tools` installs from. In
+`skills/project-setup/assets/templates/quality/`, run
+`+echo semgrep==<version> | uv pip compile - --universal --python-version 3.10 --generate-hashes --no-header --upgrade -o semgrep.lock+`,
+then `make bundles`.
 
 == How skillery tests the checks
 

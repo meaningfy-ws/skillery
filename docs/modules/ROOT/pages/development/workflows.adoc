@@ -142,11 +142,12 @@ top-level `activate.agents` lists it. The lead may delegate parts of the work
 `make validate` holds both rules; the _Lead_ column below is a summary kept by hand.
 
 *The phase contract.* Each phase of a default workflow also states what it loads, who proposes
-(`proponent`) and who attacks (`opponent`), the model tier and what triggers the next phase (`next`);
-each file states `decisions.escalate`, what waits for the owner. Five blocking checks of `make lint`
-(`+workflow_phase_contract+`, `+workflow_phase_roles+`, `+workflow_phase_model+`,
-`+workflow_decision_policy+`, `+workflow_refs_resolve+`) hold it in the default files; a repository's
-own file may omit it. Keys are listed in xref:development/mods.adoc#workflow-files[`mods.adoc`].
+(`proponent`) and who attacks (`opponent`), and what triggers the next phase (`next`); each file states
+`decisions.escalate`, what waits for the owner. Four blocking checks of `make lint`
+(`+workflow_phase_contract+`, `+workflow_phase_roles+`, `+workflow_decision_policy+`,
+`+workflow_refs_resolve+`) hold it in the default files; a repository's own file may omit it. A
+phase names no model: it is the one of its `proponent` role
+(xref:development/agent-roles.adoc[`agent-roles.adoc`]). Keys are listed in xref:development/mods.adoc#workflow-files[`mods.adoc`].
 
 *The opponent field.* In the release, documentation, devops, architecting and modelling files
 every phase names a real opponent: `+{human: developer}+`, or `+{role: cold-reader}+` where the

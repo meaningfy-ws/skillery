@@ -5,7 +5,7 @@ Subcommands: load, cite, check, lint, search, add, update, confirm, retire, renu
 stats, where.
 Two stores: the owner's vault (R- ids) and, in a git repository, its docs/rules/ folder (P- ids).
 Exit codes: 0 ok; 1 check found a violation or lint found an error; 2 usage error;
-3 environment (vault or Langfuse not found or unreachable); 4 write refused.
+3 environment (vault or Langfuse not found or unreachable, or a file not readable); 4 write refused.
 The model, the precedence and the note format are explained in ../references/rule-model.md.
 """
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import json
 import os
 import re
@@ -903,12 +904,21 @@ def _write_note(path: Path, meta: dict, text: str, old: Path | None) -> None:
             raise FileExistsError(meta["id"])
 
 
+def _refuse_line_breaks(metas: list[dict]) -> None:
+    """A note holds one line per value."""
+    for key, value in (item for meta in metas for item in meta.items()):
+        values = value if isinstance(value, list) else [value]
+        if any(b in str(v) for v in values for b in "\n\r"):
+            raise Refused(f"`{key}` holds a line break; nothing written")
+
+
 def _commit(
     root: Path, changes: list[tuple[Path, dict, str, Path | None]], dry_run: bool = False
 ) -> None:
     """Write (path, meta, body, old_path) changes unless they add a new lint
     error; print new warnings. A new file whose id another file already holds raises FileExistsError, so
     the caller can retry. Errors and warnings come from the combined lint of both stores (D-14)."""
+    _refuse_line_breaks([meta for _path, meta, _body, _old in changes])
     sub = (
         REPO_DIR if changes[0][0].is_relative_to(root / REPO_DIR) else RULES_DIR
     )  # the store written to
@@ -1352,6 +1362,14 @@ def _strings(obj):
             yield from _strings(v)
 
 
+def _observations(body) -> list[dict]:
+    """The observations of one response; ValueError when it is none."""
+    data = body.get("data") if isinstance(body, dict) else None
+    if not isinstance(data, list) or not all(isinstance(o, dict) for o in data):
+        raise ValueError("not a response of the observations API")
+    return data
+
+
 def _fetch(since: date, until: date) -> list[dict]:
     env = {
         k: os.environ.get(k)
@@ -1373,15 +1391,16 @@ def _fetch(since: date, until: date) -> list[dict]:
     }
     while True:
         query = urllib.parse.urlencode({**window, **({"cursor": cursor} if cursor else {})})
-        req = urllib.request.Request(
-            f"{base}/api/public/v2/observations?{query}", headers={"Authorization": f"Basic {auth}"}
-        )
         try:
+            req = urllib.request.Request(
+                f"{base}/api/public/v2/observations?{query}",
+                headers={"Authorization": f"Basic {auth}"},
+            )
             with urllib.request.urlopen(req, timeout=20) as resp:
                 body = json.load(resp)
-        except (urllib.error.URLError, OSError, ValueError) as e:
+            data += _observations(body)
+        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
             raise EnvError(f"Langfuse unreachable at {base}: {e}") from e
-        data += body.get("data", [])
         cursor = (body.get("meta") or {}).get("cursor")
         if not cursor:
             return data
@@ -1480,8 +1499,8 @@ def cmd_stats(args) -> int:
     since = today - timedelta(days=days)
     if args.from_file:
         try:
-            observations = json.loads(Path(args.from_file).read_text(encoding="utf-8")).get(
-                "data", []
+            observations = _observations(
+                json.loads(Path(args.from_file).read_text(encoding="utf-8"))
             )
         except (OSError, ValueError) as e:
             raise EnvError(f"cannot read {args.from_file}: {e}") from e
@@ -1662,7 +1681,7 @@ def main(argv: list[str] | None = None) -> int:
     except Usage as e:
         print(f"rules.py: error: {e}", file=sys.stderr)
         return 2
-    except EnvError as e:
+    except (EnvError, OSError, UnicodeDecodeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 3
     except Refused as e:

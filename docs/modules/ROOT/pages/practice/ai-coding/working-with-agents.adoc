@@ -109,7 +109,8 @@ How a merge is earned is the repository's *merge policy*, one line in `AGENTS.md
 the merge; CI is advisory, and the merge report says when it did not run or was not waited for.
 `merge-on: ci` opts out: the lead merges only when every CI run on the head commit succeeded. Under
 `merge-on: ci`, `ci-lanes: all` says CI runs every lane, so the lead runs no local full gates after
-the fix pass. Silence means `local-gates` and `partial`. The lead reads the line at the start of
+the fix pass; it is for a public repository only, because a private one runs no tests on CI
+(`project-setup`). Silence means `local-gates` and `partial`. The lead reads the line at the start of
 every stage and writes it in the PR body.
 
 Unattended, when nobody can answer, a question that is yours stops the stage before the merge and

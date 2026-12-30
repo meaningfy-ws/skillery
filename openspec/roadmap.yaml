@@ -138,6 +138,15 @@ initiatives:
       - id: archived-handover-check
         summary: "The hand-over check reads the note of an archived change on the pull request that archives it (issue 1134)."
         starts_after: []
+      - id: retire-vault-assistant
+        summary: "Skillery names the nine vault skills at the plugin `vaultsmith` and announces that the bundle `vault-assistant` leaves (issues 830, 831, 832); nothing is deleted."
+        starts_after: []
+      - id: concept-classification
+        summary: "A reliable classification of a model's classes under foundational frameworks, always with a best category and its doubt, and a run record kept in each project."
+        starts_after: []
+      - id: only-opus-and-sonnet
+        summary: "The role inventory alone states the models, Opus and Sonnet; everything else names the role."
+        starts_after: []
   - id: own-code-standard
     title: Skillery's own code to the house standard
     group: normal
@@ -186,6 +195,9 @@ initiatives:
       - id: head-to-tail-flow
         summary: "One measured walk from a story to a built product, then fixes for the breaks it records: what carries over at a promotion, and architecture records current after each change. Planned."
         starts_after: [prototype-first-workflow, low-code-realisation]
+      - id: one-config-file
+        summary: "A repository's skillery settings in one file, `skillery-conf.toml`, written only when a setting differs from its default; one reader, the old files still read, one command to move them."
+        starts_after: []
   - id: catalogue-features
     title: Features the catalogue will add
     group: deferred-epics
@@ -201,9 +213,6 @@ initiatives:
         starts_after: []
       - id: add-personal-assistants
         summary: "Personal assistants (UC-W2 to UC-W5): `life-coach`, `secretary`, `planner`, `companion`; needs the owner's routines and a runtime for scheduled and mobile use."
-        starts_after: []
-      - id: add-vault-local-config
-        summary: "Vault local config (UC-W1): colleagues' local variations over one shared spine; needs a colleague's vault variation."
         starts_after: []
       - id: add-visual-design
         summary: "Visual design (UC-W17): a `graphic-designer` agent for brand and visual design; needs the brand guide and design examples."
@@ -238,6 +247,7 @@ initiatives:
     notes:
       - "2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred. They, `reference-graph` and `invariant-trace` have no change folder."
       - "2026-12-23 (owner): `commercial-opponents` returns as its own row, with the eleven opponent placeholders moved out of `commercial-portfolio` (its OT-1 to OT-11, D-28), so that EPIC can be archived."
+      - "2026-12-29 (owner's direction of 2026-12-29, `retire-vault-assistant` DEC-7): `add-vault-local-config` and `vault-lifecycle-method` leave the roadmap; new vault work belongs to the plugin `vaultsmith`. The nine `vault-*` skills are frozen here, a fix that blocks a release excepted."
     epics:
       - id: commercial-opponents
         summary: "An opponent for each of eleven phases that still have none: sales `research`, `meet`, `offer`, `pipeline`; contract `intake`, `draft`, `align`, `review`, `negotiate`, `sign`, `harvest`. Not shaped."
@@ -249,10 +259,9 @@ initiatives:
         summary: Templates of 15 mixed skills move to copy scripts with copy tests (SK-10).
         starts_after: []
         appetite: LARGE
-      - id: vault-lifecycle-method
-        summary: A workflow for `vault-project`, `vault-resume`, `vault-capture`.
-        starts_after: []
-        appetite: MEDIUM
+      - id: remove-vault-assistant
+        summary: "The bundle `vault-assistant`, its nine skills, specs, probes and pages are removed (issue 688): a breaking change. Waits until the switch to vaultsmith works: a switch test on 2026-12-30 showed that it does not yet; not shaped. Starts from `evidence/removal-list.md` and `inputs/vaultsmith-facts.md` in `openspec/changes/archive/2026-12-29-retire-vault-assistant/`."
+        starts_after: [retire-vault-assistant]
       - id: invariant-trace
         summary: "A check that every invariant of a PLAN traces to a contract or a test (split from `contracts-in-code`, DEC-11); not shaped."
         starts_after: [contracts-in-code]

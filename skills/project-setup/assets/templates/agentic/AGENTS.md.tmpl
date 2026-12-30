@@ -49,6 +49,9 @@ skills land here. Method: **epic-planning**, **clarity-gate**, **spec-stewardshi
 - Run Python tooling through uv (`uv run pytest`, `uv run ruff`, …) or the `make` targets below.
 - Default branch is **`<<DEFAULT_BRANCH>>`** (the PR target). Branch off it; never commit to it
   directly.
+- **CI of a private repository:** no tests or other heavy jobs on GitHub Actions, only deployments
+  and a quick lint (hard rule); the full gates run locally on the head commit before a merge →
+  **project-setup**.
 
 <<NOT_SCRIPT>>
 ## `.claude/` is a regenerable index — the truth is the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec no `use-cases.csv` row names

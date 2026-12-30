@@ -1,0 +1,133 @@
+"""Run a selection of classes through the frameworks."""
+
+from collections.abc import Sequence
+from functools import partial
+
+from classifier.domain.framework import Framework
+from classifier.domain.results import ResultLine, TagLine
+from classifier.domain.types import (
+    ERROR,
+    NO_TREE,
+    Answer,
+    Answerer,
+    Ask,
+    ClassContext,
+    ClassifierError,
+    ClassRun,
+    FrameworkEntry,
+    TreeAnswer,
+    TreeAnswerer,
+    TreeCall,
+    UnknownClassError,
+    WalkResult,
+)
+from classifier.services.calls import Budget, Pool
+from classifier.services.tags import answer_tag_set
+from classifier.services.walk import walk
+
+
+class RepeatedClassError(ClassifierError):
+    """Two selected classes have the same name and module; raised before any call."""
+
+
+class BudgetedAnswerer:
+    """Counts the calls that reach the wrapped answerer, and stops at the cap."""
+
+    def __init__(self, inner: Answerer, budget: Budget) -> None:
+        self._inner = inner
+        self._budget = budget
+
+    def answer(self, ask: Ask, context: ClassContext) -> Answer:
+        self._budget.spend()
+        return self._inner.answer(ask, context)
+
+
+class BudgetedTreeAnswerer:
+    """The same for the modes `tree` and `question`."""
+
+    def __init__(self, inner: TreeAnswerer, budget: Budget) -> None:
+        self._inner = inner
+        self._budget = budget
+
+    def answer_tree(self, call: TreeCall, context: ClassContext) -> tuple[TreeAnswer, ...]:
+        self._budget.spend()
+        return self._inner.answer_tree(call, context)
+
+
+def run(
+    contexts: Sequence[ClassContext], frameworks: Sequence[Framework], answerer: Answerer
+) -> tuple[ClassRun, ...]:
+    """Classify each class; a fatal failure propagates."""
+    return tuple(_run_class(context, frameworks, answerer) for context in contexts)
+
+
+def ask_walks(
+    contexts: Sequence[ClassContext],
+    frameworks: Sequence[Framework],
+    answerer: Answerer,
+    pool: Pool,
+) -> None:
+    """Walk several classes at once, the questions of each one after another.
+
+    The answerer records the answers; the pool raises what ends the walks early.
+    """
+    pool.run(partial(_run_class, context, frameworks, answerer) for context in contexts)
+
+
+def result_lines(runs: Sequence[ClassRun]) -> list[ResultLine]:
+    """One result per class and framework: the leaf the walk reached, if any, and the tags."""
+    return [
+        ResultLine(
+            label=done.label,
+            module=done.module,
+            framework=entry.framework_id,
+            best=entry.result.category,
+            tags={
+                tag.tag_id: TagLine(tag.value, failed=tag.state == ERROR)
+                for tag_set in entry.tag_sets
+                for tag in tag_set.tags
+            },
+            failed=entry.result.outcome == ERROR,
+        )
+        for done in runs
+        for entry in done.entries
+    ]
+
+
+def select(contexts: Sequence[ClassContext], classes: Sequence[str]) -> list[ClassContext]:
+    """The named classes, in every module that has them; all if none is named."""
+    known = {context.label for context in contexts}
+    unknown = [name for name in classes if name not in known]
+    if unknown:
+        raise UnknownClassError(f"not defined in the model: {', '.join(unknown)}")
+    chosen = [context for context in contexts if not classes or context.label in classes]
+    seen = set()
+    for context in chosen:  # class and module name a result
+        if (context.label, context.module) in seen:
+            raise RepeatedClassError(
+                f"class '{context.label}': several files named '{context.module}' define it; "
+                "rename a file, or give one of them"
+            )
+        seen.add((context.label, context.module))
+    return chosen
+
+
+def _run_class(
+    context: ClassContext, frameworks: Sequence[Framework], answerer: Answerer
+) -> ClassRun:
+    entries = tuple(_run_framework(context, framework, answerer) for framework in frameworks)
+    return ClassRun(context.label, context.module, entries)
+
+
+def _run_framework(
+    context: ClassContext, framework: Framework, answerer: Answerer
+) -> FrameworkEntry:
+    has_tree = bool(framework.questions)
+    return FrameworkEntry(
+        framework_id=framework.id,
+        version=framework.version,
+        result=walk(framework, context, answerer) if has_tree else WalkResult(NO_TREE, None, ()),
+        tag_sets=tuple(
+            answer_tag_set(framework, tags, context, answerer) for tags in framework.tag_sets
+        ),
+    )

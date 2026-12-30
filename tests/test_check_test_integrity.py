@@ -13,6 +13,9 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from tests.test_skillery_conf import NEW as CONF
+from tests.test_skillery_conf import OLD_PROFILE, OLD_STYLE, STATES, STYLES
+
 SCRIPT = (
     Path(__file__).resolve().parent.parent
     / "skills/project-setup/assets/templates/quality/check_test_integrity.py"
@@ -1251,11 +1254,16 @@ def test_reason_only_edit_is_clean(tmp_path):
 
 
 def test_deleted_profile_is_a_finding(tmp_path):
-    profile_repo(tmp_path, profile("standard"))
-    commit(tmp_path, "gone", remove=["quality-profile.toml"])
-    assert run(tmp_path, "develop")[1] == [
-        f"quality-profile.toml:1: level lowered: profile deleted: {NO}"
-    ]
+    make_repo(tmp_path, {**TIERED, OLD_PROFILE: profile("critical")})
+    commit(tmp_path, "gone", remove=[OLD_PROFILE])
+    assert run(tmp_path, "develop") == (
+        1,
+        [
+            f"{OLD_PROFILE}:1: level lowered: r1 enforced -> advisory: {NO}",
+            f"{OLD_PROFILE}:1: level lowered: r2 enforced -> off: {NO}",
+        ],
+        "",
+    )
 
 
 def test_added_profile_is_clean(tmp_path):
@@ -1329,6 +1337,236 @@ def test_profile_finding_iff_a_level_falls(rows, old, new):
     expected = any(RANK[level(new, i)] < RANK[level(old, i)] for i in range(len(rows)))
     found = load().findings("quality-profile.toml", text(old), text(new), registry)
     assert bool(found) == expected
+
+
+# --- one-config-file 1.8: the settings of both sides (D-6) ----------------------------------------
+
+STYLES_PATH = "scripts/quality/development-styles.tsv"
+TIERED = {
+    REGISTRY_PATH: "r1\tmake\tt\toff\tadvisory\tenforced\tc\nr2\tmake\tt\toff\toff\tenforced\tc\n",
+    STYLES_PATH: STYLES,
+}
+LOW_CODE = 'style = "low-code"\n[[gate]]\noutcome = "setup"\nto = "low-code"\n'
+ENGINEERED = LOW_CODE.replace("low-code", "engineered")
+R1_OFF = profile("standard", ("r1", "off"))
+TO_SCRIPT = f"1: level lowered: r1 advisory -> off: {NO}"
+
+
+@pytest.mark.parametrize(
+    ("texts", "tier"),
+    [(texts, tier) for texts, _style, tier, error in STATES.values() if not error],
+    ids=[name for name, row in STATES.items() if not row[3]],
+)
+def test_the_guards_copy_reads_each_state_as_the_reader(texts, tier):
+    assert load().settings_of(*texts, STYLES) == (tier, [])
+
+
+THE_MOVE = None  # the branch runs `skillery_conf.py move`, which writes and deletes by itself
+# (files at the base, files the branch writes, files it deletes, the finding lines)
+SETTINGS_CASES = {
+    "new-file-added": ({}, {CONF: 'tier = "script"\n'}, [], [f"{CONF}:{TO_SCRIPT}"]),
+    "new-file-with-a-lighter-style": ({}, {CONF: LOW_CODE}, [], [f"{CONF}:{TO_SCRIPT}"]),
+    "new-file-edited": (
+        {CONF: 'tier = "standard"\n'},
+        {CONF: LOW_CODE},
+        [],
+        [f"{CONF}:{TO_SCRIPT}"],
+    ),
+    "new-file-raised": ({CONF: LOW_CODE}, {CONF: 'tier = "critical"\n'}, [], []),
+    "new-file-deleted": (
+        {CONF: 'tier = "critical"\n'},
+        {},
+        [CONF],
+        [
+            f"{CONF}:1: level lowered: r1 enforced -> advisory: {NO}",
+            f"{CONF}:1: level lowered: r2 enforced -> off: {NO}",
+        ],
+    ),
+    "old-profile-added": (
+        {},
+        {OLD_PROFILE: 'tier = "script"\n'},
+        [],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+    "old-profile-loses-its-default-tier": (
+        {OLD_PROFILE: 'archetype = "product"\ntier = "standard"\n'},
+        {OLD_PROFILE: 'archetype = "product"\n'},
+        [],
+        [],
+    ),
+    "old-profile-loses-a-critical-tier": (
+        {OLD_PROFILE: 'archetype = "product"\ntier = "critical"\n'},
+        {OLD_PROFILE: 'archetype = "product"\n'},
+        [],
+        [
+            f"{OLD_PROFILE}:1: level lowered: r1 enforced -> advisory: {NO}",
+            f"{OLD_PROFILE}:1: level lowered: r2 enforced -> off: {NO}",
+        ],
+    ),
+    "old-profile-gains-a-lower-tier": (
+        {OLD_PROFILE: 'archetype = "product"\n'},
+        {OLD_PROFILE: 'tier = "script"\n'},
+        [],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+    "old-profile-with-no-tier-gains-an-override": (
+        {OLD_PROFILE: 'archetype = "product"\n'},
+        {OLD_PROFILE: '# no tier\n[[override]]\ncheck = "r1"\nlevel = "off"\n'},
+        [],
+        [f"{OLD_PROFILE}:2: level lowered: r1 advisory -> off: {NO}"],
+    ),
+    "old-profile-deleted-beside-a-lighter-style": (
+        {OLD_STYLE: LOW_CODE, OLD_PROFILE: profile("standard")},
+        {},
+        [OLD_PROFILE],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+    "move": (
+        {OLD_STYLE: LOW_CODE, OLD_PROFILE: R1_OFF},
+        THE_MOVE,
+        [],
+        [],
+    ),
+    "move-of-a-default-repository": (
+        {OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")},
+        THE_MOVE,
+        [],
+        [],
+    ),
+    "move-that-lowers-is-reported-once": (
+        {OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")},
+        {CONF: 'tier = "script"\n'},
+        [OLD_STYLE, OLD_PROFILE],
+        [f"{CONF}:{TO_SCRIPT}"],
+    ),
+    "back-to-the-old-file-is-reported-once": (
+        {CONF: 'tier = "standard"\n'},
+        {OLD_PROFILE: 'tier = "script"\n'},
+        [CONF],
+        [f"{CONF}:{TO_SCRIPT}"],
+    ),
+    "both-at-the-base": (
+        {CONF: 'tier = "standard"\n', OLD_PROFILE: 'tier = "critical"\n'},
+        {CONF: "# the default\n"},
+        [OLD_PROFILE],
+        [],
+    ),
+    "old-style-added": ({}, {OLD_STYLE: LOW_CODE}, [], [f"{OLD_STYLE}:{TO_SCRIPT}"]),
+    "old-style-edited": (
+        {OLD_STYLE: ENGINEERED},
+        {OLD_STYLE: LOW_CODE},
+        [],
+        [f"{OLD_STYLE}:{TO_SCRIPT}"],
+    ),
+    "old-style-edited-beside-a-written-tier": (
+        {OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")},
+        {OLD_STYLE: LOW_CODE},
+        [],
+        [],
+    ),
+    "both-old-files-edited-is-reported-once": (
+        {OLD_STYLE: ENGINEERED, OLD_PROFILE: 'tier = "standard"\n'},
+        {OLD_STYLE: LOW_CODE, OLD_PROFILE: 'tier = "script"\n'},
+        [],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+    "a-new-file-git-ignores-hides-nothing": (
+        {OLD_PROFILE: profile("standard"), ".gitignore": f"{CONF}\n"},
+        {CONF: 'tier = "script"\n'},
+        [OLD_PROFILE],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    ("base", "edits", "remove", "lines"), SETTINGS_CASES.values(), ids=SETTINGS_CASES
+)
+def test_settings_of_both_sides_are_compared(tmp_path, base, edits, remove, lines):
+    make_repo(tmp_path, {**TIERED, **base})
+    if edits is THE_MOVE:
+        reader = SCRIPT.with_name("skillery_conf.py")
+        subprocess.run([sys.executable, str(reader), "move", str(tmp_path)], check=True)
+        assert not (tmp_path / OLD_PROFILE).exists()
+    commit(tmp_path, "edit", edits, remove)
+    assert run(tmp_path, "develop") == (1 if lines else 0, lines, "")
+
+
+def test_an_old_profile_that_loses_its_tier_beside_a_lighter_style_is_a_finding(tmp_path):
+    make_repo(tmp_path, {**TIERED, OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")})
+    commit(tmp_path, "no tier", {OLD_STYLE: LOW_CODE, OLD_PROFILE: 'archetype = "product"\n'})
+    assert run(tmp_path, "develop") == (1, [f"{OLD_PROFILE}:{TO_SCRIPT}"], "")
+
+
+def test_an_old_profile_that_loses_its_tier_as_the_registry_arrives_is_a_finding(tmp_path):
+    make_repo(tmp_path, {STYLES_PATH: STYLES, OLD_PROFILE: profile("critical")})
+    edits = {REGISTRY_PATH: TIERED[REGISTRY_PATH], OLD_PROFILE: 'archetype = "product"\n'}
+    commit(tmp_path, "no tier", edits)
+    code, out, _err = run(tmp_path, "develop")
+    assert code == 1
+    assert f"{OLD_PROFILE}:1: level lowered: r1 enforced -> advisory: {NO}" in out
+
+
+def test_a_first_scaffold_lowers_nothing(tmp_path):
+    make_repo(tmp_path)
+    commit(tmp_path, "scaffold", {**TIERED, CONF: LOW_CODE})
+    out = run(tmp_path, "develop")[1]
+    assert [line for line in out if "level lowered" in line or CONF in line] == []
+
+
+def test_an_override_of_the_new_file_is_found_at_its_header_and_lifted_by_its_decision(tmp_path):
+    make_repo(tmp_path, {**TIERED, CONF: 'tier = "critical"\n'})
+    text = profile("critical", ("r2", "off"), ("r1", "off", "DEC-4"))
+    commit(tmp_path, "override", {CONF: text})
+    assert run(tmp_path, "develop") == (
+        1,
+        [
+            f"{CONF}:3: level lowered: r2 enforced -> off: {NO}",
+            f"{CONF}:7: level lowered: r1 enforced -> off: lifted by DEC-4",
+        ],
+        "",
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("tier = = \n", f"{CONF}: cannot parse\n"),
+        ('tier = "gold"\n', f"{CONF}: cannot parse\n"),
+        ('style = "waterfall"\n', f"{CONF}: cannot parse\n"),
+        ('tier = "standard"\noverride = 3\n', f"{CONF}: cannot parse\n"),
+    ],
+    ids=["malformed", "unknown-tier", "unknown-style", "odd-override"],
+)
+def test_a_new_file_that_cannot_be_compared_exits_2(tmp_path, text, message):
+    make_repo(tmp_path, TIERED)
+    commit(tmp_path, "odd", {CONF: text})
+    assert run(tmp_path, "develop") == (2, [], message)
+
+
+def test_no_tier_and_no_style_table_exits_2(tmp_path):
+    make_repo(tmp_path, {REGISTRY_PATH: TIERED[REGISTRY_PATH], OLD_PROFILE: profile("standard")})
+    commit(tmp_path, "gone", remove=[OLD_PROFILE])
+    code, out, err = run(tmp_path, "develop")
+    assert (code, out) == (2, [])
+    assert STYLES_PATH in err
+    assert "re-run the scaffold with --skip-existing" in err
+
+
+@pytest.mark.parametrize("name", [CONF, OLD_PROFILE])
+def test_a_settings_file_replaced_by_a_link_exits_2(tmp_path, name):
+    """The link's target could change later on a path no rule watches."""
+    text = 'tier = "critical"\n'
+    make_repo(tmp_path, {**TIERED, name: text, "other.toml": text})
+    (tmp_path / name).unlink()
+    (tmp_path / name).symlink_to("other.toml")
+    assert run(tmp_path, "develop") == (2, [], f"{name}: cannot parse\n")
+
+
+def test_settings_deleted_with_their_registry_leave_the_registrys_finding(tmp_path):
+    make_repo(tmp_path, {**TIERED, CONF: 'tier = "critical"\n'})
+    commit(tmp_path, "no tiers any more", remove=[CONF, REGISTRY_PATH])
+    assert run(tmp_path, "develop")[:2] == (1, [f"{REGISTRY_PATH}:1: gate config changed: {NO}"])
 
 
 # --- the bypasses of issue 757 --------------------------------------------------------------------
@@ -1927,6 +2165,42 @@ def test_settings_a_change_the_branch_only_deleted_a_file_of_lifts(tmp_path):
     )
     commit(tmp_path, "edit", {"ruff.toml": "a = 2\n"}, remove=[tasks])
     assert run(tmp_path, "--settings", "develop") == SETTINGS_LIFTED
+
+
+@pytest.mark.parametrize(
+    ("link", "target"), [("mine", "other"), ("archive/2026-01-01-mine", "../other")]
+)
+def test_a_linked_change_folder_does_not_lift(tmp_path, link, target):
+    """#1076: a link to an untouched change makes none of its lines the branch's own."""
+    settings_repo(tmp_path, {OTHER_DESIGN: "D-2 edits ruff.toml\n"})
+    path = tmp_path / "openspec/changes" / link
+    path.parent.mkdir(exist_ok=True)
+    path.symlink_to(target)
+    commit(tmp_path, "link")
+    assert run(tmp_path, "--settings", "develop") == SETTINGS_UNLIFTED
+
+
+@pytest.mark.parametrize("change", ["mine", "archive/2026-01-01-mine"])
+def test_a_folder_named_design_md_gives_no_line(tmp_path, change):
+    """#1076, #1119: it ended the guard with a traceback and exit 1."""
+    settings_repo(tmp_path, edit={f"openspec/changes/{change}/design.md/x": "D-2 ruff.toml\n"})
+    assert run(tmp_path, "develop") == SETTINGS_UNLIFTED
+
+
+def test_untracked_files_are_found_from_a_subfolder(tmp_path):
+    """#1076: git lists the untracked files of the current folder only, by paths relative to it."""
+    make_repo(tmp_path, {"sub/x.txt": "x\n"})
+    for name in ("conftest.py", "sub/conftest.py"):
+        (tmp_path / name).write_text("x = 1\n", encoding="utf-8")
+    found = [f"{name}:1: gate config changed: {NO}" for name in ("conftest.py", "sub/conftest.py")]
+    assert run(tmp_path / "sub", "develop") == (1, found, "")
+
+
+def test_a_hidden_ruff_settings_file_is_a_finding(tmp_path):
+    """#1076: Ruff reads `.ruff.toml` before `ruff.toml`."""
+    make_repo(tmp_path, {"ruff.toml": "a = 1\n"})
+    commit(tmp_path, "add", {".ruff.toml": "a = 2\n"})
+    assert run(tmp_path, "develop") == (1, [f".ruff.toml:1: gate config changed: {NO}"], "")
 
 
 def test_settings_a_line_in_an_untracked_design_lifts(tmp_path):

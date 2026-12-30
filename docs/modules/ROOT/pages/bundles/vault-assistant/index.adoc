@@ -2,11 +2,20 @@
 
 // GENERATED:bundle:summary
 
-The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory.
+The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated, but keep using it: the plugin vaultsmith, whose repository is private, is to replace it and cannot do so yet; this bundle leaves skillery in a major version, once the switch works.
 
 All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:bundles/glossary.adoc[glossary].
 
 // /GENERATED
+
+== Deprecated, but keep using it for now
+
+* Keep using `vault-assistant` and do not switch yet. The plugin `vaultsmith`, whose repository is private, is to replace the nine skills, but it cannot do so yet.
+* The plugin alone does not work. It also needs its `vault` command and a source of note kinds.
+* The bundle leaves skillery in a major version, once the switch works. The notes of that version will give the steps, and say how to keep the nine skills if you have no access to `vaultsmith`.
+* If you have both the bundle and the plugin installed, each shared skill is listed twice: uninstall the plugin (`+claude plugin uninstall vaultsmith@vaultsmith+`).
+
+Until the removal, the nine skills are not changed here, except for a fix that blocks a release.
 
 == What it is for
 
@@ -39,12 +48,24 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 === External dependencies
 
+==== Required
+
 |===
 | Dependency | What it is | Install
 
 | *obsidian-skills*
 | `obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, https://github.com/kepano/obsidian-skills[kepano/obsidian-skills]
 | `/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`
+|===
+
+==== Optional
+
+|===
+| Dependency | What it is | Install
+
+| *vaultsmith* (optional)
+| the later home of the nine `+vault-*+` skills, which cannot replace them yet; its repository is private; besides the plugin it needs its `vault` command and a source of note kinds
+| not yet: keep the bundle `vault-assistant`
 |===
 
 === External skills of the bundles it needs

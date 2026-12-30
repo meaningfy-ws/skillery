@@ -30,7 +30,7 @@ Confirm the checkout is healthy before changing anything:
 make check-all      # lint, type-check, architecture, tests
 ----
 
-A green run means your environment matches CI.
+A green run means your environment is ready.
 
 == Step 3 — Run the application
 

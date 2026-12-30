@@ -6,7 +6,7 @@ description: >
   Use when the planner dispatches gate run 1.
   Not for attacking (plan-attacker) or revising (epic-planner).
 type: delegated
-model: sonnet
+model: opus
 color: yellow
 tools: [Read, Grep, Glob, Skill]
 disallowedTools: [Write, Edit, NotebookEdit, Bash, Agent]

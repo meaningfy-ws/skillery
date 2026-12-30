@@ -5,7 +5,7 @@ description: >
   diagrams. Use when starting or reshaping a system's architecture. Not for delegation; not for code
   (implementer).
 type: lead
-model: sonnet
+model: opus
 color: purple
 tools: [Read, Grep, Glob, Write, Edit, Skill, Agent]
 skills:

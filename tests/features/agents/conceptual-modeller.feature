@@ -7,7 +7,7 @@ Feature: conceptual-modeller builds and evolves a domain's conceptual model with
   asks before deciding, then writes the conceptual model the use case names.
 
   Background:
-    Given the conceptual-modeller agent is installed with skills `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `live-conversation`
+    Given the conceptual-modeller agent is installed with skills `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `concept-classification`, `live-conversation`
     And the user starts a session to model a domain
 
   Scenario Outline: The model is built step by step with the user's agreement
@@ -63,3 +63,11 @@ Feature: conceptual-modeller builds and evolves a domain's conceptual model with
     When the conceptual-modeller proposes its first model
     Then it shows a draft table of the concepts, not a prose description
     And it asks what is wrong or missing in that table
+
+  # concept-classification DEC-1.
+  @manual
+  Scenario: The modeller offers to classify the classes when it validates the model
+    Given a LinkML model where it matters what kind of thing each class is
+    When the review reaches the validation of the model
+    Then the conceptual-modeller offers to classify the classes and names `concept-classification`
+    And it asks the user before any run that calls a model

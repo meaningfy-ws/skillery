@@ -24,6 +24,8 @@ import argparse
 import ast
 import contextlib
 import io
+import json
+import os
 import re
 import subprocess
 import sys
@@ -309,7 +311,7 @@ cases = st.builds(
     peek=st.booleans(),
     red=st.sampled_from([False] * 9 + [True]),
     words=st.tuples(
-        st.sampled_from(["develop", "main", "-x", "a b"]),
+        st.sampled_from(["develop", "main", "x-", "a b"]),  # one that starts with `-` is refused
         st.sampled_from([None, "", "python -m x", "-x"]),
         st.sampled_from(["/claims/claim.py", "-c", ""]),
     ),
@@ -770,37 +772,26 @@ def test_an_id_read_from_a_pull_request_body_holds_lower_case_letters_digits_and
 
 
 @posix_only
-def test_a_base_that_is_an_option_of_git_fetch_runs_its_command_present_behaviour(world):
-    """Found T-1, the same at the base: `--base=--upload-pack=<command>` reaches `git fetch` as an
-    option, and git starts the command; the value is the operator's own argument."""
+def test_a_base_that_is_an_option_of_git_fetch_is_refused_and_runs_nothing(world):
+    """`git fetch` would read `--base=--upload-pack=<command>` as its option and start the command."""
     world.base(["a"], epic_files("a"))
     mark = world.tmp / "ran"
     code, out, err = start(world, *flags(world), "--peek", f"--base=--upload-pack=touch {mark};")
     assert (code, out) == (2, "")
-    assert err.startswith("lead-precheck: git fetch -q failed (128): ")
-    assert err.count("\n") == 1
-    assert mark.exists()
+    assert err.endswith("error: --base must be a branch name, not an option\n")
+    assert not mark.exists()
 
 
 @posix_only
-@pytest.mark.parametrize(
-    "char,printed",
-    [
-        ("\x0c", (0, "a 1 1.1 ready\n", "")),
-        ("\u2028", (0, "a 1 1.1 ready\n", "")),
-        ('\u00e9 "', (1, "", "a live: dirty\n")),
-    ],
-)
-def test_a_dirty_worktree_is_not_seen_where_its_path_splits_a_line_present_behaviour(
-    world, char, printed
-):
-    """Found T-2, the same at the base: the worktree list is cut with `splitlines`, which also cuts
-    at a form feed or a line separator, so such a worktree reads as pruned and its EPIC as free."""
+@pytest.mark.parametrize("char", ["\x0c", "\u2028", '\u00e9 "'])
+def test_a_dirty_worktree_is_seen_where_splitlines_would_cut_its_path(world, char):
+    """`splitlines` would also cut the worktree list at a form feed or a line separator, and read
+    such a worktree as pruned and its EPIC as free. A line feed or a carriage return still cuts it."""
     world.base(["a"], epic_files("a"))
     path = world.tmp / f"w{char}t"
     git(world.repo, "worktree", "add", "-q", "-b", "feature/a", str(path), "develop")
     (path / "scratch.txt").write_text("x", encoding="utf-8")
-    assert start(world, *flags(world), "--peek") == printed
+    assert start(world, *flags(world), "--peek") == (1, "", "a live: dirty\n")
 
 
 def test_an_item_of_the_roadmap_command_is_printed_and_logged_raw_present_behaviour(world):
@@ -835,7 +826,7 @@ def test_the_last_line_of_a_failed_tool_is_printed_raw_on_one_line_present_behav
 
 @posix_only
 def test_a_claim_the_script_cannot_read_frees_nothing(world):
-    """Probe of D-55: a claim without read access is live; one that is no UTF-8 ends the run."""
+    """Probe of D-55: a claim without read access is live, and so is one that is no UTF-8."""
     world.base(["a"], epic_files("a"))
     claim = Path(git(world.worktree("a"), "rev-parse", "--absolute-git-dir")) / "claim"
     claim.write_text("{}", encoding="utf-8")
@@ -845,11 +836,18 @@ def test_a_claim_the_script_cannot_read_frees_nothing(world):
     finally:
         claim.chmod(0o600)
     claim.write_bytes(b"\xff\xfe{")
-    code, out, err = start(world, *flags(world))
-    assert (code, out, err.count("\n")) == (2, "", 1)
-    assert err.startswith("lead-precheck: ")
-    assert "UnicodeDecodeError" in err
+    assert start(world, *flags(world)) == (1, "", "a live: claim\n")
     assert not world.log.exists()
+
+
+@posix_only
+def test_a_claim_with_a_pid_too_large_for_the_system_is_a_dead_one(world):
+    """#1119: it ended the run for every EPIC with an `OverflowError`."""
+    world.base(["a"], epic_files("a"))
+    claim = Path(git(world.worktree("a"), "rev-parse", "--absolute-git-dir")) / "claim"
+    huge = {"kind": "stage", "holder": "x", "pid": 2**70, "host": os.uname().nodename, "time": 0}
+    claim.write_text(json.dumps(huge), encoding="utf-8")
+    assert start(world, *flags(world), "--peek") == (0, "a 1 1.1 ready\n", "")
 
 
 def test_the_holder_of_a_claim_reaches_no_line(world):

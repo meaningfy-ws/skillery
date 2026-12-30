@@ -127,8 +127,11 @@ the mutations, the rule approval card, and recording corrections with `override`
 **Delegates:** the rule model, the note format, precedence and every write → `rulebook`; the weekly
 review of candidates and usage → `rule-steward`.
 
-**Related:** `rulebook`, `rule-steward`, and, when the vault-assistant bundle is installed,
-`vault-capture` (filing the session's facts into a project) and `vault-conventions` (staging and the
-inbox).
+**Related:** `rulebook`, `rule-steward`, `vault-capture` (filing the session's facts into a project)
+and `vault-conventions`.
+
+If `vault-capture` is not among your available skills, it is not installed: it ships in the bundle
+`vault-assistant`. Offer its install (`/plugin install vault-assistant@meaningfy-skillery`); if the
+person declines, go on without it and say what is lost: filing the session's facts into a project.
 
 Answers `VAL, RSK` in `test-strategy`'s matrix (`references/cross-cutting.md`).

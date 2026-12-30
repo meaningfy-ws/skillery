@@ -5,7 +5,7 @@ description: >
   consent by card. Use when a session opens in the stacks repository. Not for delegation, the unattended watch (ops-watch)
   or a read-only review (infra-reviewer).
 type: lead
-model: sonnet
+model: opus
 color: orange
 tools: [Read, Grep, Glob, Edit, Write, Bash, Skill, Agent]
 skills:

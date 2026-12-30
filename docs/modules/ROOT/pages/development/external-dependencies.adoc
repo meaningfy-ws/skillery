@@ -6,8 +6,9 @@ xref:environment/setup.adoc[`setup.adoc`] already gets the correct command; come
 what a dependency is, or to add a new dependency's row.
 
 First-party artifacts (`skills/`, `agents/`, every bundle) ship from this repository, so they are
-_not_ in this register. This page covers the *external boundary*: third-party plugins,
-skill-packs and MCP servers the catalogue references but cannot generate (DEC-11).
+_not_ in this register. This page covers the *external boundary*: plugins, skill-packs, MCP
+servers, tools, libraries and services from outside this repository, third-party or Meaningfy's own,
+which the catalogue references but cannot generate (DEC-11).
 
 The two dependency tables below are generated from link:https://github.com/meaningfy-ws/skillery/blob/develop/dependencies.yaml[`dependencies.yaml`]:
 to add or change a row, edit its entry there and run `make skill-inventory`.
@@ -43,6 +44,10 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 | every `+vault-*+` skill (mandatory for `vault-assistant`)
 | `/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`
 
+| *vaultsmith* (the later home of the nine `+vault-*+` skills, which cannot replace them yet; its repository is private; besides the plugin it needs its `vault` command and a source of note kinds)
+| nothing yet; it is to replace the bundle `vault-assistant`
+| not yet: keep the bundle `vault-assistant`
+
 | *code-review* (read-only PR-review _runner_)
 | optional pair for `meaningfy-code-review`
 | `/plugin install code-review@claude-plugins-official`
@@ -55,8 +60,8 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 | formal-reasoning (`+scripts/run_rules.py+`, `+scripts/check_env.py+`)
 | a system package per OS, as xref:bundles/meaningfy-architecture/index.adoc#reasoning-engines-for-formal-reasoning-optional[the architecture bundle page] says
 
-| *Langfuse* (session traces, read by `rule-steward` for rule usage)
-| rule-steward (`rules.py stats`)
+| *Langfuse* (session traces, read by `rule-steward` for rule usage; scored runs, sent by `concept-classification` when asked)
+| rule-steward (`rules.py stats`), concept-classification (`scripts/classify.py upload`)
 | set `+LANGFUSE_BASE_URL+`, `+LANGFUSE_PUBLIC_KEY+` and `+LANGFUSE_SECRET_KEY+` on the machine (see `docs/modules/ROOT/pages/environment/setup.adoc`)
 
 | *Langfuse Claude Code plugin* (records every tool call and turn of a Claude Code session in Langfuse)
@@ -114,6 +119,26 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 | *wondel-ai-skills/meaningfy-core* (technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides)
 | skill-orchestration; technical-writing points there (from stage 3)
 | `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes+`
+
+| *uv* (runs the classification script and fetches the libraries its inline metadata lists)
+| concept-classification (`scripts/classify.py`)
+| the OS package or the installer of docs.astral.sh/uv
+
+| *Claude Code CLI* (the `claude` command, through which a model answers the classification questions on a subscription)
+| concept-classification (`+scripts/classify.py run --answerer claude+`)
+| none to add; it is the CLI this catalogue is installed in
+
+| *PyYAML* (reads the YAML files of the classification script)
+| concept-classification (`scripts/classify.py`)
+| none to install; `uv run` fetches it from the script's inline metadata
+
+| *pydantic* (the data models of the classification script)
+| concept-classification (`scripts/classify.py`)
+| none to install; `uv run` fetches it from the script's inline metadata
+
+| *linkml-runtime* (reads the LinkML schema files the classification script is given)
+| concept-classification (`scripts/classify.py`)
+| none to install; `uv run` fetches it from the script's inline metadata
 
 | *skills-cli* (the open Agent Skills CLI that installs the external skill sources)
 | the install commands of every entry with a bundle (setup docs)

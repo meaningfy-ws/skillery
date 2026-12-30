@@ -23,11 +23,23 @@ Feature: A repository takes one development style and leaves it only through a g
     When a critical repository is scaffolded with --style low-code and no decision id
     Then the scaffold exits 2 and writes nothing
 
-  # Proved by: tests/test_project_setup_templates.py::test_existing_record_not_overwritten
+  # Proved by: tests/test_project_setup_templates.py::test_rerun_keeps_the_settings_file
   Scenario: A re-run does not rewrite the record
     Given a repository recorded as prototype-first
     When the scaffold runs again with --force
     Then the record is unchanged
+
+  # Proved by: tests/test_check_style.py::test_misnamed_settings_file
+  Scenario: A misnamed settings file
+    Given a low-code repository's file is named skillery_conf.toml and AGENTS.md names low-code
+    When the style check runs
+    Then it exits 1 with one line saying that AGENTS.md names low-code and the record holds engineered
+
+  # Proved by: tests/test_check_style.py::test_promoted_repository_keeps_its_entries
+  Scenario: A promoted repository keeps its entries
+    Given the settings hold a setup and a promote entry and no style line
+    When the style check runs
+    Then it exits 0 and the style reads engineered
 
   # Proved by: tests/test_check_style.py::test_style_edited_without_entry
   Scenario: A style edited without a decision
@@ -78,6 +90,25 @@ Feature: A repository takes one development style and leaves it only through a g
     Given a repository whose style lists a planned phase
     When the work reaches that phase
     Then the agent says no skill owns it and improvises no method
+
+  @manual
+  # Run: in a low-code repository load the skill, then send the request.
+  Scenario Outline: The EPIC method does not run in a low-code repository
+    Given a low-code repository whose AGENTS.md records no decision to keep the EPIC method
+    When a session that loaded <skill> is asked to <request>
+    Then it says the method does not apply, names platform-realisation and starts no EPIC or stage
+
+    Examples:
+      | skill         | request                                  |
+      | epic-planning | plan a French and English user interface |
+      | epic-delivery | run a gated EPIC for a button on a page  |
+
+  @manual
+  # Run: in a low-code repository whose last gate entry is a harden for stored data, ask for a new page label.
+  Scenario: A change outside the hardened parts
+    Given a low-code repository hardened for stored data
+    When a label on a page changes
+    Then the change goes through the change cycle and the end-to-end checks, without the added checks
 
   @manual
   # Run: evidence/cases.md, on 5.1.0 and on the branch.

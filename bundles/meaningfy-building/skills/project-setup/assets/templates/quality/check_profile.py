@@ -3,11 +3,13 @@
 
     python3 scripts/quality/check_profile.py [root]
 
-Reads quality-profile.toml, scripts/quality/assurance-tiers.tsv and the Makefile under `root`
-(default: the current folder). Fails when a check enforced at its effective level (the override's
-level, else the tier's) is a `make` row whose target is not in CHECKS, when check-all does not run
-CHECKS, when a key of scripts/quality/assurance-limits.tsv is below its floor for an enforced id,
-or when an override lowers a level without a decision id. Raising a level never fails.
+Reads the settings (through skillery_conf.py, beside this file), the Makefile, AGENTS.md and
+scripts/quality/assurance-tiers.tsv under `root` (default: the current folder). Fails when a check
+enforced at its effective level (the override's level, else the tier's) is a `make` row whose target
+is not in CHECKS, when check-all does not run CHECKS, when a key of
+scripts/quality/assurance-limits.tsv is below its floor for an enforced id, when an override lowers
+a level without a decision id, or when AGENTS.md names another tier than the settings give, or none
+while the tier is not the style's default. Raising a level never fails.
 Prints `file:line: id: reason` per finding, sorted. Exit codes: 0 clean, 1 a finding, 2 cannot read.
 """
 
@@ -15,10 +17,12 @@ import re
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # a check leaves no __pycache__ in the repository
+sys.path.insert(0, str(Path(__file__).parent))
 try:
-    import tomllib
+    import skillery_conf
 except ImportError:
-    print("needs Python 3.11", file=sys.stderr)
+    print("needs skillery_conf.py beside it", file=sys.stderr)
     sys.exit(2)
 
 RANK = {"off": 0, "advisory": 1, "enforced": 2}
@@ -26,12 +30,12 @@ TIER_COLUMN = {"script": 3, "standard": 4, "critical": 5}
 ASSIGN = re.compile(r"^CHECKS\s*(?::=|\+=|=)(.*)$")
 REGISTRY_FIELDS = 7
 LIMIT_FIELDS = 5
-OVERRIDE_HEADER = "[[override]]"
 REFERENCE = "$("
 CHECKS_REFERENCE = "$(CHECKS)"
 ENFORCED = "enforced"
 MAKE = "make"
 NO_SECTION = "-"
+AGENTS_LINE = re.compile(r"\s*-\s*\*\*Assurance tier:\*\*\s*`?([\w-]+)")
 
 
 class UnreadableError(Exception):
@@ -63,19 +67,6 @@ def registry(path):
                 )
             rows[fields[0]] = fields
     return rows
-
-
-def profile(path):
-    lines = read_lines(path)
-    try:
-        data = tomllib.loads("\n".join(lines))
-    except tomllib.TOMLDecodeError as error:
-        raise UnreadableError(f"{path}:1: profile: malformed ({error})") from error
-    overrides = data.get("override", [])
-    if not isinstance(overrides, list) or not all(isinstance(item, dict) for item in overrides):
-        raise UnreadableError(f"{path}:1: profile: override must be a list of [[override]] tables")
-    headers = [n for n, line in enumerate(lines, start=1) if line.strip() == OVERRIDE_HEADER]
-    return data, headers
 
 
 def checks_of(path):
@@ -164,23 +155,41 @@ def limit_findings(root, rows, levels):
     return found
 
 
+def agents_findings(text, tier, answer, styles):
+    """The tier AGENTS.md names against the one the settings give; `text` is None without the file."""
+    if text is None:
+        return []
+    matches = [(n, AGENTS_LINE.match(line)) for n, line in enumerate(text.splitlines(), start=1)]
+    named = [(number, match.group(1)) for number, match in matches if match]
+    if named:
+        return [
+            f"AGENTS.md:{number}: tier: names {name}, the settings give {tier}"
+            for number, name in named
+            if name != tier
+        ]
+    if styles is None or tier == skillery_conf.tier_of(answer._replace(tier=None), styles):
+        return []
+    return [f"AGENTS.md:1: tier: names none, the settings give {tier}"]
+
+
 def problems(root):
     root = Path(root)
     rows = registry(root / "scripts/quality/assurance-tiers.tsv")
-    data, headers = profile(root / "quality-profile.toml")
-    if data.get("tier") not in TIER_COLUMN:
-        raise UnreadableError("quality-profile.toml:1: tier: not script, standard or critical")
-    column = TIER_COLUMN[data["tier"]]
-    levels = {id_: row[column] for id_, row in rows.items()}
-    sources = dict.fromkeys(rows, data["tier"])
-    found = []
-    for index, override in enumerate(data.get("override", [])):
+    answer = skillery_conf.read(root)
+    styles = skillery_conf.read_optional(root / skillery_conf.STYLES)
+    tier, source = skillery_conf.tier_of(answer, styles), answer.profile_file
+    if tier not in tuple(TIER_COLUMN):  # a tuple: a tier of a wrong type may have no hash
+        raise UnreadableError(f"{source}:1: tier: not script, standard or critical")
+    levels = {id_: row[TIER_COLUMN[tier]] for id_, row in rows.items()}
+    sources = dict.fromkeys(rows, tier)
+    found = agents_findings(skillery_conf.read_optional(root / "AGENTS.md"), tier, answer, styles)
+    for index, override in enumerate(answer.override):
         id_, level = override.get("check"), override.get("level")
-        line = headers[index] if index < len(headers) else 1
+        line = answer.override_lines[index] if index < len(answer.override_lines) else 1
         if id_ not in rows or level not in RANK:
-            raise UnreadableError(f"quality-profile.toml:{line}: {id_}: unknown check id or level")
+            raise UnreadableError(f"{source}:{line}: {id_}: unknown check id or level")
         if RANK[level] < RANK[levels[id_]] and not override.get("decision"):
-            found.append(f"quality-profile.toml:{line}: {id_}: lowered without a decision id")
+            found.append(f"{source}:{line}: {id_}: lowered without a decision id")
         levels[id_], sources[id_] = level, "override"
     first, targets, all_line, runs = checks_of(root / "Makefile")
     for id_, row in rows.items():
@@ -198,8 +207,8 @@ def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     try:
         found = problems(args[0] if args else ".")
-    except UnreadableError as error:
-        print(error, file=sys.stderr)
+    except (UnreadableError, skillery_conf.UnreadableError) as error:
+        print(" ".join(str(error).split()), file=sys.stderr)
         return 2
     if found:
         print("\n".join(found))

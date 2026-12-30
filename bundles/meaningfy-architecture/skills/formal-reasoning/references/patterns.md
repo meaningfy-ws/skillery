@@ -124,6 +124,6 @@ agreed_on = "2026-10-29"
   expected answer only with that person, and update both fields.
 - **Over fixture facts.** The facts file holds a small, hand-checked sample of the domain, on base
   predicates. It is test data, not the production store.
-- **On every model change.** Run the CQ project whenever the model or its rules change, in CI where
-  the project has it. A changed answer fails the run and names the CQ by its id and its question.
+- **On every model change.** Run the CQ project whenever the model or its rules change, with the
+  project's full gates. A changed answer fails the run and names the CQ by its id and its question.
 - **One question per test.** The `question` text is what a reviewer reads in a failure.

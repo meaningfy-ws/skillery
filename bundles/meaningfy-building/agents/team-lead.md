@@ -5,7 +5,7 @@ description: >
   workers, checks each stage. Use when a gated PLAN is ready to deliver. Not for delegation; not for
   shaping the EPIC or PLAN (epic-planner).
 type: lead
-model: sonnet
+model: opus
 color: green
 tools: [Read, Grep, Glob, Edit, Write, Bash, Skill, Agent, ToolSearch]
 skills:

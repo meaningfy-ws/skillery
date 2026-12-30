@@ -230,8 +230,20 @@ def _break_file(name, text=None):
 
 
 UNREADABLE = {
-    "profile-absent": (lambda root: _break_profile(root), "quality-profile.toml"),
+    "no-tier-and-no-style-table": (
+        lambda root: _break_profile(root),
+        "scripts/quality/development-styles.tsv: missing, and no tier is written: re-run the scaffold",
+    ),
     "profile-malformed": (lambda root: _break_profile(root, "tier = \n"), "quality-profile.toml"),
+    "tier-not-a-name": (
+        lambda root: _break_profile(root, "tier = [1]\n"),
+        "quality-profile.toml:1: tier: not script, standard or critical",
+    ),
+    "new-and-old-file": (
+        _break_file("skillery-conf.toml", 'tier = "standard"\n'),
+        "quality-profile.toml and skillery-conf.toml both exist",
+    ),
+    "agents-is-a-directory": (lambda root: (root / "AGENTS.md").mkdir(), "AGENTS.md"),
     "registry-absent": (_break_file("scripts/quality/assurance-tiers.tsv"), "assurance-tiers.tsv"),
     "registry-malformed": (
         _break_file("scripts/quality/assurance-tiers.tsv", "a\tb\n"),
@@ -330,10 +342,100 @@ def test_unlogged_lowering_fails(tmp_path) -> None:
     assert done.stdout == "quality-profile.toml:4: layers: lowered without a decision id\n"
 
 
+def _settings(root: Path, text: str | None = None, agents: str | None = None) -> Path:
+    """The fixture with the style table, `text` as its one settings file and an AGENTS.md."""
+    (root / "quality-profile.toml").unlink()
+    styles = ROOT / "skills/development-style/assets/styles.tsv"
+    (root / "scripts/quality/development-styles.tsv").write_bytes(styles.read_bytes())
+    for name, content in (("skillery-conf.toml", text), ("AGENTS.md", agents)):
+        if content is not None:
+            (root / name).write_text(content, encoding="utf-8")
+    return root
+
+
+@pytest.mark.parametrize(
+    "text, tier", [(None, "standard"), ('style = "low-code"\n', "script")], ids=["none", "low-code"]
+)
+def test_no_tier_written_is_the_default_of_the_style(tmp_path, text, tier) -> None:
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    clean = run_check(_settings(make_root(tmp_path / "a", tier), text))
+    assert (clean.returncode, clean.stdout, clean.stderr) == (0, "", "")
+    done = run_check(_settings(make_root(tmp_path / "b", tier, checks=["typecheck"]), text))
+    assert f"lint is enforced ({tier}) but not in CHECKS" in done.stdout
+
+
+def test_override_in_the_new_file_keeps_its_line(tmp_path) -> None:
+    text = '# settings\n\n[[override]]\ncheck = "layers"\nlevel = "advisory"\n'
+    done = run_check(_settings(make_root(tmp_path), text))
+    assert (done.returncode, done.stdout) == (
+        1,
+        "skillery-conf.toml:3: layers: lowered without a decision id\n",
+    )
+
+
+TIER_LINE = "# Agents\n\n- **Assurance tier:** {} (`skillery-conf.toml`); levels\n"
+AGENTS_TIER = {
+    "same": ("critical", 'tier = "critical"\n', TIER_LINE.format("critical"), ""),
+    "file-lost": (
+        "standard",
+        None,
+        TIER_LINE.format("critical"),
+        "AGENTS.md:3: tier: names critical, the settings give standard\n",
+    ),
+    "none-under-critical": (
+        "critical",
+        'tier = "critical"\n',
+        "# Agents\n",
+        "AGENTS.md:1: tier: names none, the settings give critical\n",
+    ),
+    "none-at-the-default": ("standard", None, "# Agents\n", ""),
+    "none-at-the-default-of-the-style": ("script", 'style = "low-code"\n', "# Agents\n", ""),
+    "no-agents-file": ("critical", 'tier = "critical"\n', None, ""),
+}
+
+
+@pytest.mark.parametrize("case", AGENTS_TIER)
+def test_agents_names_the_tier_of_the_settings(tmp_path, case) -> None:
+    tier, text, agents, expected = AGENTS_TIER[case]
+    done = run_check(_settings(make_root(tmp_path, tier), text, agents))
+    assert (done.returncode, done.stdout, done.stderr) == (int(bool(expected)), expected, "")
+
+
+def test_no_style_table_skips_the_missing_tier_line(tmp_path) -> None:
+    root = _settings(make_root(tmp_path, "critical"), 'tier = "critical"\n', "# Agents\n")
+    (root / "scripts/quality/development-styles.tsv").unlink()
+    done = run_check(root)
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+
+
+def test_the_reader_is_imported_from_the_folder_of_the_check(tmp_path) -> None:
+    import subprocess
+    import sys
+
+    root = make_root(tmp_path)
+    copy = root / "scripts/quality/check_profile.py"
+    copy.write_bytes(SCRIPT.read_bytes())
+    command = [sys.executable, str(copy), str(root)]
+    alone = subprocess.run(command, capture_output=True, text=True)
+    assert (alone.returncode, alone.stdout, alone.stderr) == (
+        2,
+        "",
+        "needs skillery_conf.py beside it\n",
+    )
+    reader = SCRIPT.with_name("skillery_conf.py")
+    copy.with_name(reader.name).write_bytes(reader.read_bytes())
+    done = subprocess.run(command, capture_output=True, text=True)
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+    assert not list(root.rglob("__pycache__"))
+
+
 # ---- the setup check (stage 2): a fixture repository against a hand-made manifest -----------------
 
 SETUP_SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/check_setup.py"
 PROFILE_COPY = "scripts/quality/check_profile.py"
+READER_COPY = "scripts/quality/skillery_conf.py"
+REGISTRY = "scripts/quality/assurance-tiers.tsv"
 CRITICAL_FILES = ["Makefile", "AGENTS.md", "extra.txt"]
 
 
@@ -364,7 +466,11 @@ def make_setup(tmp_path: Path, **options) -> tuple[Path, Path]:
     )
     script = SCRIPT.read_bytes()
     (root / PROFILE_COPY).write_bytes(script if given.script_bytes is None else given.script_bytes)
+    (root / READER_COPY).write_bytes(SCRIPT.with_name("skillery_conf.py").read_bytes())
+    styles = ROOT / "skills/development-style/assets/styles.tsv"
+    (root / "scripts/quality/development-styles.tsv").write_bytes(styles.read_bytes())
     files = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+    files.remove("quality-profile.toml")  # the manifest lists no settings file
     manifest = {
         "version": "4.6.0",
         "quality_version": "v4.6.0",
@@ -463,16 +569,110 @@ def test_older_repo_one_line_each(tmp_path) -> None:  # INV-4
     )
 
 
-def test_no_profile_uses_common_files(tmp_path) -> None:
+def test_no_settings_file_is_in_order(tmp_path) -> None:
     root, manifest = make_setup(tmp_path, profile=False)
     (root / "AGENTS.md").unlink()
     done = run_setup(manifest, root)
     assert done.returncode == 1
-    # only the files every key lists are required: Makefile and AGENTS.md, not .importlinter or extra.txt
-    assert done.stdout.splitlines() == [
-        "AGENTS.md:1: files: missing",
-        "quality-profile.toml:1: files: missing",
-    ]
+    assert done.stdout.splitlines() == ["AGENTS.md:1: files: missing"]
+
+
+def _setup_with(tmp_path: Path, name: str, text: str | None) -> tuple[Path, Path]:
+    """The fixture with `text` in the one settings file `name` (none for None), and a manifest whose
+    every key lists one absent file named after it: the finding shows the key in use."""
+    root, manifest = make_setup(tmp_path, profile=False)
+    if text is not None:
+        (root / name).write_text(text, encoding="utf-8")
+    keys = [f"{a}/{t}" for a in ("product", "library") for t in TIER_COLUMN]
+    _edit_manifest(manifest, lambda d: d.update(files={key: [f"of/{key}"] for key in keys}))
+    return root, manifest
+
+
+@pytest.mark.parametrize(
+    "name, text, key",
+    [
+        pytest.param("skillery-conf.toml", None, "product/standard", id="no-file"),
+        pytest.param(
+            "skillery-conf.toml", 'archetype = "library"\n', "library/standard", id="library"
+        ),
+        pytest.param(
+            "skillery-conf.toml", 'style = "low-code"\n', "product/script", id="tier-of-the-style"
+        ),
+        pytest.param(
+            "quality-profile.toml",
+            'archetype = "library"\ntier = "critical"\n',
+            "library/critical",
+            id="old-file",
+        ),
+    ],
+)
+def test_the_key_comes_from_the_settings(tmp_path, name, text, key) -> None:
+    root, manifest = _setup_with(tmp_path, name, text)
+    done = run_setup(manifest, root)
+    assert f"of/{key}:1: files: missing" in done.stdout.splitlines()
+    assert done.stdout.count(": files: ") == 1
+
+
+@pytest.mark.parametrize("name", ["skillery-conf.toml", "quality-profile.toml"])
+@pytest.mark.parametrize("archetype", ['"service"', '""', "[1]", '"a\\nb"'])
+def test_an_unknown_archetype_never_reads_as_product(tmp_path, name, archetype) -> None:
+    root, manifest = _setup_with(tmp_path, name, f'archetype = {archetype}\ntier = "standard"\n')
+    done = run_setup(manifest, root)
+    _exits_2_in_one_line(done)
+    assert done.stdout == ""
+    assert done.stderr.startswith(f"{name}:1: manifest: has no key ")
+
+
+def test_no_registry_is_one_missing_file(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path)
+    _edit_manifest(manifest, lambda d: d["files"]["product/critical"].append(REGISTRY))
+    _edit_manifest(manifest, lambda d: d["files"].update({"doc-only": ["Makefile"]}))
+    for name in (REGISTRY, "AGENTS.md", ".importlinter"):
+        (root / name).unlink()
+    done = run_setup(manifest, root)
+    # the files every code key lists are required: AGENTS.md, not .importlinter or extra.txt
+    expected = f"AGENTS.md:1: files: missing\n{REGISTRY}:1: files: missing\n"
+    assert (done.returncode, done.stdout, done.stderr) == (1, expected, "")
+
+
+@pytest.mark.parametrize("flags", [(), ("--rubric",)], ids=["plain", "rubric"])
+def test_unreadable_settings_exit_2_in_one_line(tmp_path, flags) -> None:
+    root, manifest = make_setup(tmp_path)
+    (root / "skillery-conf.toml").write_text('tier = "standard"\n', encoding="utf-8")
+    done = run_setup(manifest, root, *flags)
+    _exits_2_in_one_line(done)
+    assert done.stdout == ""
+    assert "quality-profile.toml and skillery-conf.toml both exist" in done.stderr
+
+
+@pytest.mark.parametrize("flags", [(), ("--rubric",)], ids=["plain", "rubric"])
+def test_the_setup_check_needs_the_reader_beside_it(tmp_path, flags) -> None:
+    import subprocess
+    import sys
+
+    root, manifest = make_setup(tmp_path)
+    (root / "scripts/quality/setup-rubric.tsv").write_bytes(RUBRIC.read_bytes())
+    (root / READER_COPY).unlink()
+    copy = root / "scripts/quality/check_setup.py"
+    copy.write_bytes(SETUP_SCRIPT.read_bytes())
+    command = [sys.executable, str(copy), str(manifest), str(root), *flags]
+    done = subprocess.run(command, capture_output=True, text=True)
+    needs = "needs skillery_conf.py beside it\n"
+    assert (done.returncode, done.stdout, done.stderr) == (2, "", needs)
+    outside = run_setup(manifest, root, *flags)  # the check has its reader, the repository has none
+    assert (outside.returncode, outside.stderr) == (2, needs)
+
+
+def test_the_rubric_takes_the_levels_of_the_new_file(tmp_path) -> None:
+    root, manifest = make_setup(tmp_path, profile=False)
+    (root / "scripts/quality/setup-rubric.tsv").write_bytes(RUBRIC.read_bytes())
+    text = '[[override]]\ncheck = "strict-types"\nlevel = "advisory"\ndecision = "DEC-4"\n'
+    (root / "skillery-conf.toml").write_text(text, encoding="utf-8")
+    done = run_setup(manifest, root, "--rubric")
+    level = {r[0]: r[TIER_COLUMN["standard"]] for r in _rows(ASSETS / "tiers.tsv")}
+    lines = done.stdout.splitlines()
+    assert "rubric: type-strictness: advisory, 0 findings" in lines
+    assert f"rubric: test-integrity: {level['integrity-guard']}, 0 findings" in lines
 
 
 def _doc_only(tmp_path: Path) -> Path:
@@ -536,17 +736,6 @@ def test_doc_only_drift_is_reported(tmp_path) -> None:  # 935
     assert len(lines) == 2, lines
     assert lines[0].startswith("scripts/quality/check_style.py:1: versions: differs from ")
     assert lines[1] == "scripts/quality/project_specs.py:1: files: missing"
-
-
-def test_doc_only_key_does_not_narrow_the_common_files(tmp_path) -> None:  # 935: code, profile lost
-    root, manifest = make_setup(tmp_path, profile=False)
-    _edit_manifest(manifest, lambda d: d["files"].update({"doc-only": ["Makefile"]}))
-    (root / "AGENTS.md").unlink()
-    done = run_setup(manifest, root)
-    assert done.stdout.splitlines() == [
-        "AGENTS.md:1: files: missing",
-        "quality-profile.toml:1: files: missing",
-    ]
 
 
 def test_pin_ahead_is_quiet(tmp_path) -> None:
@@ -932,7 +1121,10 @@ def test_exit_is_the_larger(tmp_path) -> None:
     (root / ".importlinter").write_text(IMPORTLINTER, encoding="utf-8")
     _drop_target(root, "check-architecture")
     assert run_setup(manifest, root).returncode == 1  # setup 0, profile 1
-    (root / "scripts/quality/assurance-tiers.tsv").unlink()
+    (root / "scripts/quality/assurance-tiers.tsv").write_text("a\tb\n", encoding="utf-8")
     done = run_setup(manifest, root)
-    assert done.returncode == 2  # setup 1 (file missing), profile 2
+    assert done.returncode == 2  # setup 0, profile 2 (the registry is malformed)
     assert "assurance-tiers.tsv" in done.stderr
+    (root / ".importlinter").unlink()
+    done = run_setup(manifest, root)
+    assert (done.returncode, done.stdout) == (2, ".importlinter:1: files: missing\n")  # 1 and 2

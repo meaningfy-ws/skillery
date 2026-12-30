@@ -52,6 +52,15 @@
   provenance: MIT, not reviewed
   used_by: every `vault-*` skill (mandatory for `vault-assistant`)
   claude_install: '`/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`'
+- name: vaultsmith
+  optional: true
+  kind: plugin
+  summary: the later home of the nine `vault-*` skills, which cannot replace them yet; its repository is private; besides the plugin it needs its `vault` command and a source of note kinds
+  source: meaningfy-ws/vaultsmith
+  pin: v0.1.0
+  provenance: Meaningfy
+  used_by: nothing yet; it is to replace the bundle `vault-assistant`
+  claude_install: 'not yet: keep the bundle `vault-assistant`'
 - name: code-review
   optional: true
   kind: plugin
@@ -193,13 +202,13 @@
 - name: Langfuse
   optional: true
   kind: service
-  summary: session traces, read by `rule-steward` for rule usage
+  summary: session traces, read by `rule-steward` for rule usage; scored runs, sent by `concept-classification` when asked
   source: a self-hosted Langfuse server, deployed from the infrastructure stacks repository
   pin: 'unpinned: the deployed server version'
   provenance: MIT (Langfuse core), not reviewed
-  used_by: rule-steward (`rules.py stats`)
+  used_by: rule-steward (`rules.py stats`), concept-classification (`scripts/classify.py upload`)
   claude_install: set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` on the machine (see `docs/modules/ROOT/pages/environment/setup.adoc`)
-  why: rule usage (loaded, cited, overridden, violated) for the weekly rule review
+  why: rule usage (loaded, cited, overridden, violated) for the weekly rule review; the results of a classification beside a person's labels
   hosting: self-hosted
 - name: Langfuse Claude Code plugin
   optional: true
@@ -332,6 +341,51 @@
   provenance: 'MIT; read in full at c5265583 on 2026-11-16; reading records in the evidence/reading/ folder of the change orchestrate-external-skills (active or archived)'
   used_by: skill-orchestration; technical-writing points there (from stage 3)
   claude_install: '`DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes`'
+- name: uv
+  optional: true
+  kind: cli-tool
+  summary: runs the classification script and fetches the libraries its inline metadata lists
+  source: astral-sh/uv
+  pin: 'unpinned: the installed version'
+  provenance: not reviewed
+  used_by: concept-classification (`scripts/classify.py`)
+  claude_install: the OS package or the installer of docs.astral.sh/uv
+- name: Claude Code CLI
+  optional: true
+  kind: cli-tool
+  summary: the `claude` command, through which a model answers the classification questions on a subscription
+  source: Anthropic's Claude Code
+  pin: 'unpinned: the installed version'
+  provenance: not reviewed
+  used_by: concept-classification (`scripts/classify.py run --answerer claude`)
+  claude_install: none to add; it is the CLI this catalogue is installed in
+- name: PyYAML
+  optional: true
+  kind: framework
+  summary: reads the YAML files of the classification script
+  source: PyPI pyyaml
+  pin: '>=6'
+  provenance: not reviewed
+  used_by: concept-classification (`scripts/classify.py`)
+  claude_install: none to install; `uv run` fetches it from the script's inline metadata
+- name: pydantic
+  optional: true
+  kind: framework
+  summary: the data models of the classification script
+  source: PyPI pydantic
+  pin: '>=2.11'
+  provenance: not reviewed
+  used_by: concept-classification (`scripts/classify.py`)
+  claude_install: none to install; `uv run` fetches it from the script's inline metadata
+- name: linkml-runtime
+  optional: true
+  kind: framework
+  summary: reads the LinkML schema files the classification script is given
+  source: PyPI linkml-runtime
+  pin: '>=1.8'
+  provenance: not reviewed
+  used_by: concept-classification (`scripts/classify.py`)
+  claude_install: none to install; `uv run` fetches it from the script's inline metadata
 - name: skills-cli
   kind: cli-tool
   summary: the open Agent Skills CLI that installs the external skill sources

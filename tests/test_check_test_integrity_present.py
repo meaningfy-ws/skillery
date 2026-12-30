@@ -223,7 +223,7 @@ def test_a_skip_that_names_which_is_no_exempt_skipif() -> None:
         ("@pytest.mark.parametrize('x', [1], ids=[])", False),
         ("@pytest.mark.parametrize('x', [], argvalues=[1])", False),
         ("@pytest.mark.usefixtures('a', [])", False),
-        ("@parametrize('x', [])", False),
+        ("@parametrize('x', [])", True),
         ("@pytest.mark.parametrize", False),
     ],
     ids=["keyword", "keywords-only", "other-keyword", "keyword-wins", "other-mark", "bare", "name"],

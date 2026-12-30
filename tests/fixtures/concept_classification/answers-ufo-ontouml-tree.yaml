@@ -1,0 +1,109 @@
+# Invented answers to the 9 questions of UFO/OntoUML for the invented lending library in `model/`,
+# for the mode `tree`. No model and no person gave them; they only make the results end in different
+# ways. `words` holds one word for each option, by its position. A list holds one answer for each of
+# the five runs; any other answer counts for every run.
+#
+# On purpose, YoungReader ends as a kind below LibraryReader, a role: the first constraint of the
+# framework forbids that pair, so a check of the constraints has something to find.
+
+# Firm: "yes" and "no" all along the path to kind.
+BookCopy:
+  sortality: {words: {1: "yes", 2: "no"}, reason: "Every copy is followed as one bound object."}
+  identity-source: {words: {1: "yes", 2: "no"}, reason: "A copy is a copy before it is anything else."}
+  ultimate-dependence: {words: {1: "yes", 2: "no"}, reason: "A copy stands on a shelf by itself."}
+  substantial-nature: {words: {1: "yes", 2: "no", 3: "no"}, reason: "Pages, spine and cover each do their job."}
+  aspect-nature: {words: {1: "probably no", 2: "no", 3: "probably no", 4: "no"}, reason: "A copy is no feature of another thing."}
+  subordinate-rigidity: {words: {1: "yes", 2: "no"}, reason: "A copy stays a copy until it is pulped."}
+  antirigid-sortal-condition: {words: {1: "probably yes", 2: "probably no"}, reason: "It would be the library that owns it."}
+  nonsortal-rigidity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "No copy could go on as something else."}
+  antirigid-nonsortal-condition: {words: {1: "probably yes", 2: "probably no"}, reason: "It would be the book it is a copy of."}
+
+# Leaning: relator, with one "probably" at the last step.
+BookLoan:
+  sortality: {words: {1: "yes", 2: "no"}, reason: "Same reader, same copy and same first day make the same loan."}
+  identity-source: {words: {1: "yes", 2: "no"}, reason: "No broader type is named for a loan."}
+  ultimate-dependence: {words: {1: "no", 2: "yes"}, reason: "Without the reader and the copy there is no loan."}
+  substantial-nature: {words: {1: "probably yes", 2: "no", 3: "no"}, reason: "Lending and return are different parts."}
+  aspect-nature: {words: {1: "probably yes", 2: "probably no", 3: "no", 4: "no"}, reason: "A loan is taken to be the tie between reader and copy, not the event."}
+  subordinate-rigidity: {words: {1: "yes", 2: "no"}, reason: "A loan never turns into something else."}
+  antirigid-sortal-condition: {words: {1: "yes", 2: "no"}, reason: "It would be the reader who took the copy."}
+  nonsortal-rigidity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "No loan could go on without being one."}
+  antirigid-nonsortal-condition: {words: {1: "yes", 2: "no"}, reason: "It would be the reader who took the copy."}
+
+# Leaning: quality, with a "probably" at two steps.
+LoanPeriod:
+  sortality: {words: {1: "yes", 2: "no"}, reason: "A period is followed by its loan."}
+  identity-source: {words: {1: "probably yes", 2: "probably no"}, reason: "No broader type of period is named."}
+  ultimate-dependence: {words: {1: "no", 2: "yes"}, reason: "A period is there because a loan has it."}
+  substantial-nature: {words: {1: "no", 2: "probably no", 3: "probably yes"}, reason: "Each part of a period is time again."}
+  aspect-nature: {words: {1: "no", 2: "no", 3: "probably no", 4: "probably yes"}, reason: "A period is taken to be the length of a loan, counted in days."}
+  subordinate-rigidity: {words: {1: "yes", 2: "no"}, reason: "A period does not turn into something else."}
+  antirigid-sortal-condition: {words: {1: "probably yes", 2: "probably no"}, reason: "It would be the loan that fills it."}
+  nonsortal-rigidity: {words: {1: "probably yes", 2: "no", 3: "probably no"}, reason: "A period stays a period."}
+  antirigid-nonsortal-condition: {words: {1: "yes", 2: "no"}, reason: "It would be the loan that fills it."}
+
+# Firm: quality.
+CopyCondition:
+  sortality: {words: {1: "yes", 2: "no"}, reason: "Each condition is followed by the copy it belongs to."}
+  identity-source: {words: {1: "yes", 2: "no"}, reason: "No broader type is named."}
+  ultimate-dependence: {words: {1: "no", 2: "yes"}, reason: "It exists only as long as its copy."}
+  substantial-nature: {words: {1: "probably no", 2: "no", 3: "no"}, reason: "A condition is not put together from anything."}
+  aspect-nature: {words: {1: "no", 2: "no", 3: "no", 4: "yes"}, reason: "The wear of one copy has a grade from 0 to 5."}
+  subordinate-rigidity: {words: {1: "yes", 2: "no"}, reason: "The condition changes its grade and stays a condition."}
+  antirigid-sortal-condition: {words: {1: "no", 2: "yes"}, reason: "It would be the wear itself."}
+  nonsortal-rigidity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "A condition stays a condition."}
+  antirigid-nonsortal-condition: {words: {1: "no", 2: "yes"}, reason: "It would be the wear itself."}
+
+# Weak: role, but the runs disagree, three to two, on whether a room could cease to be one.
+ReadingRoom:
+  sortality: {words: {1: "yes", 2: "no"}, reason: "Every reading room is followed as a room."}
+  identity-source: {words: {1: "no", 2: "yes"}, reason: "The definition starts from a room of the building."}
+  ultimate-dependence: {words: {1: "probably yes", 2: "probably no"}, reason: "A room is taken to be a thing, though the building holds it."}
+  substantial-nature: {words: {1: "yes", 2: "no", 3: "no"}, reason: "Walls, floor and door each do their job."}
+  aspect-nature: {words: {1: "no", 2: "no", 3: "yes", 4: "no"}, reason: "It would be a hollow of the building."}
+  subordinate-rigidity:
+    - {words: {1: "no", 2: "yes"}, reason: "The room could become an office."}
+    - {words: {1: "yes", 2: "no"}, reason: "The room was built for reading."}
+    - {words: {1: "no", 2: "yes"}, reason: "Take the readers away and a plain room is left."}
+    - {words: {1: "yes", 2: "no"}, reason: "Nothing says that the use can change."}
+    - {words: {1: "no", 2: "yes"}, reason: "The use of a room can change."}
+  antirigid-sortal-condition: {words: {1: "yes", 2: "no"}, reason: "It is the readers who sit there."}
+  nonsortal-rigidity: {words: {1: "probably no", 2: "probably yes", 3: "no"}, reason: "Any place could stop being used for reading."}
+  antirigid-nonsortal-condition: {words: {1: "yes", 2: "no"}, reason: "It is the readers who sit there."}
+
+# Firm: role.
+LibraryReader:
+  sortality: {words: {1: "yes", 2: "no"}, reason: "Every reader is followed as a human being."}
+  identity-source: {words: {1: "no", 2: "yes"}, reason: "The definition narrows down the human being."}
+  ultimate-dependence: {words: {1: "yes", 2: "no"}, reason: "A human being stands alone."}
+  substantial-nature: {words: {1: "yes", 2: "no", 3: "no"}, reason: "The parts of a body each do their job."}
+  aspect-nature: {words: {1: "probably yes", 2: "no", 3: "no", 4: "no"}, reason: "It would tie a human being to a library."}
+  subordinate-rigidity: {words: {1: "no", 2: "yes"}, reason: "Whoever hands the card back is still the same human being."}
+  antirigid-sortal-condition: {words: {1: "yes", 2: "no"}, reason: "It is the card from the library."}
+  nonsortal-rigidity: {words: {1: "no", 2: "yes", 3: "no"}, reason: "Anyone can hand the card back."}
+  antirigid-nonsortal-condition: {words: {1: "yes", 2: "no"}, reason: "It is the card from the library."}
+
+# Leaning: kind, a mistake on purpose: the reader is taken for the human being behind it.
+YoungReader:
+  sortality: {words: {1: "yes", 2: "no"}, reason: "Every young reader is followed as a human being."}
+  identity-source: {words: {1: "probably yes", 2: "probably no"}, reason: "A young reader is taken to be a human being first of all."}
+  ultimate-dependence: {words: {1: "yes", 2: "no"}, reason: "A child stands alone, consent or not."}
+  substantial-nature: {words: {1: "yes", 2: "no", 3: "no"}, reason: "The parts of a body each do their job."}
+  aspect-nature: {words: {1: "probably yes", 2: "no", 3: "no", 4: "no"}, reason: "It would tie a child to an adult."}
+  subordinate-rigidity: {words: {1: "no", 2: "yes"}, reason: "It ends at the sixteenth birthday, the human being does not."}
+  antirigid-sortal-condition: {words: {1: "no", 2: "yes"}, reason: "It is the age."}
+  nonsortal-rigidity: {words: {1: "no", 2: "yes", 3: "no"}, reason: "Everyone turns sixteen."}
+  antirigid-nonsortal-condition: {words: {1: "probably no", 2: "probably yes"}, reason: "It is the age more than the consent."}
+
+# Weak: quality, close to intrinsic-mode. The class has no definition, so its name and its slot are
+# all there is.
+CardStanding:
+  sortality: {words: {1: "probably yes", 2: "probably no"}, reason: "Each standing is taken to be followed by its card."}
+  identity-source: {words: {1: "probably yes", 2: "probably no"}, reason: "No broader type is named."}
+  ultimate-dependence: {words: {1: "no", 2: "yes"}, reason: "There is no standing without a card."}
+  substantial-nature: {words: {1: "probably no", 2: "probably no", 3: "no"}, reason: "Nothing says what a standing is made of."}
+  aspect-nature: {words: {1: "probably no", 2: "no", 3: "probably yes", 4: "yes"}, reason: "A standing is taken to be the number of open fees."}
+  subordinate-rigidity: {words: {1: "probably yes", 2: "probably no"}, reason: "Nothing says that a standing can turn into something else."}
+  antirigid-sortal-condition: {words: {1: "probably yes", 2: "probably no"}, reason: "It would be the fees owed to the library."}
+  nonsortal-rigidity: {words: {1: "probably yes", 2: "probably no", 3: "probably no"}, reason: "A standing is taken to stay one."}
+  antirigid-nonsortal-condition: {words: {1: "probably yes", 2: "probably no"}, reason: "It would be the fees owed to the library."}

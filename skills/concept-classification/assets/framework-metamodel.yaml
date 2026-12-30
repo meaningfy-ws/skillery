@@ -1,0 +1,242 @@
+id: https://w3id.org/meaningfy/skillery/concept-classification/frameworks
+name: frameworks
+title: Foundational-ontology framework metamodel
+description: >-
+  A classification framework as data: a tree of questions whose options lead to the next
+  question, to a category, or to the tree's explicit exit; tag sets; and constraints between
+  a class and its parent.
+license: Apache-2.0
+default_prefix: fw
+prefixes:
+  fw: https://w3id.org/meaningfy/skillery/concept-classification/frameworks/
+  linkml: https://w3id.org/linkml/
+imports:
+  - linkml:types
+default_range: string
+
+classes:
+  Framework:
+    description: One classification framework; the root of an instance file.
+    tree_root: true
+    attributes:
+      id:
+        description: Short unique id of the framework.
+        identifier: true
+        required: true
+      name:
+        description: Human-readable name.
+        required: true
+      version:
+        description: Version of the framework as encoded.
+        required: true
+      attribution:
+        description: Where the file comes from, and under which licence.
+        range: Attribution
+        inlined: true
+        required: true
+      validatedBy:
+        description: The named domain expert who signed off a derived framework; absent while it is unvalidated.
+      questions:
+        description: The questions of the tree; the first one is its root.
+        range: Question
+        multivalued: true
+        inlined_as_list: true
+      categories:
+        description: The leaf categories of the tree.
+        range: Category
+        multivalued: true
+        inlined_as_list: true
+      tagSets:
+        description: The tag sets of the framework, when it has them.
+        range: TagSet
+        multivalued: true
+        inlined_as_list: true
+      constraints:
+        description: The checks between a class and its parent.
+        range: Constraint
+        multivalued: true
+        inlined_as_list: true
+
+  Attribution:
+    description: The origin and the licence of a framework file, as checked on the day of its import.
+    attributes:
+      source:
+        description: URL of the publication or repository the framework comes from.
+        required: true
+      licence:
+        description: Licence of the source, as an SPDX id where there is one.
+        required: true
+      retrieved:
+        description: Commit or date of the source as it was read.
+        required: true
+      checked_on:
+        description: The day the licence was checked.
+        range: date
+        required: true
+      status:
+        description: Whether the framework is copied from its source or derived from it by us.
+        range: ProvenanceStatus
+        required: true
+      changes:
+        description: What was changed from the source.
+        required: true
+
+  TagSet:
+    description: A set of tags, each a question about a class answered from a fixed list of values.
+    attributes:
+      id:
+        description: Id of the tag set, unique within the framework.
+        identifier: true
+        required: true
+      tags:
+        description: The tags of the set.
+        range: Tag
+        multivalued: true
+        inlined_as_list: true
+        required: true
+
+  Tag:
+    description: One question about a class with its allowed values (at least one, checked by the loader).
+    mixins:
+      - Provenance
+    attributes:
+      id:
+        description: Id of the tag, unique within the framework.
+        identifier: true
+        required: true
+      text:
+        description: The question, with a [] slot for the class label.
+        required: true
+      values:
+        description: The allowed answers, each a label.
+        multivalued: true
+        required: true
+
+  Constraint:
+    description: A check between a class and one of its parents, over their categories or over a tag's values.
+    attributes:
+      kind:
+        description: What is checked.
+        range: ConstraintKind
+        required: true
+      message:
+        description: What a violation says.
+        required: true
+      mistakeType:
+        description: The alignment mistake a violation stands for, when it names one.
+        range: MistakeType
+      parentCategories:
+        description: For a forbidden_pair, the categories a parent may have.
+        range: Category
+        multivalued: true
+      childCategories:
+        description: For a forbidden_pair, the categories a child of such a parent may not have.
+        range: Category
+        multivalued: true
+      tag:
+        description: For a constraint over tag values, the id of the tag it reads (checked by the loader).
+      parentValues:
+        description: For a constraint over tag values, the values a parent's tag may have (checked by the loader).
+        multivalued: true
+      childValues:
+        description: For a forbidden_pair over tag values, the values a child's tag may not have.
+        multivalued: true
+
+  Provenance:
+    description: Where a node comes from; every question, category and tag carries it.
+    mixin: true
+    attributes:
+      source:
+        description: The publication or repository the node comes from.
+        required: true
+      status:
+        description: Whether the node is copied from its source or derived from it by us.
+        range: ProvenanceStatus
+        required: true
+
+  Question:
+    description: A question asked about a class; its options lead on. Exactly one option leads to it, none to the first (checked by the loader).
+    mixins:
+      - Provenance
+    attributes:
+      id:
+        description: Id of the question, unique within the framework.
+        identifier: true
+        required: true
+      text:
+        description: The question, with a [] slot for the class label.
+        required: true
+      examples:
+        description: Examples that help read the question.
+        multivalued: true
+      concept:
+        description: The category the entity is already known to belong to when this is asked.
+        required: true
+      options:
+        description: The answers; each has exactly one target.
+        range: Option
+        multivalued: true
+        inlined_as_list: true
+        required: true
+
+  Option:
+    description: One answer to a question, with exactly one target (checked by the loader).
+    attributes:
+      label:
+        description: The answer as shown.
+        required: true
+      next:
+        description: The question this answer leads to.
+        range: Question
+      category:
+        description: The leaf category this answer ends in.
+        range: Category
+      exit:
+        description: True when this answer is the tree's explicit "unclassified" exit.
+        range: boolean
+
+  Category:
+    description: A leaf category of the tree. Exactly one option leads to it (checked by the loader).
+    mixins:
+      - Provenance
+    attributes:
+      id:
+        description: Id of the category, unique within the framework.
+        identifier: true
+        required: true
+      label:
+        description: Name of the category.
+        required: true
+      definition:
+        description: What the category means.
+      group:
+        description: Name of the top branch the category belongs to, for example Endurant.
+        required: true
+
+enums:
+  ConstraintKind:
+    description: The kinds of constraint.
+    permissible_values:
+      branch_conflict:
+        description: The parent's and the child's categories have different groups.
+      forbidden_pair:
+        description: A parent of one of the parent categories may not have a child of one of the child categories; with a tag, the same over the tag's values.
+      inherited:
+        description: A child must keep the value of a tag its parent has among the parent values.
+  MistakeType:
+    description: The seven alignment mistake types of Bernabe et al. 2023; the report prints them with spaces.
+    permissible_values:
+      wrong_main_branch:
+      too_high:
+      not_deep_enough:
+      incorrect_sibling:
+      missing_content:
+      imprecision:
+      role_confused_with_its_bearer:
+  ProvenanceStatus:
+    description: How a node, or a whole framework, relates to its source.
+    permissible_values:
+      copied:
+        description: Taken as published.
+      derived:
+        description: Derived by us from the sources.

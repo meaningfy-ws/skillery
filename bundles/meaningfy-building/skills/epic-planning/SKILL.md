@@ -28,6 +28,11 @@ finds it closed: pass, logged in `evidence/clarity-gate.md`.
 
 ## Workflow (maps to the OpenSpec build-tier flow)
 
+**Read the style first.** If the repository's settings (`skillery-conf.toml`, or `development-style.toml`
+in a repository not yet moved) say `style = "low-code"`, this method does not apply: say so, start no
+EPIC or stage, and follow `development-style` (a change on the platform: `platform-realisation`). Only
+an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
+
 **Mark first.** Your first reply holds on its own line `mark: change=<id> phase=shape stage=-` from
 seeds, or `phase=plan` from a shaped EPIC; write the `phase=plan` line again at step 6. In the reply,
 never in a file (form: `epic-delivery`).
@@ -41,18 +46,18 @@ never in a file (form: `epic-delivery`).
    the interviews below too: list the known checks and invariants as taken, with no question on them,
    never "what is wrong or missing?"; beside each list ask one open question, in the same message, for
    what you do not know. Rounds are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
-   the cap the open gaps become assumptions in the EPIC and no further round is sent.
+   the cap open gaps become assumptions in the EPIC and no further round is sent.
    Ask, and confirm what you understood inside the next round, in the form of `live-conversation`,
    *A message that waits* included. Each question, also one returned to a caller, follows
    *A question that stands alone*. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
-   scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) so the design phase
-   can author `.feature` coverage.
-   **Ask which facts must stay true** (invariants), each stated so a property test could check it, with
-   an example of it holding and one of it breaking; "none" is accepted with a reason; the answers go
-   in `inputs/qa.md`. **Include a risk question**: what could go wrong in the world around the EPIC,
-   how likely, how bad, and what we do about it (mitigate, accept, or cut scope). Each risk, a scope
+   scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) for the design
+   phase's `.feature` coverage.
+   **Ask which facts must stay true** (invariants), each testable as a property, with
+   an example holding and one breaking; "none" is accepted with a reason; the answers go
+   in `inputs/qa.md`. **Include a risk question**: what could go wrong around the EPIC,
+   how likely, how bad, and our answer (mitigate, accept, or cut scope). Each risk, a scope
    trap included, gets a `RISK-` id and goes to the PLAN's Risks. Inside a subagent (it
-   cannot ask), return the open concerns as one round to the caller.
+   cannot ask), return open concerns as one round to the caller.
 3. **Archive the seeds.** Write the seeds and the Q&A record to `changes/<id>/inputs/`, marked
    **secondary** and **never deleted or groomed**; the EPIC is the primary truth.
 4. **Shape the EPIC** (`/openspec-propose` → `proposal.md`). Use the `meaningfy` schema's
@@ -69,19 +74,19 @@ never in a file (form: `epic-delivery`).
    proposal whose PLAN waits (step 5).
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
-   decisions), not the full gate. It fails a shape with no kind, a success measure lacking inputs,
+   decisions). It fails a shape with no kind, a success measure lacking inputs,
    baseline or what must not be used to reach it, or a demo nobody can see. At `TINY`, skip this
-   check: the pass of step 8 judges the same.
+   check (step 8).
    **No PLAN before the EPIC it starts after is archived.** If `Starts after:` names one not in
    `openspec/changes/archive/`, stop here: no `design.md`, `tasks.md` or spec deltas. Set
-   `skip_specs: true` in `.openspec.yaml` so that it validates, for the owner to commit, and release
+   `skip_specs: true` in `.openspec.yaml` so it validates, for the owner to commit, and release
    the claim. Once that EPIC is archived, a new session on a new `feature/<id>` branch removes the
    line and goes on at step 6.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
    From the shaped EPIC, produce the design half (algorithm, examples, error matrix, decisions
    with their traps, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown,
    acceptance). Each PLAN cites its parent EPIC id; depth follows the appetite. For every test the
-   PLAN moves or rewrites, it lists the CI lane that still runs it and what it still proves.
+   PLAN moves or rewrites, it lists the lane that still runs it and what it still proves.
    **Spec deltas** (`changes/<id>/specs/`): at LARGE and above one subagent writes them
    (`guardrails`, *Subagent dispatch*), also on a re-shape; at TINY to MEDIUM you write them inline,
    unless the developer asks for subagents. Inline at LARGE or above is a deviation: a `DEC-`.
@@ -117,8 +122,6 @@ never in a file (form: `epic-delivery`).
    change to a public interface. Then log `closing round · answered` in `evidence/decisions-log.md`.
    The owner pushes the answers; you release the claim (`branch-lifecycle.md`).
 
-The PLAN cuts its tasks into stages.
-
 **One session** shapes and plans at every appetite. At the shape-to-plan boundary and between the
 EPICs of an initiative, ask the owner to `/compact` with the line `Focus: <id>: DEC-1..n, open
 questions; next: <phase>`, and never compact yourself.
@@ -128,17 +131,16 @@ questions; next: <phase>`, and never compact yourself.
 
 The navigator mod reads these phases from [`assets/workflows/epic-shaping.workflow.json`](assets/workflows/epic-shaping.workflow.json).
 
-The steps shape **one** EPIC. Read `references/initiative.md` when the seeds need several: it adds the
+Read `references/initiative.md` when the seeds need several EPICs: it adds the
 order, `Starts after:`, the shared branch and its checks.
 
 ## Rules
 
-### Appetite — how deep and extensive the solution may be
+### Appetite
 
-An EPIC's appetite is one of six named sizes, never a duration: an agent acts only on how far
-the solution goes.
+An EPIC's appetite is one of six named sizes, never a duration.
 
-| Size | How deep and how extensive the solution may be |
+| Size | How deep and extensive the solution may be |
 |---|---|
 | `TINY` | One concern in one place: sharpen a rule, fix a flaw. No new concept. |
 | `SMALL` | One capability touched in a few places; existing structure reused as is. |
@@ -152,7 +154,7 @@ re-shape the EPIC (below), never let it grow silently.
 
 ### When the bet itself is wrong (freeze vs re-shape)
 
-The EPIC **freezes once shaped**. Two kinds of wrongness differ:
+The EPIC **freezes once shaped**:
 
 - **PLAN-level** (the breakdown is off, the bet holds) → **revise the PLAN**.
 - **EPIC-level** (the *bet itself* is invalid) → **re-shape the EPIC as a deliberate,
@@ -181,10 +183,10 @@ The EPIC **freezes once shaped**. Two kinds of wrongness differ:
 EPIC readiness check, and PLAN derivation (= `design.md` + `tasks.md`).
 **Delegates:** PLAN scoring → `clarity-gate`; delivery of the gated PLAN → `epic-delivery`; the
 living-spec lifecycle (archive, grooming) → `spec-stewardship`; Gherkin → `bdd-gherkin`; code →
-`cosmic-python`; the doc-first build loop → external `stream-coding`; prose texture →
+`cosmic-python`; prose texture →
 `technical-writing`, `explanatory-writing`; a review of all open EPICs →
 `epic-portfolio-review`.
-**Not an EPIC:** a team's `work-shape` note (`vault-conventions`); it may feed one. For a bug fix, the
+**Not an EPIC:** a team's `work-shape` note in its vault; it may feed one. For a bug fix, the
 *Change path* in the repository's `AGENTS.md` decides.
 **Related:** `clarity-gate`, `epic-delivery`, `spec-stewardship`, `bdd-gherkin`, `architecture`, `technical-writing`, `stream-coding` (external).
 

@@ -13,7 +13,7 @@ end state are for product and library repositories; a doc-only repository follow
 <<doc-only-repositories,its own steps>>.
 
 The skillery repository itself adopts the architecture and its checks, not the Standard tier, because
-the other checks were written for product code. It therefore has no `quality-profile.toml`, no
+the other checks were written for product code. It therefore has no tier, no
 `+QUALITY_VERSION+` pin and no layering or Semgrep check, and it has not moved to `+uv_build+`.
 
 == Before you start
@@ -54,7 +54,7 @@ it out. These traces narrow it down:
 | no `+OPENSPEC_VERSION+` pin
 | before 3.23.0
 
-| no `quality-profile.toml`
+| no `scripts/quality/assurance-tiers.tsv` (a product or library)
 | before 4.5.0
 |===
 
@@ -226,7 +226,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/
 Passed when the spec check runs on your pull request.
 . *Run the gates.* Changing a check or a test on purpose needs a decision on record: name the
 files you changed in a commit message, on a line with a decision id such as `D-1`. Passed when
-`make check-all` succeeds and, on the pull request, the CI job `artefacts` is green.
+`make check-all` succeeds and, on a public repository's pull request, the CI job `artefacts` is green.
 
 === Move to OpenSpec 2.4.2
 
@@ -307,7 +307,7 @@ Passed when `make validate-spine` succeeds.
 
 == Doc-only repositories
 
-A doc-only repository has no tier and no `quality-profile.toml`. On a pull request it checks the
+A doc-only repository has no tier. On a pull request it checks the
 specifications and the instruction files, and runs no `artefacts` job.
 
 . From the project root, run `+scaffold.sh -p <package> -n "<project name>" -a doc-only --dry-run+`,
@@ -321,6 +321,8 @@ here too.
 . In the `Makefile`, set `+QUALITY_VERSION+` to the newest skillery release, as the template's
 `Makefile.tmpl` has it in that release, and `+OPENSPEC_VERSION = 2.4.2+`,
 <<move-to-openspec-2-4-2,move to OpenSpec 2.4.2>>, and bring `AGENTS.md` up to the template.
+. If you have `development-style.toml`, which is no longer read from 6.0.0, follow link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml[the steps of the move to `skillery-conf.toml`]
+with `-a doc-only`, from a later 5.x release than 5.5.2. Done when that file is gone and `make check-style` passes.
 . Passed when `make check-bindings`, `make validate-spine`, `make check-specs` and
 `make build-docs` each succeed.
 
@@ -352,7 +354,7 @@ As a project scaffolded by 5.0.0 has it. *Value* is what the element does for th
 | Are the instructions in one place and within their size limit?
 | `make check-bindings`
 
-| Quality profile (`quality-profile.toml`)
+| Quality profile (`quality-profile.toml`; a later 5.x release records it in `skillery-conf.toml`, only where it differs from the default)
 | necessary
 | the chosen tier says which checks block, which only report and which are off
 | Is the project really enforcing what its tier promises?
@@ -449,7 +451,7 @@ As a project scaffolded by 5.0.0 has it. *Value* is what the element does for th
 | `make check-integrity`
 
 | CI job `artefacts`
-| necessary from Standard
+| necessary from Standard, in a public repository only
 | the architecture and record checks run on every pull request
 | Can this pull request be merged?
 | green on the pull request
@@ -500,6 +502,12 @@ None of these is needed to pass Tier 1.
 
 |===
 | Element (how to add it) | Need | Value | Answers | In place when
+
+| One settings file, `skillery-conf.toml`, in place of `development-style.toml` and `quality-profile.toml` (from a later 5.x release than 5.5.2; follow link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml[the steps of the move])
+| optional in 5.x: the old files are read through every 5.x release, and no longer from 6.0.0
+| the settings are in one place, and only what differs from a default is written down
+| Which settings of this project are not the defaults?
+| neither old file is left, and `make check-style check-profile` passes; with every setting at its default there is no `skillery-conf.toml` either
 
 | Port contract check (copy the `check-port-contracts` target, and `check_port_contracts.py` from `templates/quality/` into `scripts/quality/`)
 | optional; necessary at Critical
@@ -620,7 +628,7 @@ So follow the lists above rather than waiting for a finding.
 
 | CI job `artefacts`
 | green on the pull request
-| necessary from Standard
+| necessary from Standard, in a public repository only
 
 | `make build-docs`
 | it succeeds, if the project has a docs site
