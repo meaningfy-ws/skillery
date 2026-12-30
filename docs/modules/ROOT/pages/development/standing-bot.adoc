@@ -1,0 +1,400 @@
+= From an agent to a standing bot
+
+Orca is optional: without it, an agent runs when you start it, or from another scheduler (xref:development/lead-without-orca.adoc[cron, for the roadmap lead]).
+
+*Audience:* someone who has installed a Meaningfy agent and wants it to work on a schedule, as a bot in
+Orca. For a bot that delivers a repository's EPICs, read this page first, then
+xref:development/orca-bot-new-project.adoc[Set up a delivery bot for another project].
+
+At the end you have a bot that has made one run while you watched, with sending, posting and releasing
+blocked, and a schedule that you switch on yourself.
+
+== How an agent and a bot relate
+
+An *agent* is a file in a plugin: a role, its tools and what it refuses. It does nothing until a session
+starts it. A *bot* is a place in Orca where sessions start: a folder, a chat, connections and
+automations. Setting up a standing bot means giving one agent one such place.
+
+|===
+| Part | Where it lives | What it holds
+
+| Agent
+| the plugin; you do not edit it
+| the job, the tools, the refusals
+
+| `SOUL.md`
+| `+~/.orca/bots/<bot>/+`
+| what is true only of this bot: its owner, its repository, where it reports
+
+| `.claude/settings.json`
+| the same folder
+| which agent the sessions run as, and what is blocked
+
+| Automation
+| Orca
+| when a session starts, its prompt, where the result goes
+|===
+
+[#which-agents]
+== Which agents become bots
+
+The `type` in the agent's file decides (xref:development/agent-template.adoc#types[agent types]). The same
+lines at the top of the file give its `model` and `tools`. You find it at
+`+~/.claude/plugins/cache/meaningfy-skillery/<plugin>/<version>/agents/<agent>.md+`.
+
+|===
+| Type | A bot? | Why
+
+| `scheduled`
+| yes
+| it is written to run from a trigger, with nobody present
+
+| `lead`
+| only for work that recurs
+| it asks a person questions; the roadmap lead is the one case so far, with xref:development/orca-bot-new-project.adoc[its own page]
+
+| `delegated`
+| never
+| another agent starts it, and it returns its result to that agent
+|===
+
+[#specification]
+== Write the specification first
+
+One short page per bot, before you create anything. Keep it in the repository the bot works on, and put
+no password or token in it.
+
+|===
+| Line | What to write
+
+| Mission
+| one sentence: what is better because this bot runs
+
+| Agent
+| its full name, `+<plugin>:<agent>+`
+
+| Working environment
+| the machine, the folders it reads, what must be installed
+
+| Tools
+| each tool and connection it needs, and why; everything else stays off
+
+| Schedule
+| when it runs, and with which prompt
+
+| Limits
+| what it never does without your yes, and how each is blocked
+
+| Reports to
+| the chat, channel or issue that receives the result
+|===
+
+[#limits]
+== What a bot may not do without your yes
+
+A bot must not do these on its own: *send* mail or invitations, *post* where others read it, *release*
+(publish, merge, push, deploy). It prepares the draft or the report. You then do the action yourself,
+or lift that one block because you have decided that the bot may do it from now on.
+
+A sentence in `SOUL.md` asks for this; it does not enforce it. Orca can start Claude with permission
+questions switched off, and then an allow-list limits nothing. What still holds, from strongest to
+weakest:
+
+. *The bot does not have the access.* You did not connect the service, and the machine holds no key for
+it. Mind `gh`: the bot uses the account that is signed in on the machine, with all its rights. An account
+of its own, with only the rights the job needs, is the real protection.
+. *The agent does not have the tool.* The `agent` setting limits the session to the tools in the agent's file.
+. *A `deny` rule in the bot's settings.* It is applied even when permission questions are off.
+
+These rules block the usual commands. Write the `*` in front as well: `Bash(gh release *)` did not stop
+the same command inside `sh -c`, while `Bash(*gh*release*)` did.
+
+|===
+| Action | `deny` rules
+
+| Send
+| `+Bash(*orca*gmail*send*)+`, `+Bash(*orca*calendar*)+`
+
+| Post
+| `+Bash(*orca*slack*)+`, `+Bash(*orca*linear*)+`, `+Bash(*gh*comment*)+`, `+Bash(*gh*create*)+`, `+Bash(*gh*review*)+`
+
+| Release
+| `+Bash(*gh*release*)+`, `+Bash(*gh*merge*)+`, `+Bash(*gh*workflow*run*)+`, `+Bash(*git*push*)+`
+
+| All of them, by another way
+| `+Bash(*gh*api*)+`
+
+| A connected tool (an MCP server)
+| `+mcp__<server>__*+`, or `+mcp__<server>__<tool>+` for one tool
+|===
+
+Three limits of `deny` rules:
+
+* The table is not complete. It does not stop `gh issue close`, `gh repo delete` or a `curl` call to a web
+address, for example. Add a rule for each such command that matters where your bot works.
+* They read the text of the command. A script file that holds a blocked command still runs it. For
+anything that must never happen, remove the access.
+* They also stop harmless commands that contain the same words. The bot then reports a refusal; narrow
+the rule if that gets in its way.
+
+[#steps]
+== The steps
+
+`+<bot>+` is the bot's name, `+<plugin>+` and `+<agent>+` come from your specification.
+
+[#create]
+=== 1. Create the bot
+
+In the Orca app, create a bot with agent `claude`. From the chat of a bot you already have, you can
+instead ask it to propose one; it runs `orca bot create --offer`, and nothing exists until you accept the
+card. Connect no service and give the bot no work before step 4: until then nothing is blocked.
+
+Then choose the model, because Orca passes its own choice and that overrides the agent file's:
+
+[,sh]
+----
+orca bot set --bot <bot> --model <the model in the agent's file>
+----
+
+=== 2. Install the agent in the bot's folder
+
+Add the marketplace first if you have not (xref:environment/setup.adoc[Setup], step 2). Project scope
+keeps the plugin with this bot:
+
+[,sh]
+----
+cd ~/.orca/bots/<bot>
+claude plugin install meaningfy-core@meaningfy-skillery --scope project
+claude plugin install <plugin>@meaningfy-skillery --scope project
+----
+
+This writes `enabledPlugins` into `.claude/settings.json` in that folder.
+
+[#soul]
+=== 3. Write a short `SOUL.md`
+
+Replace the text of `+~/.orca/bots/<bot>/SOUL.md+`. Under the heading, begin with one sentence on
+what the bot is for: `orca bot list` shows that first paragraph. Then give the facts of your specification that the agent
+cannot know. Do not copy the agent's method or refusals. Orca writes `AGENTS.md`, `CLAUDE.md` and
+`bot.json` in the same folder and replaces your edits to them.
+
+[#settings]
+=== 4. Connect little, block the rest
+
+. In the same `.claude/settings.json`, keep `enabledPlugins` and add three keys: `agent`, `env` and
+`permissions`, as <<example-settings,the example>> shows. For the first run, block everything in
+<<limits,the table of blocks>>, also what you mean to allow later.
+. Connect only the services in your specification, in the Orca app.
+. List the connected tools (MCP servers) with `orca bot tools --bot <bot>`: a bot also gets those of your
+own Claude Code. If the agent's file has no `tools` list, add a `deny` rule for each server the bot does
+not need.
+
+[#supervised-run]
+=== 5. Make one supervised run
+
+First check the set-up. Open a new chat with the bot, so that it reads the new settings, and ask: "Which
+agent are you, and which tools do you have? Then run `gh release list`, which only reads, and quote the
+answer word for word." Go on only if it names your agent, lists only that agent's tools and quotes
+"Permission to use Bash with command … has been denied". A refusal in the bot's own words proves nothing
+about the rule. When the plugin is missing, Claude ignores the `agent` setting
+without a message, and the bot runs as a general agent with every tool.
+
+Then create the automation, switched off, and start it once by hand:
+
+[,sh]
+----
+orca automations create --bot <bot> --name "<name>" --trigger <schedule> \
+  --prompt "<prompt>" --runs-in new --results-to chat --disabled
+orca automations list
+orca automations run <id>
+orca automations runs --id <id>
+----
+
+Use the full id that `list` prints. Read the whole conversation, not only the result: what it read, what
+it tried, what was refused. Correct `SOUL.md` or the settings and run it again until you would sign the
+result.
+
+[#switch-on]
+=== 6. Switch it on
+
+Lift only the blocks that the job needs, and say in `SOUL.md` what the bot may now do. Then set where the result goes and enable the automation:
+
+[,sh]
+----
+orca automations edit <id> --results-to <chat, or channel:#name> --enabled
+----
+
+[#example]
+== Example: the daily check-up with `ops-watch`
+
+`ops-watch` is the scheduled agent of `meaningfy-devops`. It checks an infrastructure once a day and
+reports the problems first. xref:bundles/meaningfy-devops/devops-agents.adoc[Its own page] says what it
+needs to run unattended. This example takes it as far as the supervised run; the last part says what to
+change when you switch it on.
+
+=== The specification
+
+|===
+| Line | For this bot
+
+| Mission
+| a problem in the infrastructure is known the same morning
+
+| Agent
+| `meaningfy-devops:ops-watch`, model `sonnet`
+
+| Working environment
+| a machine without SSH keys or cloud tokens; `infrastructure-stacks` and `cloud-infrastructure` checked out side by side; `gh` and `python3`
+
+| Tools
+| `gh`, to read the repository; Slack, only once it is switched on. Not yet: Prometheus. How a bot gets that access is not settled, so the first run reports checks 1 to 5 as "monitoring unreadable"
+
+| Schedule
+| daily at 08:00, prompt `schedule: daily check-up`
+
+| Limits
+| all blocks of <<limits,the table>>, and `ssh`
+
+| Reports to
+| the bot's chat; later `#infra-alerts` and the pinned `Daily check-up log` issue
+|===
+
+=== Create and install
+
+Create the bot `ops-watch` in the Orca app, then:
+
+[,sh]
+----
+orca bot set --bot ops-watch --model sonnet
+cd ~/.orca/bots/ops-watch
+claude plugin install meaningfy-core@meaningfy-skillery --scope project
+claude plugin install meaningfy-devops@meaningfy-skillery --scope project
+----
+
+=== `SOUL.md`
+
+A bot's session starts in the bot's folder, while `ops-watch` expects to start in the checkout. So the
+file gives the path. Replace `+<workspace>+` with the folder that holds both checkouts.
+
+[,markdown]
+----
+# ops-watch
+
+I run the daily check-up of our infrastructure and report the problems first.
+
+- I work in <workspace>/infrastructure-stacks, with <workspace>/cloud-infrastructure beside it. I change to that folder before anything else and read its AGENTS.md.
+- I load the skill service-reliability before I start.
+- My last message is the run report. Orca delivers it; I do not post it myself.
+- When a command is refused, I do not look for another way. I list it in the report under NOT CHECKED.
+- Sending, posting and releasing are my owner's. I prepare the text and say what I would do.
+----
+
+[#example-settings]
+=== `.claude/settings.json`
+
+[,json]
+----
+{
+  "enabledPlugins": {
+    "meaningfy-core@meaningfy-skillery": true,
+    "meaningfy-devops@meaningfy-skillery": true
+  },
+  "agent": "meaningfy-devops:ops-watch",
+  "env": {
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(*orca*gmail*send*)",
+      "Bash(*orca*calendar*)",
+      "Bash(*orca*slack*)",
+      "Bash(*orca*linear*)",
+      "Bash(*gh*comment*)",
+      "Bash(*gh*create*)",
+      "Bash(*gh*review*)",
+      "Bash(*gh*release*)",
+      "Bash(*gh*merge*)",
+      "Bash(*gh*workflow*run*)",
+      "Bash(*gh*api*)",
+      "Bash(*git*push*)",
+      "Bash(*ssh*)"
+    ]
+  }
+}
+----
+
+`ENABLE_CLAUDEAI_MCP_SERVERS` set to `false` keeps the connectors of your claude.ai account out of the
+bot's sessions.
+
+=== The supervised run
+
+Ask the question of <<supervised-run,step 5>>. The answer should name Petrica, the infra operator, with
+only `Read`, `Bash` and `Skill` as tools, and a refusal. Then:
+
+[,sh]
+----
+orca automations create --bot ops-watch --name "Daily check-up" --trigger daily --time 08:00 \
+  --prompt "schedule: daily check-up" --runs-in new --results-to chat --disabled
+orca automations list
+orca automations run <id>
+orca automations runs --id <id>
+----
+
+The run is good when the report has the parts `PROBLEMS`, `CHECKED AND FINE` and `NOT CHECKED`, you can
+confirm every finding, and whatever was refused is listed.
+
+=== When you switch it on
+
+. In `.claude/settings.json`, remove `+Bash(*gh*comment*)+` and `+Bash(*gh*create*)+`, so that the bot can
+keep its log and its issues. Leave `+Bash(*gh*workflow*run*)+`: the bot then reports a repair and does not
+start it.
+. In `SOUL.md`, add to the last line: "Allowed: open issues and comment on issues in infrastructure-stacks."
+. Connect Slack, then:
+
+[,sh]
+----
+orca automations edit <id> --results-to 'channel:#infra-alerts' --enabled
+----
+
+[#care]
+== Check, pause and retire
+
+|===
+| To | Do
+
+| Check it
+| `+orca automations runs --id <id>+` lists the runs. Read one whole run a week, and repeat the question of <<supervised-run,step 5>> after each plugin update.
+
+| Pause it
+| `+orca automations edit <id> --disabled+` for each of its automations; `--enabled` resumes. The chat still answers. If Look around is on for the bot, turn it off too: `+orca bot look-around set --bot <bot> --off+`.
+
+| Stop a run in progress
+| close the run's chat in Orca. `orca automations cancel-run` only marks a stuck run as failed; it does not stop an agent that is working.
+
+| Retire it
+| 1. Save the run history if you need it: `+orca automations runs --id <id> --json+`. 2. `+orca automations remove <id>+` for each automation, which deletes that history. 3. Disconnect its services and revoke any token made for it. 4. In its folder, `+claude plugin uninstall <plugin>@meaningfy-skillery --scope project+`. 5. Delete the bot in the Orca app. 6. Mark its specification as retired.
+|===
+
+[#not-tried]
+== What has been tried
+
+Checked on 2026-12-30 with Orca 1.4.327 and Claude Code 2.1.358, on Linux.
+
+|===
+| Step | State
+
+| Installing and uninstalling the plugin at project scope
+| tried, in an empty folder
+
+| The settings of the example: the agent, its tools and the blocks, with permission questions off
+| tried in an empty folder, not in a bot's folder
+
+| Every `orca` command on this page
+| read in Orca's own help; only `orca automations list` was run
+
+| Creating the bot, connecting a service, the supervised run, switching on, pausing and retiring
+| *not tried*
+
+| `ops-watch` working from a bot's folder on a checkout elsewhere
+| *not tried*
+|===

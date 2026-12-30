@@ -97,6 +97,7 @@
 ** xref:development/releasing.adoc[]
 ** xref:development/skill-template.adoc[]
 ** xref:development/spine.adoc[]
+** xref:development/standing-bot.adoc[]
 ** xref:development/token-economy.adoc[]
 ** xref:development/upgrading-to-5.adoc[]
 ** xref:development/use-case-gap-map.adoc[]

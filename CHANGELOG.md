@@ -26,6 +26,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `rule-learner`, `rule-steward`, `meaningfy-voice`, `skill-orchestration`, `sales-operations`,
   `sales-pipeline-custody` and `sales-qualification`
   ([external dependencies](docs/modules/ROOT/pages/development/external-dependencies.adoc)).
+- The page `standing-bot.adoc` (#1199): how to make an installed agent a standing bot in Orca, with `ops-watch`
+  as the example. `orca-bot-new-project.adoc` links to it and keeps what is specific to delivery.
 
 ### Changed
 
