@@ -21,6 +21,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-planning`, `epic-delivery`: if a repository's `AGENTS.md` has a *Change path*, it says which work needs an
   EPIC, not only for a bug fix. Without one, nothing changes.
 
+### Fixed
+
+- `project-setup`: `make check-integrity` gives `BASE` to the check as it is written, and the shell no longer reads
+  it. `BASE='"--settings"'`, with quotes inside the value, compared only `ruff.toml` and `mypy.ini`, and passed on a
+  branch that had removed tests. An existing project gets this when it copies the `check-integrity` target from the
+  new `Makefile`.
+
 ### Removed
 
 - **BREAKING:** the bundle `meaningfy-legal`, with the skill `contract-practice`, the agent `lawyer`, the mod
