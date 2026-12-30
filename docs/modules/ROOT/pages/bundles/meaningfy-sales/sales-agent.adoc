@@ -14,8 +14,8 @@ reached through the Odoo MCP server named *`odoo`* (xref:environment/mcp-setup.a
 Step 3d). The agent acts as your Odoo user.
 . *Google Workspace* (mail and calendar) through the server named *`google-workspace`*
 (Step 3c), or the CLI's built-in connectors.
-. *A vault folder for the run notes* and the company memory, as for
-xref:bundles/vault-assistant/vault-assistant.adoc[`vault-assistant`].
+. *A vault folder for the run notes*, and the company memory's MCP server, configured for your user,
+never inside the vault.
 . *Your `sales-config.yaml`*, kept in your vault, never in skillery:
 <<your-sales-config-yaml,its seven keys and a filled example>>. Without it, every run stops before
 writing.
@@ -148,8 +148,10 @@ run note with its old value, so it can be reversed, and nothing is sent or delet
 
 * *Claude Desktop or Cowork scheduled tasks* load skills, not agent files: paste the prompt above into the task; the skill
 carries the same contract as the agent.
-* *Claude Code from a scheduler* (cron, launchd): `+claude -p --agent meaningfy-sales:sales-agent "close day"+`, following the scheduler pattern of the `vault-setup` skill
-(`references/scheduler.md`).
+* *Claude Code from a scheduler* (cron, launchd): `+claude -p --agent meaningfy-sales:sales-agent "close day"+`, following the scheduler
+pattern of the `rule-steward` skill (`references/schedule.md`). Its `--allowedTools` list fits only that skill's report:
+write your own, with the Odoo and mail tools and the note folder this run needs. Every tool not on the list is refused. Start
+`claude` once by hand in the folder where the scheduler starts it (the vault root) first and accept the trust question.
 
 == Your day and your week
 

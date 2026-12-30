@@ -37,10 +37,6 @@ running session).
 | Differs
 | Task Scheduler instead of cron. The Windows form of its read rule is untested.
 
-| The scheduled morning note of `vault-daily`
-| Differs
-| Task Scheduler instead of cron. The Windows form is untested.
-
 | The project commands that run `make` and `python3`, in projects and in this repository
 | Untested
 | No page gives a Windows form.
@@ -106,9 +102,6 @@ same root `VERSION`.
 | `meaningfy-devops`
 | ...operate servers and stacks
 
-| `vault-assistant`
-| ...keep a personal Obsidian vault (a workflow bundle)
-
 | `meaningfy-navigator`
 | ...want to see, while you work, which change you are on and which skills run (a mod, no skills)
 |===
@@ -152,7 +145,7 @@ bundle loads exactly its own skills and agents. The first number counts skills, 
 `meaningfy-core` 18 / 2,
 `meaningfy-consulting` 2 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
 `meaningfy-building` 20 / 8, `meaningfy-devops` 4 / 3,
-`vault-assistant` 9 / 0, `meaningfy-navigator` 0 / 0 (`+claude plugin details <bundle>+` lists them).
+`meaningfy-navigator` 0 / 0 (`+claude plugin details <bundle>+` lists them).
 With `meaningfy-building`, the `/openspec-…` skills work only after a repository is prepared: check them
 then, as xref:bundles/meaningfy-building/index.adoc#prerequisites[its prerequisites] describe.
 
@@ -339,7 +332,6 @@ Each bundle's page lists its own prerequisites:
 * xref:bundles/meaningfy-architecture/index.adoc#prerequisites[`meaningfy-architecture`]
 * xref:bundles/meaningfy-building/index.adoc#prerequisites[`meaningfy-building`]
 * xref:bundles/meaningfy-devops/index.adoc#prerequisites[`meaningfy-devops`]
-* xref:bundles/vault-assistant/index.adoc#prerequisites[`vault-assistant`]
 * xref:bundles/meaningfy-navigator/index.adoc#prerequisites[`meaningfy-navigator`]
 
 == 4. Update

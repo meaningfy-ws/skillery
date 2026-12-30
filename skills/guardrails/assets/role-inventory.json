@@ -1,5 +1,5 @@
 {
-  "bundles": ["meaningfy-core", "meaningfy-consulting", "meaningfy-sales", "meaningfy-architecture", "meaningfy-building", "meaningfy-devops", "vault-assistant", "meaningfy-navigator"],
+  "bundles": ["meaningfy-core", "meaningfy-consulting", "meaningfy-sales", "meaningfy-architecture", "meaningfy-building", "meaningfy-devops", "meaningfy-navigator"],
   "models": {"opus": "claude-opus-5-6", "sonnet": "claude-sonnet-5-6"},
   "runs": {"hard-call": "opus", "classification": "sonnet", "classification-second-look": "opus", "roadmap-lead": "opus", "catalogue-eval": "sonnet"},
   "modes": {"spawn-model": "deny", "sandbox-bypass": "warn"},

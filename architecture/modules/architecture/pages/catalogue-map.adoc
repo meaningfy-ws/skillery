@@ -5,7 +5,7 @@
 // agent's frontmatter (agents/*.md), bundles.yaml and facets.yaml.
 // tests/test_skill_inventory.py fails the build if this drifts.
 
-67 skills and 17 agents across 8 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`].
+58 skills and 17 agents across 7 bundles. Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`].
 
 == Bundle requirements
 
@@ -20,7 +20,6 @@ flowchart LR
   b_meaningfy_architecture["meaningfy-architecture"]
   b_meaningfy_building["meaningfy-building"]
   b_meaningfy_devops["meaningfy-devops"]
-  b_vault_assistant["vault-assistant"]
   b_meaningfy_navigator["meaningfy-navigator"]
   b_meaningfy_sales --> b_meaningfy_consulting
   b_meaningfy_building --> b_meaningfy_architecture
@@ -287,31 +286,6 @@ flowchart LR
   style a_infra_reviewer fill:#5a2d82,color:#ffffff,stroke:#000
 ....
 
-=== vault-assistant diagram
-
-[mermaid]
-....
-flowchart LR
-  s_vault_setup["vault-setup"]
-  s_vault_conventions["vault-conventions"]
-  s_vault_project["vault-project"]
-  s_vault_resume["vault-resume"]
-  s_vault_capture["vault-capture"]
-  s_vault_promote["vault-promote"]
-  s_vault_tidy["vault-tidy"]
-  s_vault_planning["vault-planning"]
-  s_vault_daily["vault-daily"]
-  style s_vault_setup fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_conventions fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_project fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_resume fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_capture fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_promote fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_tidy fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_planning fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_daily fill:#1e1e1e,color:#ffffff,stroke:#000
-....
-
 === meaningfy-navigator diagram
 
 [mermaid]
@@ -424,7 +398,7 @@ Cross-cutting basics everyone installs: clear technical writing, explanatory-wri
 | `experimental`
 | `methodology`
 | `rule-learner`, `rule-steward`
-| `rule-learner`, `rule-steward`, `vault-conventions`, `vault-setup`
+| `rule-learner`, `rule-steward`, `vault-conventions`
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/rule-learner/SKILL.md[`rule-learner`]
 | Use in any session when the owner states how work should be done or corrects the agent ("always", "never"): draft rules from their own words for one approval card.
@@ -1248,113 +1222,6 @@ The operations role: provision and change servers as code (infrastructure-operat
 | —
 |===
 
-== vault-assistant
-
-The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated, but keep using it: the plugin vaultsmith, whose repository is private, is to replace it and cannot do so yet; this bundle leaves skillery in a major version, once the switch works.
-
-|===
-| Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-setup/SKILL.md[`vault-setup`]
-| Bootstrap or complete a Meaningfy personal Obsidian vault and its tooling, the way project-setup does for a repository: create the vault layout and its `vault-files/` sibling, the templates for every kind, the vault's agent instructions (`AGENTS.md` with the owner profile and write rules) and the per-CLI permission settings; then guide, per operating system (Windows or Linux), installing Obsidian with its CLI, the external obsidian-skills plugin, sync through Google Drive (Insync) or OneDrive, the company memory's MCP server, mail and calendar connectors, the optional ingestion opt-in and a scheduled daily run; end with a check of every prerequisite.
-| `knowledge`
-| `personal`
-| `obsidian`
-| `any`
-| `stable`
-| `practice`
-| `vault-conventions`, `rulebook`
-| `vault-conventions`, `vault-daily`, `rulebook`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-conventions/SKILL.md[`vault-conventions`]
-| Meaningfy's note conventions for a personal Obsidian vault: folders, note kinds, links.
-| `knowledge`
-| `personal`
-| `obsidian`
-| `any`
-| `stable`
-| `policy`
-| `vault-setup`
-| `vault-setup`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `rulebook`, `rule-learner`, `rule-steward`, `sales-operations`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-project/SKILL.md[`vault-project`]
-| Start or close a project in a Meaningfy Obsidian vault: `new NAME` runs the charter gate; `close PROJECT` archives it after the owner's yes.
-| `knowledge`
-| `personal`
-| `obsidian`
-| `any`
-| `stable`
-| `practice`
-| `vault-conventions`, `vault-resume`, `vault-capture`
-| `vault-conventions`, `vault-resume`, `vault-capture`, `vault-tidy`, `vault-planning`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-resume/SKILL.md[`vault-resume`]
-| Start a work session on one project in a Meaningfy Obsidian vault: read its charter, sessions and tasks and summarise where things stand.
-| `knowledge`
-| `personal`
-| `obsidian`
-| `any`
-| `stable`
-| `practice`
-| `vault-conventions`, `vault-capture`, `vault-project`
-| `vault-conventions`, `vault-capture`, `vault-project`, `vault-daily`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-capture/SKILL.md[`vault-capture`]
-| File what matters into one project's files in a Meaningfy Obsidian vault, at session end, as a dated `sessions.md` entry.
-| `knowledge`
-| `personal`
-| `obsidian`
-| `any`
-| `stable`
-| `practice`
-| `vault-conventions`, `vault-resume`, `vault-project`
-| `vault-conventions`, `vault-resume`, `vault-project`, `vault-daily`, `vault-promote`, `rule-learner`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-promote/SKILL.md[`vault-promote`]
-| Promote a staged note out of `00 Inbox/proposed/` in a Meaningfy Obsidian vault into a project's `artefacts/` or `03 Resources/`: after checking it carries `kind` and every property and section its kind requires, and moving it so every wikilink follows.
-| `knowledge`
-| `personal`
-| `obsidian`
-| `any`
-| `stable`
-| `practice`
-| `vault-conventions`, `vault-tidy`, `rulebook`
-| `vault-conventions`, `vault-tidy`, `vault-capture`, `vault-planning`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-tidy/SKILL.md[`vault-tidy`]
-| Tidy a Meaningfy Obsidian vault on the owner's request: survey it, present a written plan of every move, merge, rename and delete (and every wikilink each affects), and apply the plan only after an explicit yes, moving so links follow.
-| `knowledge`
-| `personal`
-| `obsidian`
-| `any`
-| `stable`
-| `practice`
-| `vault-conventions`, `vault-promote`, `vault-project`
-| `vault-conventions`, `vault-promote`, `vault-project`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-planning/SKILL.md[`vault-planning`]
-| Plan and review the owner's objectives in a Meaningfy Obsidian vault across year, quarter (OKRs), month and week.
-| `knowledge`
-| `personal`
-| `obsidian`
-| `any`
-| `stable`
-| `practice`
-| `vault-conventions`, `vault-daily`, `vault-promote`, `vault-tidy`
-| `vault-daily`, `vault-project`, `vault-conventions`, `vault-promote`, `rule-steward`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-daily/SKILL.md[`vault-daily`]
-| Write today's morning note in a Meaningfy Obsidian vault (`04 Daily/YYYY-MM-DD.md`, private) from live sources: the calendar, the inbox and sent mail since the previous note, the master to-do list `05 To Do/To-Do.md`, this week's plans: keep the master list current (ticks flow back, waiting-on-replies tracked), and create reply drafts, never sending anything.
-| `knowledge`
-| `personal`
-| `obsidian`
-| `any`
-| `stable`
-| `practice`
-| `vault-conventions`, `vault-planning`, `meaningfy-voice`, `vault-setup`
-| `meaningfy-voice`, `vault-planning`, `vault-conventions`, `vault-setup`, `vault-capture`, `vault-resume`
-|===
-
 == meaningfy-navigator
 
 Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop).
@@ -1433,10 +1300,6 @@ Computed from the skill folders; each row is work left for the skill's type. *Mi
 
 | `infrastructure-security`
 | `policy`
-| `assets/templates`
-
-| `vault-setup`
-| `practice`
 | `assets/templates`
 |===
 
@@ -1526,7 +1389,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `knowledge`
 | the owner's personal notes, plans and rhythm
-| `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `skill-orchestration`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`
+| `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `skill-orchestration`
 
 | `contracts`
 | draft, revise and align contracts and other legal agreements
@@ -1560,7 +1423,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `personal`
 | the owner's own vault and rhythm
-| `rule-steward`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`
+| `rule-steward`
 
 | `operations`
 | running infrastructure, CI/CD and monitoring
@@ -1618,7 +1481,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `obsidian`
 | Obsidian vaults
-| `rule-steward`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`
+| `rule-steward`
 |===
 
 === stage
@@ -1656,7 +1519,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `any`
 | no single stage
-| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `skill-orchestration`, `executive-communication`, `session-retrospective`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `technical-writer` _(agent)_
+| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `skill-orchestration`, `executive-communication`, `session-retrospective`, `technical-writer` _(agent)_
 |===
 
 === maturity
@@ -1670,7 +1533,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `stable`
 | in use and maintained
-| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `meaningfy-git-workflow`, `guardrails`, `executive-communication`, `semantic-consulting-coach`, `decision-package`, `proposal-writing`, `estimation`, `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `epic-planning`, `epic-portfolio-review`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `project-setup`, `ci-cd-delivery`, `meaningfy-release`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `epic-planner` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_
+| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `meaningfy-git-workflow`, `guardrails`, `executive-communication`, `semantic-consulting-coach`, `decision-package`, `proposal-writing`, `estimation`, `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `epic-planning`, `epic-portfolio-review`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `project-setup`, `ci-cd-delivery`, `meaningfy-release`, `epic-planner` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_
 
 | `deprecated`
 | kept for now; do not start using it
@@ -1688,11 +1551,11 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `practice`
 | how to do one craft well; loaded by one worker for one task
-| `explanatory-writing`, `live-conversation`, `meaningfy-git-workflow`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `executive-communication`, `semantic-consulting-coach`, `decision-package`, `proposal-writing`, `estimation`, `sales-qualification`, `sales-conversations`, `linkml-engineering`, `formal-reasoning`, `concept-classification`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `design-by-contract`, `test-suite-care`, `ui-testing`, `project-setup`, `ci-cd-delivery`, `stack-operations`, `service-reliability`, `vault-setup`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`
+| `explanatory-writing`, `live-conversation`, `meaningfy-git-workflow`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `executive-communication`, `semantic-consulting-coach`, `decision-package`, `proposal-writing`, `estimation`, `sales-qualification`, `sales-conversations`, `linkml-engineering`, `formal-reasoning`, `concept-classification`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `design-by-contract`, `test-suite-care`, `ui-testing`, `project-setup`, `ci-cd-delivery`, `stack-operations`, `service-reliability`
 
 | `policy`
 | what must or must not happen; pasted into briefs or enforced by hooks
-| `writing-antipatterns`, `meaningfy-voice`, `guardrails`, `sales-pipeline-custody`, `sales-accounts`, `modelling-conventions`, `stage-check`, `assurance-profile`, `infrastructure-security`, `vault-conventions`
+| `writing-antipatterns`, `meaningfy-voice`, `guardrails`, `sales-pipeline-custody`, `sales-accounts`, `modelling-conventions`, `stage-check`, `assurance-profile`, `infrastructure-security`
 
 | `template`
 | artefacts copied as they are, by a script

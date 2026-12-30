@@ -31,13 +31,17 @@ issues:
   - id: epic-delivery-docs-review-set
     title: "`epic-delivery` docs stage: say that the code review set is skipped."
     group: tickets
-  # What is left of two archived EPICs that UC-W6 and UC-W16 still wait for.
+  # What UC-W1, UC-W6 and UC-W16 still wait for, or have elsewhere.
   - id: add-devops-bundle
     title: "DevOps (UC-W6): the unattended runtime and its allow-listed operations, in `infrastructure-stacks`; needs the owner's hand-runs IT-1..IT-4."
     group: deferred-issues
     initiative: catalogue-features
   - id: named-workers-and-legal
     title: "Legal documents (UC-W16): served by the contract repository's own agent (`meaningfy-ws/legal-agreements`); Odoo access and the live trial follow there."
+    group: deferred-issues
+    initiative: catalogue-features
+  - id: vault-work-in-vaultsmith
+    title: "Vault work (UC-W1): served by the plugin `vaultsmith` (`meaningfy-ws/vaultsmith`); skillery keeps the three rule skills."
     group: deferred-issues
     initiative: catalogue-features
 # Open work only. An archived EPIC leaves the file once no open proposal names it in
@@ -137,9 +141,6 @@ initiatives:
         starts_after: []
       - id: archived-handover-check
         summary: "The hand-over check reads the note of an archived change on the pull request that archives it (issue 1134)."
-        starts_after: []
-      - id: retire-vault-assistant
-        summary: "Skillery names the nine vault skills at the plugin `vaultsmith` and announces that the bundle `vault-assistant` leaves (issues 830, 831, 832); nothing is deleted."
         starts_after: []
       - id: concept-classification
         summary: "A reliable classification of a model's classes under foundational frameworks, always with a best category and its doubt, and a run record kept in each project."
@@ -259,9 +260,6 @@ initiatives:
         summary: Templates of 15 mixed skills move to copy scripts with copy tests (SK-10).
         starts_after: []
         appetite: LARGE
-      - id: remove-vault-assistant
-        summary: "The bundle `vault-assistant`, its nine skills, specs, probes and pages are removed (issue 688): a breaking change. Waits until the switch to vaultsmith works: a switch test on 2026-12-30 showed that it does not yet; not shaped. Starts from `evidence/removal-list.md` and `inputs/vaultsmith-facts.md` in `openspec/changes/archive/2026-12-29-retire-vault-assistant/`."
-        starts_after: [retire-vault-assistant]
       - id: invariant-trace
         summary: "A check that every invariant of a PLAN traces to a contract or a test (split from `contracts-in-code`, DEC-11); not shaped."
         starts_after: [contracts-in-code]

@@ -42,7 +42,7 @@ If a change helps the agent but confuses the user, it is not done.
 reusable knowledge in an agent body is a defect: move it to the skill that owns it.
 . *One owner per fact.* A rule lives in exactly one skill; everything else cites it
 (`tests/ownership.yaml` is the tripwire). Duplication is the most common way a catalogue rots.
-. *Reference, don't copy.* External skills (superpowers, stream-coding, obsidian-skills, ...) are
+. *Reference, don't copy.* External skills (superpowers, stream-coding, ...) are
 dependencies, declared and linked. Vendor one only with the provenance note and the review set
 out below; never install from a directory sight-unseen.
 *Third-party content.* Read every file of an external skill, and every URL it tells the agent to

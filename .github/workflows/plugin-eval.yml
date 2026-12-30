@@ -11,7 +11,7 @@ on:
         description: Bundle to evaluate
         required: true
         type: choice
-        options: [meaningfy-core, meaningfy-consulting, meaningfy-sales, meaningfy-architecture, meaningfy-building, vault-assistant]  # the six of evaluate-catalogue D-8
+        options: [meaningfy-core, meaningfy-consulting, meaningfy-sales, meaningfy-architecture, meaningfy-building]  # evaluate-catalogue D-8, without the removed vault-assistant
       case:
         description: Case name glob
         default: "*"

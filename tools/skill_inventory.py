@@ -601,8 +601,8 @@ def render(
         "// agent's frontmatter (agents/*.md), bundles.yaml and facets.yaml.",
         "// tests/test_skill_inventory.py fails the build if this drifts.",
         "",
-        f"{total} skills and {len(agents)} agents across {len(bundles)} bundles (role bundles plus the "
-        "`vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your "
+        f"{total} skills and {len(agents)} agents across {len(bundles)} bundles. "
+        "Install `meaningfy-core` plus the bundle(s) matching your "
         "role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root "
         f"{_github('README.md', '`README.md`')}.",
         "",

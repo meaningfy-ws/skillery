@@ -27,9 +27,9 @@
 | 3
 
 | `personal`
-| 1
-| 2
-| 2
+| 0
+| 0
+| 5
 
 | `operations`
 | 0
@@ -62,7 +62,7 @@ Building software with AI agents.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/programming-partner-and-team-lead/spec.md[UC-W18] Programming partner and team lead
 | a Meaningfy developer
 | `covered`
-| `epic-planner` _(agent)_, `team-lead` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `technical-writer` _(agent)_, `development-style`, `platform-realisation`, `product-discovery`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `stage-check`, `cosmic-python`, `design-by-contract`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `test-suite-care`, `ui-testing`, `project-setup`, `assurance-profile`, `ci-cd-delivery`, `meaningfy-release`, `meaningfy-git-workflow`, `guardrails`, `technical-writing`, `rulebook`, `rule-learner`, `test-strategy`
+| `epic-planner` _(agent)_, `team-lead` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `technical-writer` _(agent)_, `development-style`, `platform-realisation`, `product-discovery`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `stage-check`, `cosmic-python`, `design-by-contract`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `test-suite-care`, `ui-testing`, `project-setup`, `assurance-profile`, `ci-cd-delivery`, `meaningfy-release`, `meaningfy-git-workflow`, `guardrails`, `technical-writing`, `rulebook`, `rule-learner`, `rule-steward`, `test-strategy`
 | —
 | high
 
@@ -169,9 +169,9 @@ The owner's own vault and rhythm.
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/vault-work/spec.md[UC-W1] Vault work
 | a Meaningfy colleague working in a personal vault
-| `covered`
-| `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `rulebook`, `rule-learner`, `rule-steward`
-| `add-vault-local-config`
+| `missing`
+| —
+| `vault-work-in-vaultsmith`
 | medium
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/life-coach-and-personal-growth/spec.md[UC-W2] Life coach and personal growth
@@ -190,15 +190,15 @@ The owner's own vault and rhythm.
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/planning-across-horizons/spec.md[UC-W4] Planning across horizons
 | the owner
-| `partial`
-| `vault-planning`, `vault-daily`
+| `missing`
+| —
 | `add-personal-assistants`
 | high / low
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/quick-companion-on-the-go/spec.md[UC-W5] Quick companion on the go
 | the owner, away from the desk
-| `partial`
-| `vault-capture`
+| `missing`
+| —
 | `add-personal-assistants`
 | low
 |===
@@ -293,7 +293,7 @@ How sure each use case's text is (its Open Points) and the first question only t
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/vault-work/spec.md[UC-W1]
 | medium
-| Does "works and tasks, not projects" rename `01 Projects/` and the project files for every vault, or is it one colleague's local name for the same shape?
+| —
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/life-coach-and-personal-growth/spec.md[UC-W2]
 | low
