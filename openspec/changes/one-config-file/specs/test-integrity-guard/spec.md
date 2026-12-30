@@ -31,5 +31,9 @@ settings give on each side. An override's own `decision` value SHALL lift its ro
 - **THEN** the guard reports no profile finding
 
 #### Scenario: A first scaffold
-- **WHEN** the merge base has no `scripts/quality/assurance-tiers.tsv`
+- **WHEN** the merge base has no `scripts/quality/assurance-tiers.tsv` and the branch edits no `quality-profile.toml` that stood there
 - **THEN** the guard reports no profile finding
+
+#### Scenario: An old profile loses its tier as the registry arrives
+- **WHEN** the merge base has a `quality-profile.toml` with `tier = "critical"` and no `scripts/quality/assurance-tiers.tsv`, and the branch adds that registry and drops the tier line
+- **THEN** each row whose level falls from Critical to Standard is a finding and the guard exits 1

@@ -56,7 +56,9 @@ rest was decided by recommendation, without asking you. Recommendation for all: 
 ## 5. Demo and assessment
 
 An agent ran the demo on throwaway repositories, on the merged code (`0f6ffad0e`). The commands and output
-are in [`demo-output.md`](demo-output.md), under *Second run*. You have not run it yourself.
+are in [`demo-output.md`](demo-output.md), under *Second run*. You have not run it yourself. After it,
+[#1195](https://github.com/meaningfy-ws/skillery/pull/1195) corrected the check that guards against weakened
+tests and made the move name the comments it leaves out; the demo was not repeated for that.
 
 | Step | Verdict | What was seen |
 |---|---|---|
