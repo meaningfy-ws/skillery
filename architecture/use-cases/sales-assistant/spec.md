@@ -19,8 +19,8 @@ Sales assistant: groom the CRM, keep accounts, write customised emails in a pred
 **Out of Scope:**
 
 Deciding whether a new lead or partnership deserves attention (UC-W9), qualifying a prospect in a
-conversation (UC-W10), writing proposals (UC-W8), producing sales materials such as brochures and
-case studies (a separate project), and server deployment of the agent (slice 3).
+conversation (UC-W10), writing proposals (UC-W8), and producing sales materials such as brochures and
+case studies (a separate project).
 
 **Artefacts:**
 

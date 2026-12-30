@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/sales-assistant/spec.md sha256:f440ee449884e429aa454e81ac90deb57cda55c65cf581a3cb0bb0fe3fd0788b; edit the use case -->
+<!-- generated from architecture/use-cases/sales-assistant/spec.md sha256:a8184db3fc2a3106161cbf539c98ba93fbd6f80119c31a2b18169a976b1c6baa; edit the use case -->
 # UC-W7 Sales assistant
 
 ## Purpose
@@ -20,8 +20,8 @@ Sales assistant: groom the CRM, keep accounts, write customised emails in a pred
 **Out of Scope:**
 
 Deciding whether a new lead or partnership deserves attention (UC-W9), qualifying a prospect in a
-conversation (UC-W10), writing proposals (UC-W8), producing sales materials such as brochures and
-case studies (a separate project), and server deployment of the agent (slice 3).
+conversation (UC-W10), writing proposals (UC-W8), and producing sales materials such as brochures and
+case studies (a separate project).
 
 **Artefacts:**
 
