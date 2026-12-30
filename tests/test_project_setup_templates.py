@@ -1968,7 +1968,7 @@ def test_overrides_print_a_note(tmp_path):
 def test_deleted_profile_is_rewritten_with_warning(tmp_path):  # INV-4
     assert _assure(tmp_path, "--assurance", "script").returncode == 0
     (tmp_path / "quality-profile.toml").unlink()
-    done = _assure(tmp_path, "--skip-existing")
+    done = _assure(tmp_path, "--assurance", "standard", "--skip-existing")
     assert done.returncode == 0, done.stdout + done.stderr
     assert 'tier = "standard"' in _text(tmp_path / "quality-profile.toml")
     assert "WARNING: Makefile" in done.stdout  # the kept Makefile still holds Script's lists
@@ -3662,6 +3662,63 @@ def test_adv_style_crlf_record_is_read(tmp_path):
     done = _assure(tmp_path, "--dry-run")
     assert done.returncode == 0, done.stdout + done.stderr
     assert "assurance: script" in done.stdout
+
+
+# ---- one-config-file DD-13: AGENTS.md names a value that no settings file records -------------------
+
+CRITICAL_LIBRARY = ("-a", "library", "--assurance", "critical")
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    ("lost", "flags", "offered"),
+    [
+        ([STYLE_RECORD], (), []),
+        ([STYLE_RECORD, "quality-profile.toml"], (), ["--style"]),
+        (["quality-profile.toml"], ("-a", "library"), ["--assurance"]),
+        (["quality-profile.toml"], ("--minimal",), []),
+    ],
+    ids=["lost-record", "misnamed-settings", "lost-profile", "lost-profile-minimal"],
+)
+def test_lost_settings_named_in_agents_stop_the_run(tmp_path, lost, flags, offered):
+    setup, named = (CRITICAL_LIBRARY, "tier critical")
+    if STYLE_RECORD in lost:
+        setup, named = (("--style", "low-code"), "style low-code")
+    assert _assure(tmp_path, *setup).returncode == 0
+    for name in lost:
+        (tmp_path / name).unlink()
+    if len(lost) > 1:  # a moved repository, its one settings file misnamed
+        (tmp_path / "skillery_conf.toml").write_text('style = "low-code"\n', encoding="utf-8")
+    agents, line = tmp_path / "AGENTS.md", "- **Development style:** "
+    # every such line counts, in each form the style check reads
+    agents.write_text(
+        _text(agents).replace(f"{line}low-code", f"{line}engineered\n  {line}`low-code`"),
+        encoding="utf-8",
+    )
+    before = _snapshot(tmp_path)
+    done = _assure(tmp_path, "--force", *flags)
+    assert _snapshot(tmp_path) == before
+    assert (done.returncode, len(done.stderr.splitlines())) == (2, 1), done.stderr
+    assert f"AGENTS.md names the {named} but no settings file records it" in done.stderr
+    # the hint offers a flag only where the script then accepts it
+    assert [flag for flag in ("--style", "--assurance") if flag in done.stderr] == offered
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    ("setup", "flags", "tier"),
+    [(CRITICAL_LIBRARY, CRITICAL_LIBRARY, "critical"), ((), (), "standard")],
+    ids=["tier-given", "same-values"],
+)
+def test_lost_settings_with_the_value_given_or_the_default_proceed(tmp_path, setup, flags, tier):
+    assert _assure(tmp_path, *setup).returncode == 0
+    for name in (STYLE_RECORD, "quality-profile.toml"):
+        (tmp_path / name).unlink()
+    agents = tmp_path / "AGENTS.md"
+    agents.write_text(_text(agents) + "- **Development style:** engineered\n", encoding="utf-8")
+    done = _assure(tmp_path, *flags, "--force")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert f'tier = "{tier}"' in _text(tmp_path / "quality-profile.toml")
 
 
 # --- AI attribution off from the first commit (#409) ---

@@ -159,6 +159,8 @@ which deletes two files and writes none. `read` gathers the six texts and the ba
   Then the recorded style is `style`, else `engineered`. The recorded tier is a written `tier`;
   else, with the registry, the style's default; else there is none. A `--style` or `--assurance`
   that differs from a recorded one is refused, as today.
+- Where `AGENTS.md` names a style or a tier, no settings file records it and no flag gives it, it
+  exits 2 before writing anything, `--force` included: the file is lost or misnamed (DD-13).
 - It installs `skillery_conf.py` and the style table wherever it installs `check_style.py`.
 - With no settings file it calls `init` only when the style, the tier or the archetype is not the
   default. `init <target> --style --tier --archetype --date [--decision] --styles` writes the keys

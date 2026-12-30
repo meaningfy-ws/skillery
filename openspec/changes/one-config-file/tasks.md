@@ -86,7 +86,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   2. Write failing tests: a set-up default repository refuses `--assurance critical`; a repository with old files gets the NOTE, with the template's path when it has no reader; settings lacking a needed `tier` line exit 2 with nothing written; a fresh default scaffold runs with a `python3` stub that fails.
   3. Replace the three `sed` and `awk` reads by the `show` call of D-7, and remove the stop of DD-6 with its test.
   Reuses: `skillery_conf.py show`. Impact: `scaffold.sh` is called by `tools/setup_manifest.py` and the tests.
-  Keep: the refusals of a differing `--style` or `--assurance`. Done when: `pytest tests/test_project_setup_templates.py` passes.
+  Keep: the refusals of a differing `--style` or `--assurance`; the stop of DD-13 with its tests, for both generations. Done when: `pytest tests/test_project_setup_templates.py` passes.
 - [ ] 2.3 Write the settings with `init` in the scaffold · D-7 · DEC-2 · small 20
   Files: `skills/project-setup/scripts/scaffold.sh`, `T/test_project_setup_templates.py`, `T/test_development_style.py`
   Steps:

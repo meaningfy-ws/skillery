@@ -218,6 +218,25 @@ if [[ -f "$PROFILE" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]]; then
   grep -q '^\[\[override\]\]' "$PROFILE" \
     && echo "NOTE: quality-profile.toml has [[override]] tables: move their targets between CHECKS and ADVISORY in the Makefile by hand."
 fi
+# A value that AGENTS.md names and no settings file records (one-config-file DD-13): the file is lost
+# or misnamed, and a run would write the default over the only sign of it. A given flag is not stopped.
+# other_named LABEL VALUE : the first other value on such a line, matched as the checks match it.
+other_named() {
+  [[ -f "$TARGET/AGENTS.md" ]] || return 0
+  LC_ALL=C sed -n -E "s/^[[:space:]]*-[[:space:]]*\*\*$1:\*\*[[:space:]]*\`?([[:alnum:]_-]+).*/\1/p" "$TARGET/AGENTS.md" \
+    | awk -v value="$2" '$0 != value && !found++'
+}
+if [[ "$HAS_RECORD" -eq 0 && "$STYLE_GIVEN" -eq 0 ]]; then
+  named="$(other_named "Development style" "$STYLE")"
+  # In a repository already set up, --style with another style is refused above: offer it only elsewhere.
+  hint="" ; [[ -z "$RECORDED" ]] && hint=", or give --style"
+  [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the style $named but no settings file records it; restore the file (git log -- development-style.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
+fi
+if [[ "$ARCHETYPE" != "doc-only" && ! -f "$PROFILE" && "$ASSURANCE_SET" -eq 0 ]]; then
+  named="$(other_named "Assurance tier" "$ASSURANCE")"
+  hint="" ; [[ "$MINIMAL" -eq 0 ]] && hint=", or give --assurance"   # refused with --minimal
+  [[ -z "$named" ]] || { echo "ERROR: AGENTS.md names the tier $named but no settings file records it; restore the file (git log -- quality-profile.toml skillery-conf.toml)$hint; nothing written." >&2; exit 2; }
+fi
 # A lighter style on a critical tier needs a decision id (D-3). An existing record is never
 # rewritten, so there the id is the one its last gate entry holds, not the flag's.
 if [[ "$ASSURANCE" == "critical" && "$STYLE" != "engineered" ]]; then
