@@ -23,8 +23,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
-- `project-setup`: `make check-integrity` gives `BASE` to the check as it is written, and the shell no longer reads
-  it. `BASE='"--settings"'`, with quotes inside the value, compared only `ruff.toml` and `mypy.ini`, and passed on a
+- `project-setup`: in `make check-integrity`, the shell no longer reads the value of `BASE`. `BASE='"--settings"'`, with quotes inside the value, compared only `ruff.toml` and `mypy.ini`, and passed on a
   branch that had removed tests. An existing project gets this when it copies the `check-integrity` target from the
   new `Makefile`.
 
