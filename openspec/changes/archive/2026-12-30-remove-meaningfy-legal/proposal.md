@@ -25,6 +25,10 @@ Skillery kept a second copy of each, and two copies drift apart. The bundle is d
 - Uninstall the plugin. Until then it shows as failed to load; the other plugins are not affected.
 - Complete, or delete, a navigator file that extends the built-in `contract` workflow. Until then
   navigator reports the file, skips it and treats the repository as strict.
+- Add a hook of their own, if their repository has its own agent named `lawyer`: the removed hook also
+  stopped that agent from sending, signing and registering.
+- Stop using `claude --agent meaningfy-legal:lawyer`.
+- With `meaningfy-core` only: nothing, but `test-strategy` no longer lists CHK-92, CHK-93 and CHK-160.
 
 ## Decisions of the owner, 2026-12-30
 

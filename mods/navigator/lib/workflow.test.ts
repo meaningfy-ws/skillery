@@ -334,7 +334,7 @@ const known = new Set([
 
 test('TC-16 every default workflow file parses and names only skills and agents that exist', () => {
   assert.deepEqual(defaults.map(d => d.path.split('/').at(-1)).sort(),
-    ['architecting.workflow.json','devops.workflow.json', 'documentation.workflow.json',
+    ['architecting.workflow.json', 'devops.workflow.json', 'documentation.workflow.json',
       'epic-delivery.workflow.json', 'epic-shaping.workflow.json', 'modelling.workflow.json', 'release.workflow.json',
       'sales.workflow.json'])
   assert.ok(external.includes('brainstorming') && external.includes('openspec-explore'))

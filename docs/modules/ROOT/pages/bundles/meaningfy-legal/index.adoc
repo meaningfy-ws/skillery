@@ -21,8 +21,25 @@ only that name, make it complete or delete it. Navigator reports it with
 and treats the repository as strict. The complete workflow is in the last release that had it:
 link:https://github.com/meaningfy-ws/skillery/blob/v5.6.0/skills/contract-practice/assets/workflows/contract.workflow.json[`contract.workflow.json`].
 It starts only when your repository has its own `contract-practice` skill or `lawyer` agent.
+. If your repository has its own agent named `lawyer`, add your own hook. The plugin's hook also stopped
+that agent from sending, signing and registering; without the plugin nothing does. The removed hook is in
+link:https://github.com/meaningfy-ws/skillery/tree/v5.6.0/mods/lawyer-refusals[`mods/lawyer-refusals`] of
+the last release.
+. If you start sessions with `claude --agent meaningfy-legal:lawyer`, stop: that agent no longer exists.
+
+Claude Desktop reads `develop`, so there the plugin goes before the release, and you cannot pin a version.
+
+The skill `test-strategy` of `meaningfy-core` no longer lists the contract checks CHK-92, CHK-93 and CHK-160.
 
 == If you still need it
 
-Pin the last release that has it: `+meaningfy-ws/skillery#v5.6.0+`. All your skillery plugins then stay
-at that release, without later skills and fixes.
+In Claude Code, pin the last release that has it instead of the steps above:
+
+----
+/plugin marketplace remove meaningfy-skillery
+/plugin marketplace add meaningfy-ws/skillery#v5.6.0
+/plugin install meaningfy-legal@meaningfy-skillery
+----
+
+Then reinstall your other bundles the same way. All your skillery plugins stay at that release, without
+later skills and fixes.
