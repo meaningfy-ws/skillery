@@ -110,6 +110,8 @@ _NOT_COPIED = ("__pycache__", "*.pyc", "*.test.ts", "*.test.mjs", ".*", "fixture
 # Written by Claude Code into a plugin loaded with --plugin-dir (editor types); git-ignored, not ours.
 _ENGINE_DEV = (".claude-plugin/types", "tsconfig.json")
 PLUGIN_AUTHOR = {"name": "Meaningfy"}
+# Claude's marketplace sync warns above it: "Plugin description must be at most 500 characters."
+DESCRIPTION_LIMIT = 500
 # The bundle every other bundle depends on (workflow-contract D-15); skill_inventory would be a cycle.
 CORE_BUNDLE = "meaningfy-core"
 SCHEMA_COPY = (
@@ -246,6 +248,11 @@ def _bundle(raw: dict[str, object], index: int, seen: set[str]) -> Bundle:
     desc = raw["description"]
     if not isinstance(desc, str) or not desc.strip() or _NEWLINE in desc:
         raise ValueError(f"{BUNDLES_FILE}: {where} key 'description' must be one non-empty line")
+    if len(desc) > DESCRIPTION_LIMIT:
+        raise ValueError(
+            f"{BUNDLES_FILE}: {where} key 'description' is {len(desc)} characters; "
+            f"Claude's marketplace sync allows at most {DESCRIPTION_LIMIT}"
+        )
     audience = raw["audience"]
     if audience not in AUDIENCES:
         raise ValueError(
