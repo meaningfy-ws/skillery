@@ -33,13 +33,16 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   - *An existing repository has nothing to do now:* the old files are read through every 5.x release. From 6.0.0 an
     old file without the new one stops the checks, so move before you take 6.0.0.
   - *To move*, make two pull requests, one after the other. The first brings in the newer scripts of
-    `scripts/quality/`. The second runs `python3 scripts/quality/skillery_conf.py move`, which writes the new file,
+    `scripts/quality/`: take them all together, because three of them need the new `skillery_conf.py`. The second runs `python3 scripts/quality/skillery_conf.py move`, which writes the new file,
     deletes the old ones and names each comment it leaves out and each line of `AGENTS.md` to correct. When every
     setting is a default, it writes no new file: that is correct. The exact steps are in
     [*Moving to `skillery-conf.toml`*](skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml).
   - *With the newer scripts*, `make check-profile` and `make check-style` also compare `AGENTS.md` with the settings.
-    They report a missing tier line when the tier is not the default of the style, and a missing style line when the
-    style is not `engineered`: add the line they name.
+    They report a tier or style there that differs from the settings, a missing tier line when the tier is not the
+    default of the style, and a missing style line when the style is not `engineered`: correct or add the line.
+  - *A re-run of `scaffold.sh`* now stops with exit code 2, and writes nothing, where it wrote a wrong default before:
+    when the settings file is lost and `AGENTS.md` or `--assurance` names another value than the default, or when the
+    settings file lacks a line the run needs. The message says what to do.
 - `project-setup`: the scaffolded `LICENSE` is now the official Apache 2.0 text, word for word; the earlier template
   altered it. The copyright line moved to the licence section of the scaffolded `README.md`. A scaffold run with
   `--skip-existing` keeps an existing `LICENSE`, so an existing project replaces it by hand
@@ -47,7 +50,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `project-setup`: a private repository runs no tests or other heavy jobs on GitHub Actions, only deployments and
   a quick lint; the full gates run locally before a merge. This is a hard rule, stated in
   `references/ci-and-infra.md`; public repositories are outside it. `scaffold.sh` now writes the CI of a private
-  repository, without the job `artefacts`; pass the new `--public` to keep that job. An existing private project
+  repository, without the job `artefacts`; a public repository passes the new `--public` to keep that job, also on a
+  re-run with `--force`, which otherwise removes it. An existing private project
   deletes the job `artefacts` and every test job from its workflows, following *CI of a private repository* in
   `references/modernizing-existing-projects.md`. The other skills that put tests on CI now point to the rule.
 - `rulebook`, `rule-learner`, `rule-steward`, `meaningfy-voice` and `skill-orchestration`: when a vault skill they
@@ -63,8 +67,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - The bundle `vault-assistant`: keep using it for now and do not switch yet. The plugin `vaultsmith`, whose
   repository is private, is to replace it, but cannot do so yet: besides the plugin it needs its `vault` command and
-  a source of note kinds, and some kinds of notes are still missing there. The bundle leaves in a major version, once
-  the switch works ([details](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc)).
+  a source of note kinds. The bundle leaves in a major version, once the switch works
+  ([details](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc)).
 - The bundle `meaningfy-legal`: its skill `contract-practice` and its agent `lawyer` live in the contract repository
   `meaningfy-ws/legal-agreements`, which is private, and the bundle leaves in the next major version. Until then it
   goes on working as it is. If you work on contracts in that repository, you need nothing from the bundle and

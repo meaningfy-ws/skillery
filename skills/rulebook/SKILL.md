@@ -127,7 +127,7 @@ usage monitoring, grooming and forgetting → `rule-steward`.
 
 **Related:** `rule-learner`, `rule-steward`, `vault-conventions` and `vault-setup`.
 
-If `vault-conventions` is not among your available skills, it is not installed: it ships in the bundle
+If the work needs `vault-conventions` and it is not among your available skills, it is not installed: it ships in the bundle
 `vault-assistant`. Offer its install (`/plugin install vault-assistant@meaningfy-skillery`); if the
 person declines, go on without it and say what is lost: the vault's conventions for where a note goes.
 
