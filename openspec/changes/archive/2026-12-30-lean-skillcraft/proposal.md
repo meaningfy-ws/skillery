@@ -29,7 +29,7 @@ almost none. The numbers and their limits are in `inputs/evidence.md`.
 5. **The text shrinks.** The method pages lose what the skills or other pages already say.
 6. **Two rules widen.** P-0009 (merge on local gates) and P-0010 (ask nothing while building) covered only
    the stages of an EPIC; they now cover every pull request, except where the owner's yes is needed. The
-   owner sees both before this change is merged.
+   owner approves both before this change is merged.
 
 ## Decisions of the owner, 2026-12-30
 

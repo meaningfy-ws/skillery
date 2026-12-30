@@ -87,8 +87,8 @@ No section SHALL be renumbered, and
 `docs/modules/ROOT/pages/development/index.adoc` SHALL state, as a principle, that every session has one goal and names
 its goal, inputs, done condition, stop, output and next trigger; its Definition of Done SHALL ask
 that each session type a change describes states those six fields, and that where `tests/scenarios/`
-holds a scenario for a changed skill the pull request records its result, a run that spends on a
-model needing the owner's acceptance of the lead's proposal first (X-12, DEC-14).
+holds a scenario for a changed skill the pull request records its result, or without an EPIC
+its trial; paid runs need the owner's acceptance first (X-12, DEC-14).
 
 #### Scenario: A change describes a new session type
 - **WHEN** a pull request adds a session type to a skill without its next trigger
@@ -96,4 +96,4 @@ model needing the owner's acceptance of the lead's proposal first (X-12, DEC-14)
 
 #### Scenario: A skill with a scenario changes
 - **WHEN** a pull request changes a skill that has a scenario under `tests/scenarios/`
-- **THEN** the pull request records the scenario's result, and any run on a paid model cites the owner's acceptance of the proposed spend
+- **THEN** the pull request records the scenario's result, or its trial when it has no EPIC, and any run on a paid model cites the owner's acceptance of the proposed spend
