@@ -487,10 +487,10 @@ def make(repo: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def test_the_makefile_base_is_origin_develop_where_it_exists(project):  # 1094
-    assert "check_test_integrity.py develop\n" in make(project, "-n", "check-integrity").stdout
+    assert "check_test_integrity.py 'develop'\n" in make(project, "-n", "check-integrity").stdout
     git(project, "update-ref", "refs/remotes/origin/develop", "develop")
     result = make(project, "-n", "check-integrity")
-    assert "check_test_integrity.py origin/develop\n" in result.stdout, result.stderr
+    assert "check_test_integrity.py 'origin/develop'\n" in result.stdout, result.stderr
 
 
 @pytest.mark.parametrize("base", ["--settings", "develop --settings"])
@@ -499,6 +499,25 @@ def test_an_option_in_base_does_not_narrow_the_integrity_check(project, base):  
     result = make(project, "check-integrity", f"BASE={base}")
     assert result.returncode == 2, result.stdout
     assert f"BASE names a branch or commit, not an option: {base}" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("base", "code"),
+    [
+        ('"--settings"', 2),
+        ("'--settings'", 2),
+        ("\\--settings", 2),
+        ("develop;true", 2),
+        ('develop "--settings"', 1),
+        ("", 1),
+        (" develop ", 1),
+    ],
+)
+def test_the_shell_does_not_read_the_base_of_the_integrity_check(project, base, code):
+    commit(project, {"tests/unit/domain/test_pricing.py": "x = 1\n"}, "drop the tests")
+    result = make(project, "check-integrity", f"BASE={base}")
+    assert result.returncode == 2, result.stdout
+    assert f"check-integrity] Error {code}\n" in result.stderr
 
 
 @pytest.mark.mutation  # on demand, not in `make validate`: `pytest -m mutation tests/test_mutate_changed.py`

@@ -8,8 +8,9 @@ scripts/quality/assurance-tiers.tsv under `root` (default: the current folder). 
 enforced at its effective level (the override's level, else the tier's) is a `make` row whose target
 is not in CHECKS, when check-all does not run CHECKS, when a key of
 scripts/quality/assurance-limits.tsv is below its floor for an enforced id, when an override lowers
-a level without a decision id, or when AGENTS.md names another tier than the settings give, or none
-while the tier is not the style's default. Raising a level never fails.
+a level without a decision id (DEC-n, D-n or ADR-n, by the pattern of check_test_integrity.py, beside
+this file), or when AGENTS.md names another tier than the settings give, or none while the tier is
+not the style's default. Raising a level never fails.
 Prints `file:line: id: reason` per finding, sorted. Exit codes: 0 clean, 1 a finding, 2 cannot read.
 """
 
@@ -21,8 +22,9 @@ sys.dont_write_bytecode = True  # a check leaves no __pycache__ in the repositor
 sys.path.insert(0, str(Path(__file__).parent))
 try:
     import skillery_conf
-except ImportError:
-    print("needs skillery_conf.py beside it", file=sys.stderr)
+    from check_test_integrity import DECISION
+except ImportError as error:
+    print(f"needs {error.name}.py beside it", file=sys.stderr)
     sys.exit(2)
 
 RANK = {"off": 0, "advisory": 1, "enforced": 2}
@@ -188,8 +190,11 @@ def problems(root):
         line = answer.override_lines[index] if index < len(answer.override_lines) else 1
         if id_ not in rows or level not in RANK:
             raise UnreadableError(f"{source}:{line}: {id_}: unknown check id or level")
-        if RANK[level] < RANK[levels[id_]] and not override.get("decision"):
-            found.append(f"{source}:{line}: {id_}: lowered without a decision id")
+        decided = DECISION.search(str(override.get("decision", "")))
+        if RANK[level] < RANK[levels[id_]] and not decided:
+            found.append(
+                f"{source}:{line}: {id_}: lowered without a decision id (DEC-n, D-n or ADR-n)"
+            )
         levels[id_], sources[id_] = level, "override"
     first, targets, all_line, runs = checks_of(root / "Makefile")
     for id_, row in rows.items():

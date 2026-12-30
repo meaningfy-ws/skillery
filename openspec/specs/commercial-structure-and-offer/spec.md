@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/commercial-structure-and-offer/spec.md sha256:149440d3672546c42e4fbb4c0be1285e1a27000ff64a6b9da987bcb778769a39; edit the use case -->
+<!-- generated from architecture/use-cases/commercial-structure-and-offer/spec.md sha256:e3080017780ec6d51b21058d3e3e352530ad1b3a0f3a12acae10cc555462265c; edit the use case -->
 # UC-W12 Commercial structure and offer
 
 ## Purpose
@@ -25,14 +25,15 @@ project).
 
 **Artefacts:**
 
-- Planned: the commercial structure (form and home open), read by the salesperson and by the agents
-  of UC-W8, UC-W9, UC-W10 and UC-W13.
-- Planned: the proposition text built on it.
-- Planned: the `offer-designer` agent and the offer-design skill (`add-commercial-chain`).
+None is built, and none is planned in skillery:
+
+- The commercial structure (form and home open), read by the salesperson and by the agents of UC-W8,
+  UC-W9, UC-W10 and UC-W13.
+- The proposition text built on it.
+- The `offer-designer` agent and the offer-design skill.
 
 **Evidence:**
 
-- Planned: Gherkin scenarios and an outcome suite (`add-commercial-chain`).
 - Each reading use case finds its answer in the structure: Fit for UC-W9, readiness stages for
   UC-W10, a price for UC-W8, limits for UC-W13 (checked by reading).
 
@@ -44,8 +45,8 @@ owner.
 
 **Slices:**
 
-1. The commercial structure for one target market: planned (`add-commercial-chain`).
-2. The proposition built on it: planned (`add-commercial-chain`).
+1. The commercial structure for one target market: not planned in skillery; it belongs to `vaultsmith`.
+2. The proposition built on it: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 
@@ -53,9 +54,9 @@ owner.
 contents, form and steps are a first guess.
 
 - Does the commercial structure replace, extend or sit above the engagement stages and the services
-  catalogue already in the repo (parked as HQ-08.1, the commercial layer)?
+  catalogue already in the repo?
 - What does a complete structure contain, and is there one per market or one for the company?
-- Where are the offer-design reference materials, and may they go into the change's `inputs/`?
+- Where are the offer-design reference materials?
 
 ## Requirements
 
@@ -66,7 +67,7 @@ The catalogue SHALL ensure that a complete, clear commercial structure exists, w
 #### Scenario: UC-W12.MS Main success
 - **GIVEN** A market brief exists (UC-W11), or the owner states the target. The services catalogue
   (`docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc`) and the engagement stages
-  (`skills/semantic-consulting-coach/references/engagement-lifecycle.md`) are current. The owner's
+  (the engagement lifecycle of `semantic-consulting-coach`, plugin `meaningfy-consulting`) are current. The owner's
   reference materials on offer design are at hand; they are held outside the repo today.
 - **WHEN** 1. The owner names the target market and the services to package.
 - **AND** 2. The agent reads the market brief, the services catalogue and the engagement stages.

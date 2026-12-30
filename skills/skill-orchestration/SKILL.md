@@ -48,8 +48,9 @@ Goal: "which skill for preparing a negotiation?"
 - Read `references/meaningfy-architecture.md` when the goal is system design, domain or schema modelling: it adds the rows for that bundle.
 - Read `references/meaningfy-building.md` when the goal is planning, writing, reviewing or releasing code: it adds the rows for that bundle.
 - Read `references/meaningfy-devops.md` when the goal is servers, stacks, monitoring or secrets: it adds the rows for that bundle.
-- Read `references/meaningfy-legal.md` when the goal is a contract: it adds the rows for that bundle.
-- Read `references/vault-assistant.md` when the goal is the owner's Obsidian vault: it adds the rows for that bundle.
+
+A goal in the owner's Obsidian vault belongs to the `vault-*` skills of the plugin `vaultsmith`: take
+the one whose description fits.
 
 Only the person can start `vault-setup`, `vault-daily`, `vault-promote` and `vault-tidy`, so they are
 never among your available skills. If `vault-conventions` is listed there, whichever plugin it comes
@@ -57,9 +58,14 @@ from, these four are installed too: when the goal needs one, tell the person to 
 `/vault-tidy`, and do not offer to install the vault skills.
 
 If the goal needs a vault skill and `vault-conventions` is not among your available skills, the vault
-skills are not installed: they ship in the bundle `vault-assistant`. Offer its install
-(`/plugin install vault-assistant@meaningfy-skillery`); if the person declines, go on without it and
-say what is lost: routing for a vault goal.
+skills are not installed: they are in the plugin `vaultsmith`, whose repository is private. Say so
+once, offer no install, go on without them and say what is lost: the skills for a vault goal.
+
+The same holds for the skills in column 2 of the sales and consulting references. If the one a row
+names is not among your available skills, it is not installed: it is in the plugin `meaningfy-sales`
+or `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private. Say so once,
+offer no install, go on with the external skill and the overrides below, and say what is lost: the
+owner's method for that goal.
 
 ## Overrides
 

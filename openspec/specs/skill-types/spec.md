@@ -45,7 +45,7 @@ check; it SHALL appear in the catalogue map's type work list (DEC-8).
 
 #### Scenario: A practice gains a workflow
 
-- **WHEN** `estimation`, typed `practice`, gains `assets/workflows/estimate.workflow.json`
+- **WHEN** `bdd-gherkin`, typed `practice`, gains `assets/workflows/scenarios.workflow.json`
 - **THEN** `make lint` fails, naming the skill, the workflow file and its type
 
 #### Scenario: A governance methodology without a workflow

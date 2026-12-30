@@ -3,7 +3,7 @@
 All notable changes to the Meaningfy Skillery catalogue are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/), and the
 catalogue version is the root [`VERSION`](VERSION) file (`make bundles` writes it into
-`.claude-plugin/marketplace.json`, `tools/opencode-catalogue.json`, `package.json` and the
+`.claude-plugin/marketplace.json`, `package.json` and the
 `QUALITY_VERSION` line of `project-setup`'s `Makefile.tmpl`). The version
 of record for a release is the git tag `vX.Y.Z`.
 
@@ -11,6 +11,116 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 `v2.3.0` tag for earlier detail.
 
 ## [Unreleased]
+
+## [6.0.0] - 2026-12-30
+
+This release removes four bundles, for sales, consulting, contracts and a personal vault. The other five stay, with
+the same names. It also makes one check of a project stricter.
+
+**Action needed**
+
+- **If you have `meaningfy-sales`, `meaningfy-consulting`, `meaningfy-legal` or `vault-assistant`:** after the update
+  the plugin shows as `failed to load`, because skillery no longer ships it. Its page, linked under *Removed*, says
+  what to do. Your other plugins are not affected. Stop a scheduled sales run or morning note before you update:
+  it fails while the plugin is away.
+- **To stay on 5.6.0**, add the marketplace again at `#v5.6.0`, as those pages show. This holds back all your
+  skillery plugins. Claude Desktop cannot choose a version.
+- **The notice in 5.6.0 about old settings files is withdrawn.** 6.0.0 still reads `development-style.toml` and
+  `quality-profile.toml` while there is no `skillery-conf.toml`; no date is set for the end. The move is recommended,
+  not required.
+
+*To bring an existing project up to this release*
+
+Updating the plugins changes no file of your projects. A project that has not done the steps of 5.6.0 does them
+first, with the files of this release and without its step 3 if you do not want to move. Then, in one pull request:
+
+1. Replace the `*.py` files of `scripts/quality/` with the newer ones in `project-setup`'s
+   `assets/templates/quality/`. Four changed since 5.6.0: `check_profile.py`, `check_setup.py`,
+   `check_test_integrity.py` and `skillery_conf.py`. In a commit message, name each changed file with a decision id, for example
+   `DEC-4: scripts/quality/check_profile.py`, or `make check-integrity` reports it.
+2. In the `Makefile`, take the `check-integrity` recipe from the new template and set `QUALITY_VERSION` to
+   `v6.0.0`.
+3. Run `make check-profile`. If it names an override without a decision id, write one: see *Changed*.
+4. Optional, if the project still has `development-style.toml` or `quality-profile.toml`: in a second pull request,
+   run `python3 scripts/quality/skillery_conf.py move`
+   ([details](skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml)).
+
+A documentation-only project has no `check-integrity` and no `check-profile`. It replaces the `*.py` files it has,
+sets `QUALITY_VERSION` and runs `make check-style`.
+
+### Changed
+
+- For contributors to skillery: one change is one pull request. Only a change that breaks something for installed
+  users, or a new skill or agent, also needs a note of at most two pages, in the same pull request; the EPIC method
+  is for work that does not fit in one. Changed behaviour is tried in a real session before the merge, because
+  Claude Desktop reads `develop` ([the change path](docs/modules/ROOT/pages/development/index.adoc#3-lifecycle-skills)).
+- `epic-planning`, `epic-delivery`: if a repository's `AGENTS.md` has a *Change path*, it says which work needs an
+  EPIC, not only for a bug fix. Without one, nothing changes.
+- **BREAKING:** `project-setup`, `assurance-profile`: `make check-profile` accepts only a decision id (`DEC-n`,
+  `D-n` or `ADR-n`) when an override lowers a check. Before, any text passed, such as `decision = "yes"`. It checks
+  the form of the id, not that the decision exists.
+  - *To migrate:* once a project takes the newer `scripts/quality/`, `make check-profile`, and so `make check-all`,
+    fails with `skillery-conf.toml:3: layers: lowered without a decision id (DEC-n, D-n or ADR-n)` for each such
+    override. Record the decision where the project keeps its decisions, and write its id in `decision`.
+  - `check_profile.py` now needs `check_test_integrity.py` beside it: take the files of `scripts/quality/` together.
+- `project-setup`: the old settings files `development-style.toml` and `quality-profile.toml` are still read. This
+  withdraws the notice in 5.6.0 that they stop the checks from 6.0.0.
+
+### Fixed
+
+- `project-setup`: the steps that bring an existing project the newer `scripts/quality/` no longer add the sample
+  code, pages and workflows of a new project, which made `make check-architecture` fail. The scaffold now only lists
+  the missing files, and you copy those of `scripts/quality/`. The message for a missing `development-styles.tsv`
+  names the file to copy, and the scaffold's note on the old settings files calls the move optional.
+- `project-setup`: when every setting is its default, `skillery_conf.py move` now says that it writes no
+  `skillery-conf.toml`, and why. Before, it only said that it deleted the old files.
+- `epic-planning`, `clarity-gate`: in a project with architecture tables, a plan now names each component and
+  interface the change adds, changes or removes, with its row in `components.csv` or `contracts.csv` or what writes
+  that row, and the clarity gate looks for one left out. Before, planning was not told to, and a system could be
+  approved with empty tables. In a `development` change the plan names an architecture change that writes the rows,
+  because `make check-fit` keeps the tables out of it; you open that change.
+- `spec-stewardship`: closing a change no longer brings back older wording of a rule. When two open changes edit
+  the same requirement, OpenSpec archives the second one without a word and undoes the first. Now the closing stops
+  before the archive and names the requirement; update the change to the new wording, then close it. The check, a
+  script of `epic-delivery`, reads the Git history, needs nothing new in a project, and can also stop a change that replaces the newer
+  wording on purpose: you confirm that one. It does not see every case, for example some squashed or rebased changes.
+- `project-setup`: in `make check-integrity`, the shell no longer reads the value of `BASE`. `BASE='"--settings"'`, with quotes inside the value, compared only `ruff.toml` and `mypy.ini`, and passed on a
+  branch that had removed tests. An existing project gets this when it copies the `check-integrity` target from the
+  new `Makefile`.
+- `epic-delivery`: the last start of the day of the roadmap lead now does its work. Before, its session was told that
+  the limit was reached and stopped, so with the default limit of three, or a higher one, only two starts a day did
+  work, and with a limit of one none when the session was told that limit. Two starts at the same moment can no longer pass the limit together. Nothing to set up again: the installed automations and start
+  scripts use the new version after the plugin update.
+
+### Removed
+
+- **BREAKING:** the bundle `meaningfy-legal`, with the skill `contract-practice`, the agent `lawyer`, the mod
+  `lawyer-refusals` and navigator's built-in contract workflow; they live in the contract repository now. Uninstall
+  the plugin, and complete a contract workflow file that extends the built-in one. The mod also stopped an agent
+  named `lawyer` of your own repository from sending, signing and registering: add your own hook for that
+  ([what to do](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc)). The optional dependency Overleaf,
+  which only the lawyer used, is no longer listed, and `test-strategy` no longer lists the contract checks CHK-92,
+  CHK-93 and CHK-160.
+- **BREAKING:** the bundle `vault-assistant`, with its nine skills: `vault-setup`, `vault-conventions`,
+  `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning` and
+  `vault-daily`. They live in the plugin `vaultsmith`, whose repository is private. First check that you
+  have access to it and to a repository of note kinds. Then, before you switch, rename `08 How to` to `How to` and `00 Inbox` to `Inbox` in your vault, both, or the rulebook does not find your rules;
+  without access to `vaultsmith`, stay on 5.6.0 or go on without the skills
+  ([what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc)). No note is changed
+  and the rule skills go on working, but the check of `vaultsmith` is stricter and can refuse an old note until you
+  correct it. Skillery no longer lists the dependency `obsidian-skills`; keep that plugin if you switch.
+  `vaultsmith` is an optional dependency, and
+  `test-strategy` no longer lists the vault checks CHK-99, CHK-100, CHK-106, CHK-107 and CHK-144.
+- **BREAKING:** the bundles `meaningfy-sales` (`proposal-writing`, `estimation`, `sales-pipeline-custody`,
+  `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, and the agents
+  `proposal-writer` and `sales-agent`) and `meaningfy-consulting` (`semantic-consulting-coach`,
+  `decision-package`), with navigator's built-in workflow `sales`. Both plugins live, under the same names, in the
+  marketplace `vaultsmith` from its release 0.4.0; its repository is private. To switch, stop a scheduled sales
+  run, check that `vaultsmith` offers both plugins, then uninstall the old ones and install the new ones; without
+  access, stay on 5.6.0 or go on without them. A navigator file that says `"extends": "sales"` is skipped until you
+  make it complete
+  ([what to do](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc)). The remaining skills that send you to a
+  moved skill say once that it is not installed and go on. The external sales and strategy skills stay listed.
 
 ## [5.6.0] - 2026-12-30
 
@@ -745,7 +855,7 @@ steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/
 - Roadmap: update the skills and the generator together, delete `docs/development/roadmap.md`, stop
   passing `--format`, and remove a typed `branch` and any yaml `appetite` that the proposal also states.
 - Sales and consulting skills: write your offer catalogue and package documents
-  ([`sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)); without a price in the package document,
+  ([`sales-agent.md`](https://github.com/meaningfy-ws/skillery/blob/v5.6.0/docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)); without a price in the package document,
   `proposal-writing` asks for it and writes no draft.
 
 ### Added
@@ -774,7 +884,7 @@ steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/
 - `decision-package` starts with a package gate: it states the document read and the deliverable it names before it opens the template, and never assumes the package document; the reading protocol now says where the offer catalogue is configured (`sales-config.yaml`, `MEANINGFY_VAULT`).
 - skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
 - the sales skills, the sales workflow and `proposal-writer` take the price from the package document, or from you for a bespoke offer, and no longer from `estimation`; a document price below the estimate is quoted as it stands and the gap reported to you; with no price in the document, `proposal-writing` asks for it and writes no draft (`sales-conversations`, `sales-qualification`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `semantic-consulting-coach`).
-- where the packages live is read from your installation: `proposal-writing`, `decision-package` and `semantic-consulting-coach` take the place of a package document from your offer catalogue ("Where its document lives") and ask only when it names none; no package document ships with the skills, so write the catalogue after installing ([`sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)).
+- where the packages live is read from your installation: `proposal-writing`, `decision-package` and `semantic-consulting-coach` take the place of a package document from your offer catalogue ("Where its document lives") and ask only when it names none; no package document ships with the skills, so write the catalogue after installing ([`sales-agent.md`](https://github.com/meaningfy-ws/skillery/blob/v5.6.0/docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)).
 - design-by-contract: a builder places a contract for an `INV-` row or a port in the right form and layer (`design-by-contract`, in `meaningfy-building`).
 - the guard watches `architecture/` and each file a present row names, and keeps present records and read-backs; `make records-flip CHANGE=<id>` makes an archived change's records present; `make check-fit` reports a development change that edits the source (`integrity-guard`, `project-setup`, `living-specification`, `spec-stewardship`).
 - artefact governance: a scaffolded project lists its architecture artefacts in `artefacts.csv` ([overview](docs/modules/ROOT/pages/development/architecture-artefacts.adoc)), has `make generate-models` and `make check-models`, records who read the architecture page (`make page-read READER="<name>"`), and, for product and library projects, runs the checks of `CHECKS` that the registry cites on every pull request (CI job `artefacts`, `make check-artefacts`) (`project-setup`, `assurance-profile`).
@@ -2098,7 +2208,7 @@ five-lens review set, the full checklist).
   and asks you only through decision cards at the top of its run note. Its skills: `sales-operations`,
   `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`. It needs
   Odoo, Google Workspace and a `sales-config.yaml` in your vault; setup and scheduling are in
-  [`docs/environment/sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc).
+  [`docs/environment/sales-agent.md`](https://github.com/meaningfy-ws/skillery/blob/v5.6.0/docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc).
   Its daily note is one file a day: a morning plan (whom to talk to, answer or chase, re-checked
   against Odoo so finished work is not carried) and an evening record that gives every deal touched
   a next step. Every item needing attention is listed, ranked P1–P3 with day-over-day counts; the

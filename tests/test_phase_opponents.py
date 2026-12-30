@@ -1,6 +1,6 @@
 """Data invariants of phase-opponents (openspec/changes/phase-opponents, design.md D-7, INV-1 to INV-4).
 
-INV-2 and INV-3 run over the nine default workflow files from the start, on `{role}` opponents only
+INV-2 and INV-3 run over the seven default workflow files from the start, on `{role}` opponents only
 (`{human}` passes). INV-1 and INV-4 run over FILLED, the workflows a stage-2 task has filled
 (the test_reader_criteria_text.py pattern): each task adds its workflow name. Each check takes parsed
 data and returns violations naming file, phase and role or line, so a planted case can call it.
@@ -109,8 +109,8 @@ def _filled():
     return [p for p in WORKFLOWS if _load(p)["name"] in FILLED]
 
 
-def test_nine_workflows():
-    assert len(WORKFLOWS) == 9
+def test_seven_workflows():
+    assert len(WORKFLOWS) == 7
 
 
 @pytest.mark.parametrize("path", _filled(), ids=lambda p: p.name)

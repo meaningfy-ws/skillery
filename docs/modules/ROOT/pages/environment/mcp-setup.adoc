@@ -30,10 +30,6 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/dependencies.yaml[`de
 | ERP data access
 | local (PyPI)
 
-| *Overleaf*
-| edit and compile a contract's LaTeX in its Overleaf project
-| local
-
 | *Neo4j* (per DB)
 | graph queries
 | local (`uvx`)

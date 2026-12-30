@@ -51,7 +51,8 @@ Full list: xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.adoc`].
 
 * *Sales/Presales* and the *Technical Consultant*, via the Decision Package's execution brief or
 direct-to-build's own elicitation, hand you the decided scope to shape into a bet. See
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`../../ai-sales/engagement-lifecycle.md`].
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private), section *The outcome: Semantic Layer adoption*.
 * The *Solution Architect* consults (`C`) during Epic shaping (documented collaboration, not
 a conflation). See
 xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`].

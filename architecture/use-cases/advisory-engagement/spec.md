@@ -4,7 +4,7 @@
 
 **Brief Description:**
 
-An advisory engagement: coaching a client through a decision, from discovery to a decision package and its executive framing. The skills exist; no agent leads the engagement.
+An advisory engagement: coaching a client through a decision, from discovery to a decision package and its executive framing. `semantic-consulting-coach` and `decision-package` are in the plugin `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private; skillery keeps the executive framing. No agent leads the engagement.
 
 **Trigger:** a client needs advice on a decision about their data, semantics or architecture
 
@@ -28,15 +28,14 @@ service), and building or delivering the solution (UC-W18, UC-W23).
   pilot-to-scale roadmap, buy, build or defer decisions, execution brief; in the engagement's working
   folder, read by the client's decider and the build tier.
 - The executive message or summary (`executive-communication`), read by the client's executives.
-- Planned: the advisory lead agent (`add-advisory-agent`).
+- Not built, and not planned in skillery: the advisory lead agent.
 
 **Evidence:**
 
-- Trigger probes for the three skills in `tests/trigger_probes.yaml`, and the trigger set
+- Trigger probes for `executive-communication` in `tests/trigger_probes.yaml`, and the trigger set
   `tests/evals/triggers/executive-communication.json`.
 - The package passes the five-part completeness check in `decision-package` (checked by reading);
   no consulting Definition of Done exists yet (`docs/modules/ROOT/pages/practice/ai-consulting/consulting-dod.adoc`).
-- Planned: Gherkin scenarios and an outcome suite from a recorded engagement (`add-advisory-agent`).
 
 **Feedback Loop:**
 
@@ -46,10 +45,10 @@ issue and ends as a fix in the owning skill or a scenario in the agent's feature
 
 **Slices:**
 
-1. The consultant uses the skills directly: released (`semantic-consulting-coach`,
-   `decision-package`, `executive-communication`).
-2. An advisory lead agent runs the engagement along the advisory runbook: planned
-   (`add-advisory-agent`).
+1. The consultant uses the skills directly: released (`executive-communication` here,
+   `semantic-consulting-coach` and `decision-package` in `vaultsmith`).
+2. An advisory lead agent runs the engagement along the advisory runbook: not planned in
+   skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 

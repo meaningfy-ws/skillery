@@ -1,6 +1,5 @@
-# BU-5 fixture pair (agent-contract D-6, INV-4): an agent listing an MCP tool lists `ToolSearch`, or is a listed
-# safety allowlist (`lawyer`). One `expect` per INV-4 path: create (covers replace: a renamed file is a create under
-# the new name), update (`ToolSearch` removed), internal (an agent outside `SAFETY_ALLOWLISTS`, as `lawyer` leaving it).
+# BU-5 fixture pair (agent-contract D-6, INV-4): an agent listing an MCP tool lists `ToolSearch`. One `expect` per
+# INV-4 path: create (covers replace: a renamed file is a create under the new name), update (`ToolSearch` removed).
 pass:
   files:
     agents/deferred.md: |
@@ -21,12 +20,6 @@ pass:
       disallowedTools: [Agent]
       ---
       Body.
-    agents/lawyer.md: |
-      ---
-      name: lawyer
-      tools: [Read, mcp__overleaf__read_file]
-      ---
-      Body.
 fail:
   files:
     agents/created.md: |
@@ -41,13 +34,6 @@ fail:
       tools: [Read, mcp__serena__find_symbol]
       ---
       Body.
-    agents/reader.md: |
-      ---
-      name: reader
-      tools: [Read, mcp__overleaf__read_file]
-      ---
-      Body.
   expect:
     - {file: agents/created.md, message: "'ToolSearch'"}
     - {file: agents/updated.md, message: "'ToolSearch'"}
-    - {file: agents/reader.md, message: "'ToolSearch'"}

@@ -1550,7 +1550,7 @@ def test_no_tier_and_no_style_table_exits_2(tmp_path):
     code, out, err = run(tmp_path, "develop")
     assert (code, out) == (2, [])
     assert STYLES_PATH in err
-    assert "re-run the scaffold with --skip-existing" in err
+    assert "copy assets/styles.tsv of the skill development-style there" in err
 
 
 @pytest.mark.parametrize("name", [CONF, OLD_PROFILE])

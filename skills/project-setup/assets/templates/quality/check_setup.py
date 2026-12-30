@@ -325,7 +325,7 @@ def effective_levels(root):
     try:
         try:
             import check_profile
-        except Exception as error:  # a broken copy: SyntaxError, a failing import
+        except (Exception, SystemExit) as error:  # a broken copy, or no module beside it
             raise Unreadable(
                 f"{root}/scripts/quality/check_profile.py:1: rubric: cannot load "
                 f"({type(error).__name__})"

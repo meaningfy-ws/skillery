@@ -2,7 +2,7 @@
 #   binding axes: mechanism = git | ci | agent | mod ; phase = quality | phase-gate
 #   provenance: { skill: <name> } OR { rule: "<MUST/NEVER rule in a binding>" }
 # A single intent MAY carry several bindings (e.g. a ci PR-check AND an agent pre-apply gate).
-version: 5.6.0
+version: 6.0.0
 
 hooks:
   # ---- git / quality ----
@@ -100,7 +100,7 @@ hooks:
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: template-completeness
     intent: Proposal/decision artifacts have required sections (recommendation front-loaded)
-    provenance: { skill: proposal-writing }
+    provenance: { skill: executive-communication }
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: citation-link-check
     intent: External citations resolve (exec docs cite sources)
@@ -262,10 +262,6 @@ hooks:
     intent: Deny a Bash sleep loop (while/until/for with sleep, watch -n) and a wait built from tail (tail --pid, a following tail piped to a grep that stops at a match, a following tail behind timeout), bare or wrapped (bash -c, sh -c, zsh -c, env, nohup, sudo); name the replacement for the wait, a job once in the background whose notice wakes the agent, one blocking gh command, one retrying curl for an HTTP server or a compose healthcheck for another port
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: PreToolUse(Bash) }]
-  - id: lawyer-refusals
-    intent: For the lawyer agent only, deny a Bash command that sends, signs or registers a contract (make send, sign, register and scripts of those names), a Bash Odoo CLI or client, and any mcp__odoo__ tool; ask the owner to confirm that one action or for the values
-    provenance: { skill: contract-practice }
-    bindings: [{ mechanism: mod, phase: quality, trigger: "PreToolUse(Bash, mcp__odoo__*)" }]
   - id: no-shell-edits
     intent: Deny a Bash command that writes or reverts a file in place (sed -i, perl -i, an inline python/node write, a cat/tee heredoc outside $TMPDIR, git checkout/restore of a path unless --ours or --theirs takes one side of a conflict); edit with Edit or Serena
     provenance: { skill: guardrails }

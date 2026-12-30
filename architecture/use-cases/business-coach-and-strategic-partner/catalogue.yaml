@@ -1,7 +1,6 @@
 area: business
-status: partial
-change: add-business-partners
+status: missing
+change: sales-and-consulting-in-vaultsmith
 served_by:
   agents: []
-  skills:
-  - semantic-consulting-coach
+  skills: []

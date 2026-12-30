@@ -309,6 +309,24 @@ archive`, and SHALL cite `living-specification` for the rule of change.
 - **WHEN** `scaffold.sh` scaffolds a documentation-only project
 - **THEN** `scripts/quality/flip_records.py` exists beside `openspec/`, and `check_fit.py` does not
 
+### Requirement: An archive does not bring back an older wording
+Before an archive, `spec-stewardship` SHALL run `check-stale-wording.py <id>` of `epic-delivery`. Where
+the delta lacks words its living requirement gained since the change was written, or keeps a passage it
+lost, read from the Git history, the script SHALL name the requirement, say what to do and exit 1. The
+change SHALL NOT be archived until the delta is updated or a person who saw both wordings confirms it.
+
+#### Scenario: Two changes modify one requirement
+- **WHEN** the first change is archived, and the second still holds the wording from before it
+- **THEN** the script names the requirement and exits 1, and the second change is not archived
+
+#### Scenario: The second change was updated
+- **WHEN** the delta of the second change holds the new wording and its own edit
+- **THEN** the script prints nothing and exits 0
+
+#### Scenario: The history does not say when the change was written
+- **WHEN** the change has no `created` date and may have been squashed
+- **THEN** the script counts every earlier wording of the requirement
+
 ### Requirement: living-specification states how a present row changes
 `living-specification` SHALL state that a change never edits a present row but adds a planned row of
 the same id, that it names each source file it edits, a file a present row names included, and each

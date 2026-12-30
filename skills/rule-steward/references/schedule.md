@@ -15,9 +15,8 @@ cannot change a rule note. Reading files in the vault needs no approval.
 
 ## What the run writes
 
-One run note, `04 Daily/rule-steward/<YYYY-MM-DD>.md`, in the vault, following the run-note
-convention of `vault-conventions` (a deployed agent's notes go in `04 Daily/<agent>/`). The note
-carries the report table of step 6, one row per flag, candidates last. Its properties:
+One run note, `04 Daily/rule-steward/<YYYY-MM-DD>.md`, in the vault (a deployed agent's
+notes go in `04 Daily/<agent>/`). The note carries the report table of step 6, one row per flag, candidates last. Its properties:
 
 | Property | Value |
 |---|---|

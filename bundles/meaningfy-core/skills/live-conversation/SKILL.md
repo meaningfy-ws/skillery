@@ -107,4 +107,5 @@ question format and what a waiting message says. Others cite it and do not resta
 
 **Related:** `executive-communication` (the decision card, for a decision taken later and alone);
 `architecture`, `conceptual-modelling` (how a picture is drawn); `epic-planning`,
-`semantic-consulting-coach` (the question kinds of a method); `epic-delivery`, `project-setup`, `guardrails`.
+`semantic-consulting-coach` of the plugin `meaningfy-consulting` (the question kinds of a method);
+`epic-delivery`, `project-setup`, `guardrails`.

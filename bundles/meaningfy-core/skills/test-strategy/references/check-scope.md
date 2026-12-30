@@ -58,8 +58,7 @@ The reference may be a published tool, a golden file, an older version or a seco
 | Domain model | it is well formed | whether the domain works that way | competency questions agreed beforehand (CHK-71); the domain expert (CHK-72) | `conceptual-modelling` |
 | EPIC and PLAN | the text is complete and clear | whether the plan survives a bad input | an attack on the PLAN (CHK-64) | `epic-planning` |
 | Documentation | links, build, style | whether a reader can act on it; whether the gate bites | a cold reader (CHK-33); a planted bad page (CHK-154) | `technical-writing` |
-| Estimate and offer | the arithmetic and the form (CHK-90) | work nobody listed | exclusions equal the scope's "out" list (CHK-91) | `estimation`, `proposal-writing` |
-| Contract | agreement with the library and its parent (CHK-93) | whether a clause does what the party needs | the adversarial reader on what a party can claim (`guardrails`); then the owner or counsel | `contract-practice`, `guardrails` |
+| Estimate and offer | the arithmetic and the form (CHK-90) | work nobody listed | exclusions equal the scope's "out" list (CHK-91) | plugin `meaningfy-sales`: `estimation`, `proposal-writing` |
 | Skill or agent text | it is well formed; its tuning queries fire | queries not used to tune it | held-out queries in the trigger set (CHK-121) | `tests/evals/README.md` |
 | Infrastructure | the service starts and is healthy (CHK-39) | whether it does its job; whether the backup restores | live acceptance (CHK-38); a restore drill (CHK-44) | `stack-operations`, `service-reliability` |
 | An agent's report | what it says it did (CHK-110) | what it substituted or left out | a fresh agent on the work itself (CHK-109) | `guardrails` |

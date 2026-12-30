@@ -724,6 +724,77 @@ def test_a_blocked_line_does_not_use_up_the_daily_cap(world):
     assert world.run("--max-per-day", "1")[:2] == (0, "b 1 1.1 ready")
 
 
+# --- the daily cap and the session a counted start began -----------------------------------------
+
+
+@pytest.mark.parametrize("cap", ["1", "2", "3", "4"])
+def test_the_session_of_every_permitted_start_finds_its_item(world, cap):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    for _ in range(int(cap)):
+        assert world.run("--max-per-day", cap)[:2] == (0, "a 1 1.1 ready")
+        assert world.run("--peek", "--max-per-day", cap)[:2] == (0, "a 1 1.1 ready")
+        assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")  # a session is not told the cap
+    assert world.run("--max-per-day", cap) == (1, "", "")
+    assert len(world.log.read_text().splitlines()) == int(cap)
+
+
+@pytest.mark.parametrize("plan", [False, True])
+def test_the_last_start_keeps_its_item_when_another_goes_first_before_its_session_looks(
+    world, plan
+):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    world.set_gh(prs=[pr(7, "a", head="feature/a-stage-1")])
+    assert world.run("--max-per-day", "1")[:2] == (0, "b 1 1.1 ready")
+    if plan:
+        world.pull(5, "p", epic_files("p"))
+    world.set_gh(prs=[pr(5, "p")] if plan else [])
+    assert world.run("--peek")[:2] == (0, "p plan 5 plan" if plan else "a 1 1.1 ready")
+    assert world.run("--peek", "--max-per-day", "1")[:2] == (0, "b 1 1.1 ready")
+
+
+def test_a_session_nobody_counted_gets_no_new_item_once_the_cap_is_reached(world):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    assert world.run("--peek", "--max-per-day", "1")[:2] == (0, "a 1 1.1 ready")  # under the cap
+    assert world.run("--max-per-day", "1")[:2] == (0, "a 1 1.1 ready")
+    world.set_gh(prs=[pr(7, "a", head="feature/a-stage-1")])  # the last start is at work on it
+    assert world.run("--peek", "--max-per-day", "1") == (1, "", "a live: pr")
+
+
+def test_a_blocked_line_after_the_last_start_gives_its_session_no_item(world):
+    world.base(["a"], epic_files("a"))
+    assert world.run("--max-per-day", "1")[:2] == (0, "a 1 1.1 ready")
+    with open(world.log, "a") as fh:
+        now = datetime.now(timezone.utc)
+        fh.write(f"{now:%Y-%m-%dT%H:%M:%SZ} {world.repo} c blocked open blocked\n")
+    assert world.run("--peek", "--max-per-day", "1") == (1, "", "")
+
+
+def test_two_starts_at_the_same_moment_do_not_share_the_last_place(tmp_path):
+    """Both read the log under the cap, so the place is given under the log's lock."""
+    pc = load_precheck()
+    log = tmp_path / "attempts"
+    assert pc.append_attempt(log, tmp_path, "a 1 1.1 ready", 1)
+    assert not pc.append_attempt(log, tmp_path, "b 1 1.1 ready", 1)
+    assert pc.append_attempt(log, tmp_path, "c blocked open blocked", 1)  # outside the cap
+    assert pc.attempts_today(log, tmp_path, "") == ["a 1 1.1 ready", "c blocked open blocked"]
+
+
+def test_the_start_that_lost_the_last_place_prints_nothing(tmp_path, monkeypatch, capsys):
+    pc = load_precheck()
+    log = tmp_path / "attempts"
+
+    def choose(*_):  # another start takes the place while this one, which has read the log, chooses
+        assert pc.append_attempt(log, tmp_path.resolve(), "a 1 1.1 ready", 1)
+        return "b 1 1.1 ready"
+
+    monkeypatch.setattr(pc, "base_is_red", lambda *_: False)
+    monkeypatch.setattr(pc, "choose", choose)
+    argv = ["--repo", str(tmp_path), "--claim-script", "x", "--attempts-log", str(log)]
+    assert pc.main([*argv, "--max-per-day", "1"]) == 1
+    assert capsys.readouterr().out == ""
+    assert len(log.read_text().splitlines()) == 1
+
+
 # --- #747: a started EPIC is finished first ------------------------------------------------------
 
 
@@ -926,8 +997,8 @@ def load_precheck():
 def test_attempts_are_appended_one_line_each(tmp_path):
     pc = load_precheck()
     log = tmp_path / "state" / "attempts"
-    pc.append_attempt(log, tmp_path, "a 1 1.1 ready")
-    pc.append_attempt(log, tmp_path, "b 1 1.1 ready")
+    pc.append_attempt(log, tmp_path, "a 1 1.1 ready", 3)
+    pc.append_attempt(log, tmp_path, "b 1 1.1 ready", 3)
     lines = log.read_text(encoding="utf-8").splitlines()
     assert [ln.split(" ", 1)[1] for ln in lines] == [
         f"{tmp_path} a 1 1.1 ready",
@@ -949,7 +1020,7 @@ def test_the_windows_log_lock_holds_a_writer_back_and_no_reader(tmp_path):
     pc = load_precheck()
     log = tmp_path / "attempts"
     log.write_text("first\n")
-    writer = threading.Thread(target=pc.append_attempt, args=(log, tmp_path, "a 1 1.1 ready"))
+    writer = threading.Thread(target=pc.append_attempt, args=(log, tmp_path, "a 1 1.1 ready", 3))
     with open(log, "a") as fh:
         os.lseek(fh.fileno(), pc._LOCK_AT, os.SEEK_SET)
         msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)

@@ -117,7 +117,8 @@ The coordinator SHALL use a catalogue agent when one fits the task (DEC-7).
 The model and, where one is set, the effort per role SHALL be stated once, in `skills/guardrails/assets/role-inventory.json`, for the
 roles `lead`, `planner`, `builder`, `fixer`, `reviewer-single`, `reviewer-merged`, `checker`,
 `cold-reader`, `explorer`, `attack`, `gate-run-1`, `gap-check`, `spec-delta`,
-`watch`, `proposal` and `sales`.
+`watch`, `proposal` and `sales`; the last two serve the agents of the plugin `meaningfy-sales`
+(marketplace `vaultsmith`).
 
 #### Scenario: A role's model is looked up
 - **WHEN** the model of the role `watch` is looked up
@@ -433,7 +434,7 @@ the reader SHALL run before the piece is handed over, and the criteria SHALL go 
 the draft and the reader's report.
 
 #### Scenario: An offer
-- **WHEN** an agent is asked to write an offer for a client
+- **WHEN** an agent with the plugin `meaningfy-sales` is asked to write an offer for a client
 - **THEN** it states the criteria from `proposal-writing`'s Review profile, drafts at once, and hands the owner the offer with the criteria and the sceptical-buyer reader's report
 
 #### Scenario: A draft for internal review

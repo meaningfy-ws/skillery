@@ -46,5 +46,6 @@ client-facing agent product. Naming it as this block's owner would overstate wha
 
 Agentic framework development is one of the six building blocks the Semantic Layer decomposes into;
 see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`+engagement-lifecycle.md#the-outcome-semantic-layer-adoption+`].
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private), section *The outcome: Semantic Layer adoption*.
 Meaningfy can still scope and deliver this today; only the dedicated build method is missing.

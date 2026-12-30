@@ -31,7 +31,7 @@ direction so the system doesn't quietly tangle over time.
 * Automated tests written alongside the code, not after it, covering the business rules that matter
 most.
 
-Scoped per engagement, see the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[Decision Package]: a small
+Scoped per engagement, see the Decision Package: a small
 build might be one service; a larger one is several, sequenced together.
 
 == What you get (deliverable)
@@ -57,5 +57,6 @@ scaffolds the container and routes to the other two for the content.
 
 Software development is usually the block that turns the model and the architecture into something
 a client can actually run; see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`+engagement-lifecycle.md#the-outcome-semantic-layer-adoption+`]
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private), section *The outcome: Semantic Layer adoption*,
 for how it composes into the whole Semantic Layer.

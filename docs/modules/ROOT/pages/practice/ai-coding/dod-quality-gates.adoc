@@ -11,7 +11,8 @@ For the commercial-plane Shipper's DoD (contract conformance), see
 xref:practice/ai-sales/sales-dod.adoc[`sales-dod.adoc`] (a different audience, cadence, and
 accountable role, owned and defined there, not here). For the business-side (human/commercial)
 stage gates (the Discovery & Onboarding safeguards, for example), see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md[`skills/semantic-consulting-coach/references/engagement-lifecycle.md`].
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private).
 
 == The build-tier gate set
 

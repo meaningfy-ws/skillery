@@ -29,6 +29,17 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | `+claude --agent meaningfy-architecture:conceptual-modeller+`
 |===
 
+=== consulting
+
+|===
+| Use case | When to use it | What you get | Start
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/advisory-engagement/spec.md[Advisory engagement]
+| A client needs advice on a decision about their data, semantics or architecture
+| The client has a decision package they can act on, framed for their executives
+| the `executive-communication` skill of `meaningfy-core` (`partial`)
+|===
+
 === operations
 
 |===
@@ -48,12 +59,23 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/negotiation-thinking-partner/spec.md[Negotiation thinking partner]
 | A difficult commercial or business situation arises
 | The owner has a negotiation approach for the situation, grounded in named frameworks and stated in our own words
-| the `skill-orchestration` skill of `meaningfy-core`
+| the `skill-orchestration` skill of `meaningfy-core` (`partial`)
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/content-creation-for-linkedin-and-blogs/spec.md[Content creation for LinkedIn and blogs]
 | A LinkedIn post, blog article or other public text about Meaningfy's work is due
 | The text is published in the Meaningfy voice, fitted to its channel and audience
 | the `technical-writing` skill of `meaningfy-core` (`partial`)
+|===
+
+=== legal
+
+|===
+| Use case | When to use it | What you get | Start
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/contracts-and-ndas/spec.md[Contracts and NDAs]
+| A contract or NDA is needed for a client or partner, or a counterparty sends its own draft
+| The contract or NDA is drafted, revised or aligned in the contract repository on a branch with a PR, ready for the owner to review and sign
+| the `corpus-repository` skill of `meaningfy-core` (`partial`)
 |===
 
 === design
@@ -77,54 +99,7 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/advisory-engagement/spec.md[Advisory engagement]
 | A client needs advice on a decision about their data, semantics or architecture
 | The client has a decision package they can act on, framed for their executives
-| the `semantic-consulting-coach` skill of `meaningfy-consulting` (`partial`)
-|===
-
-=== sales
-
-|===
-| Use case | When to use it | What you get | Start
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/sales-assistant/spec.md[Sales assistant]
-| An account needs attention, or the CRM needs grooming
-| The CRM is groomed, each account's history is current, and every outgoing email is customised in the predefined style
-| `+claude --agent meaningfy-sales:sales-agent+`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/proposals-and-formal-offers/spec.md[Proposals and formal offers]
-| A client states requirements and asks for an offer
-| A sendable proposal exists, a PDF in company style or a simpler proposal email, built from the answers to the right questions
-| the `proposal-writer` agent of `meaningfy-sales` (`partial`)
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-leads-and-partnerships/spec.md[Qualify leads and partnerships]
-| A new lead or a possible partnership appears
-| The lead or partnership is ranked as worth pursuing or not, with the reasons recorded
-| the `sales-qualification` skill of `meaningfy-sales` (`partial`)
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md[Qualify a prospect in a sales conversation]
-| A sales conversation with a prospect is under way or just ended
-| The prospect is assessed against the commercial structure, the domain and readiness to buy, and the next step is named
-| the `sales-qualification` skill of `meaningfy-sales` (`partial`)
-|===
-
-=== personal
-
-|===
-| Use case | When to use it | What you get | Start
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/vault-work/spec.md[Vault work]
-| The colleague opens a work session in the vault
-| The vault follows the shared spine (works and tasks, not projects), the colleague's local variations are kept, and the session's changes are saved in place
-| the `vault-setup` skill of `vault-assistant`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/planning-across-horizons/spec.md[Planning across horizons]
-| A planning moment comes due: the day, week, month, quarter or a life review
-| A plan for that horizon exists that follows the longer horizon's direction and reports back up to it
-| the `vault-planning` skill of `vault-assistant` (`partial`)
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/quick-companion-on-the-go/spec.md[Quick companion on the go]
-| The owner needs help with a task on the move, for example at a conference
-| The task is done by the chosen kind of companion and its result is saved to one or more memories or as a quick vault note
-| the `vault-capture` skill of `vault-assistant` (`partial`)
+| the `executive-communication` skill of `meaningfy-core` (`partial`)
 |===
 
 === business
@@ -135,12 +110,7 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/negotiation-thinking-partner/spec.md[Negotiation thinking partner]
 | A difficult commercial or business situation arises
 | The owner has a negotiation approach for the situation, grounded in named frameworks and stated in our own words
-| the `skill-orchestration` skill of `meaningfy-core`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/business-coach-and-strategic-partner/spec.md[Business coach and strategic partner]
-| A strategic or tactical business question comes up, or a pitch or plan is due
-| The owner has a decision or artefact for the question (canvas, business plan, pitch) that follows "less is more"
-| the `semantic-consulting-coach` skill of `meaningfy-consulting` (`partial`)
+| the `skill-orchestration` skill of `meaningfy-core` (`partial`)
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/content-creation-for-linkedin-and-blogs/spec.md[Content creation for LinkedIn and blogs]
 | A LinkedIn post, blog article or other public text about Meaningfy's work is due
@@ -156,7 +126,7 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/contracts-and-ndas/spec.md[Contracts and NDAs]
 | A contract or NDA is needed for a client or partner, or a counterparty sends its own draft
 | The contract or NDA is drafted, revised or aligned in the contract repository on a branch with a PR, ready for the owner to review and sign
-| `+claude --agent meaningfy-legal:lawyer+` (`partial`)
+| the `corpus-repository` skill of `meaningfy-core` (`partial`)
 |===
 
 === design
@@ -188,6 +158,26 @@ What you can ask for: when to use it, what you get and what to start. Install th
 |===
 | Use case | When to use it | What you get | Start
 
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/sales-assistant/spec.md[Sales assistant]
+| An account needs attention, or the CRM needs grooming
+| The CRM is groomed, each account's history is current, and every outgoing email is customised in the predefined style
+| not yet available
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/proposals-and-formal-offers/spec.md[Proposals and formal offers]
+| A client states requirements and asks for an offer
+| A sendable proposal exists, a PDF in company style or a simpler proposal email, built from the answers to the right questions
+| not yet available
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-leads-and-partnerships/spec.md[Qualify leads and partnerships]
+| A new lead or a possible partnership appears
+| The lead or partnership is ranked as worth pursuing or not, with the reasons recorded
+| not yet available
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md[Qualify a prospect in a sales conversation]
+| A sales conversation with a prospect is under way or just ended
+| The prospect is assessed against the commercial structure, the domain and readiness to buy, and the next step is named
+| not yet available
+
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/market-research/spec.md[Market research]
 | A new market is considered, or a commercial structure needs a target
 | A target market and its buyers are described well enough for a commercial structure to target them
@@ -209,6 +199,11 @@ What you can ask for: when to use it, what you get and what to start. Install th
 |===
 | Use case | When to use it | What you get | Start
 
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/vault-work/spec.md[Vault work]
+| The colleague opens a work session in the vault
+| The vault follows the shared spine (works and tasks, not projects), the colleague's local variations are kept, and the session's changes are saved in place
+| not yet available
+
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/life-coach-and-personal-growth/spec.md[Life coach and personal growth]
 | The owner brings ideas or objectives to organise
 | Each idea or objective is organised into a plan the owner agrees with, with the next concrete step named
@@ -218,12 +213,27 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | A meeting, task or request arrives, or the day starts
 | The calendar and the task list are up to date for both personal and business life, and nothing agreed is left unscheduled
 | not yet available
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/planning-across-horizons/spec.md[Planning across horizons]
+| A planning moment comes due: the day, week, month, quarter or a life review
+| A plan for that horizon exists that follows the longer horizon's direction and reports back up to it
+| not yet available
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/quick-companion-on-the-go/spec.md[Quick companion on the go]
+| The owner needs help with a task on the move, for example at a conference
+| The task is done by the chosen kind of companion and its result is saved to one or more memories or as a quick vault note
+| not yet available
 |===
 
 === business
 
 |===
 | Use case | When to use it | What you get | Start
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/business-coach-and-strategic-partner/spec.md[Business coach and strategic partner]
+| A strategic or tactical business question comes up, or a pitch or plan is due
+| The owner has a decision or artefact for the question (canvas, business plan, pitch) that follows "less is more"
+| not yet available
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/internal-communication/spec.md[Internal communication]
 | A briefing or team message is due: monthly, weekly or daily

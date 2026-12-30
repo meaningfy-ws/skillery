@@ -10,21 +10,21 @@ Every artifact is one of six types: Skill (`skills/`), Agent (`agents/`, [templa
 Doc (`docs/`), Binding (root `AGENTS.md`, `CLAUDE.md`), Mod (`mods/`, [guide](docs/modules/ROOT/pages/development/mods.adoc)), Quality check (`quality/`);
 placement is in [`governance.adoc`](docs/modules/ROOT/pages/development/governance.adoc). **A fact belongs to one skill and lives nowhere else.**
 Enforced: `AGENTS.md` canonical, `CLAUDE.md` a thin pointer; strict YAML frontmatter; CLI-agnostic skill bodies;
-one [`VERSION`](VERSION) and one [`bundles.yaml`](bundles.yaml). Installs come only from the `releases` branch
+one [`VERSION`](VERSION) and one [`bundles.yaml`](bundles.yaml). Installs come from the `releases` branch, Claude Desktop's from `develop`
 ([`releasing.adoc`](docs/modules/ROOT/pages/development/releasing.adoc)).
 
 ## Method
 
 The method is [`development/index.adoc`](docs/modules/ROOT/pages/development/index.adoc); this binding mandates it.
 
-- **Change path.** New skill or agent, rename, boundary move, retirement → an EPIC in `openspec/changes/`
-  ([spine](docs/modules/ROOT/pages/development/spine.adoc), [`openspec/`](openspec/)). A tweak that moves no boundary → a direct PR. Unsure: EPIC.
+- **Change path** ([§3](docs/modules/ROOT/pages/development/index.adoc#3-lifecycle-skills)). One change, one PR. Unsure: this. Breaking for installed users, or a new skill or agent → also a note of at most two pages in that PR. Does not fit one PR → an EPIC in `openspec/changes/` ([spine](docs/modules/ROOT/pages/development/spine.adoc)).
+- **Before a merge.** Proof that fits, one independent review, `make validate` green on the head; changed behaviour tried in a real session, because Claude Desktop reads `develop`. The owner's yes for a breaking change (a retirement too), an irreversible step or a release.
 - **Branches.** Feature branch off `develop`, PR into `develop`; [`meaningfy-release`](skills/meaningfy-release),
   [`meaningfy-git-workflow`](skills/meaningfy-git-workflow) (conventional commits mandatory).
 - **Failure-first.** No skill or agent is written or changed without a recorded failure case.
 - **Proven triggers.** A description change ships a positive and a near-miss probe; a behavioural agent change ships a Gherkin scenario in `tests/features/`.
 - **Docs in the change.** User docs and a CHANGELOG line; issues via [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
-- **Done** is [§9](docs/modules/ROOT/pages/development/index.adoc#9-definition-of-done) and `make validate` green.
+- **Done** is [§9](docs/modules/ROOT/pages/development/index.adoc#9-definition-of-done).
 
 ## Maintain
 

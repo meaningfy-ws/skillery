@@ -6,23 +6,13 @@
   },
   "metadata": {
     "description": "Meaningfy company-wide skills, agents, methodologies, and engineering standards for working with LLM agents consistently",
-    "version": "5.6.0"
+    "version": "6.0.0"
   },
   "plugins": [
     {
       "name": "meaningfy-core",
       "description": "Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration)",
       "source": "./bundles/meaningfy-core"
-    },
-    {
-      "name": "meaningfy-consulting",
-      "description": "The advisory role: semantic-technologies coaching and the Decision Package",
-      "source": "./bundles/meaningfy-consulting"
-    },
-    {
-      "name": "meaningfy-sales",
-      "description": "The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent",
-      "source": "./bundles/meaningfy-sales"
     },
     {
       "name": "meaningfy-architecture",
@@ -38,16 +28,6 @@
       "name": "meaningfy-devops",
       "description": "The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer",
       "source": "./bundles/meaningfy-devops"
-    },
-    {
-      "name": "meaningfy-legal",
-      "description": "The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. Deprecated: its skill and its agent live in the contract repository meaningfy-ws/legal-agreements, which is private, and this bundle leaves skillery in the next major version",
-      "source": "./bundles/meaningfy-legal"
-    },
-    {
-      "name": "vault-assistant",
-      "description": "The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated, but keep using it: the plugin vaultsmith, whose repository is private, is to replace it and cannot do so yet; this bundle leaves skillery in a major version, once the switch works",
-      "source": "./bundles/vault-assistant"
     },
     {
       "name": "meaningfy-navigator",

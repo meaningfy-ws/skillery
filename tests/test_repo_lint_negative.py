@@ -1771,45 +1771,6 @@ def test_hidden_mods_folder_is_skipped_like_any_hidden_folder(tmp_path):
     assert lint.top_level_folders(tmp_path) == []
 
 
-# ------------------------------------------------ the shipped lawyer and contract workflow (stage 3)
-_REAL = Path(__file__).resolve().parent.parent
-
-
-def _lawyer_repo(root: Path, swap: bool = False) -> Path:
-    """The real agents/lawyer.md and contract workflow in a scratch repo; `swap` lists corpus-repository first."""
-    wf = "skills/contract-practice/assets/workflows/contract.workflow.json"
-    (root / wf).parent.mkdir(parents=True)
-    (root / wf).write_text((_REAL / wf).read_text(encoding="utf-8"), encoding="utf-8")
-    (root / "agents").mkdir()
-    text = (_REAL / "agents/lawyer.md").read_text(encoding="utf-8")
-    if swap:
-        text = text.replace(
-            "  - contract-practice\n  - corpus-repository\n",
-            "  - corpus-repository\n  - contract-practice\n",
-        )
-        assert "  - corpus-repository\n  - contract-practice\n" in text
-    (root / "agents/lawyer.md").write_text(text, encoding="utf-8")
-    return root
-
-
-def test_shipped_lawyer_leads_the_contract_workflow(tmp_path):
-    assert lint.workflow_lead(_lawyer_repo(tmp_path)) == []
-
-
-def test_lawyer_with_corpus_repository_first_loses_the_contract_lead(tmp_path):
-    assert lint.workflow_lead(_lawyer_repo(tmp_path, swap=True)) == [
-        "skills/contract-practice/assets/workflows/contract.workflow.json: has 0 lead agents (); exactly one "
-        "is required (docs/modules/ROOT/pages/development/workflows.adoc)",
-        "agents/lawyer.md: a lead agent's primary skill 'corpus-repository' hosts no workflow "
-        "(docs/modules/ROOT/pages/development/agent-template.adoc)",
-    ]
-
-
-def test_shipped_lawyer_passes_persona_and_conformance():
-    assert [e for e in lint.agent_persona(_REAL) if "lawyer" in e] == []
-    assert [e for e in lint.agent_conformance(_REAL) if "lawyer" in e] == []
-
-
 # ------------------------------------------- the Quality check type (harden-checks-and-tests D-1, TC-01, TC-02)
 def _quality(root: Path, files: dict[str, str]):
     for rel, text in files.items():
@@ -2441,6 +2402,23 @@ def test_tc1_dependency_bundle_not_in_bundles_yaml_is_flagged(tmp_path):
     ]
 
 
+@pytest.mark.parametrize("provenance, problems", [("Meaningfy", 0), ("MIT, not reviewed", 1)])
+def test_dependency_bundle_may_be_a_meaningfy_plugin_of_the_register(
+    tmp_path, provenance, problems
+):
+    """A bundle that moved to another marketplace keeps its external skills; a third party's plugin
+    is no such bundle."""
+    _bundles(tmp_path, [{"name": "meaningfy-core"}])
+    plugin = {**_DEP, "name": "moved", "kind": "plugin", "provenance": provenance}
+    skill = {**_BUNDLE_DEP, "bundle": "moved"}
+    entries = [plugin, {k: v for k, v in skill.items() if k != "skills"}, _SKILLS_CLI]
+    text = yaml.safe_dump(entries, sort_keys=False).replace(
+        "  bundle: moved\n", "  bundle: moved\n  skills: [technical-documentation]\n"
+    )
+    found = [m for m in _deps_text(tmp_path, text) if "bundle 'moved'" in m]
+    assert len(found) == problems
+
+
 def test_tc2_dependency_bundle_on_non_skill_kind_is_flagged(tmp_path):
     assert _bundle_repo(tmp_path, {**_BUNDLE_DEP, "kind": "cli-tool"}) == [
         "dependencies.yaml: 'obsidian-skills' 'bundle' needs kind 'skill'"
@@ -2834,20 +2812,13 @@ def _listed(root: Path, name: str, invocation: str | None, desc: str = "x", hidd
     _skill_fm(root, name, fm)
 
 
-HIDDEN_SIX = {
-    "rule-steward",
-    "session-retrospective",
-    "vault-daily",
-    "vault-promote",
-    "vault-setup",
-    "vault-tidy",
-}
+HIDDEN = {"rule-steward", "session-retrospective"}
 
 
-def test_real_hidden_set_is_the_six_procedures():
+def test_real_hidden_set_is_the_two_procedures():
     """INV-6: a new `disable-model-invocation: true` is a reviewed edit of this set, never a silent
     escape from the caps (skill-types D-3)."""
-    assert lint._procedures(Path(__file__).resolve().parent.parent) == HIDDEN_SIX
+    assert lint._procedures(Path(__file__).resolve().parent.parent) == HIDDEN
 
 
 def test_procedures_are_the_skills_with_the_flag(tmp_path):
@@ -3014,6 +2985,27 @@ def test_oes_tc17_reference_file_that_is_not_a_bundle(tmp_path):
     assert _orch_repo(tmp_path, {"notes.md": notes}) == [
         "skill-orchestration: references/notes.md is not a bundle"
     ]
+
+
+@pytest.mark.parametrize("provenance, clean", [("Meaningfy", True), ("MIT, not reviewed", False)])
+def test_reference_file_of_a_meaningfy_plugin_of_the_register(tmp_path, provenance, clean):
+    """The rows of a bundle that moved to another marketplace stay and name its skills; a third
+    party's plugin gets no reference file, and its skills no place in column two."""
+    _orch_repo(tmp_path, skills=())
+    register = tmp_path / "dependencies.yaml"
+    deps = yaml.safe_load(register.read_text(encoding="utf-8"))
+    moved = {"name": "meaningfy-sales", "kind": "plugin", "provenance": provenance}
+    register.write_text(yaml.safe_dump([*deps, {**moved, "skills": ["estimation"]}]))
+    _bundles(tmp_path, [{"name": "meaningfy-core"}])
+    prefix = "skill-orchestration: references/meaningfy-sales.md"
+    assert lint.orchestration_coverage(tmp_path) == (
+        []
+        if clean
+        else [
+            f"{prefix} is not a bundle",
+            f"{prefix} row 1 names 'estimation', which is not a skill or agent",
+        ]
+    )
 
 
 # ---- removed `/opsx:` commands (architecture-as-docs D-4) ----

@@ -62,8 +62,7 @@ SHALL be documented as distinct entries.
 
 Every writing-family skill SHALL carry one `Related:` reference to `writing-antipatterns` and
 SHALL NOT copy any antipattern content inline. The family is `technical-writing`,
-`explanatory-writing`, `executive-communication`, `proposal-writing`, `decision-package`,
-`architecture`, and `semantic-consulting-coach`.
+`explanatory-writing`, `executive-communication` and `architecture`.
 
 #### Scenario: A writing-family skill's boundary section is audited
 

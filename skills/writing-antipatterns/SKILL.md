@@ -57,6 +57,10 @@ should probably be revisited."
 | Contract / specification | be held to it | `proposal-writing` (SoW), `architecture` (OpenAPI/LinkML/use cases) | enumerated, precise, no persuasion, no metaphor |
 | Coaching dialogue | think before committing | `semantic-consulting-coach` | questions over statements, no structure until asked |
 
+`proposal-writing` is in the plugin `meaningfy-sales` and `semantic-consulting-coach` in
+`meaningfy-consulting`, both of the private marketplace `vaultsmith`. If one is not among your
+available skills, say so once, offer no install, and use the row's signature alone.
+
 - **Decision is two genres that invert each other.** Persuasive decision writing leads with the
   answer and suppresses rejected options; a decision record gives context, options, outcome,
   consequences. An ADR that opens with the outcome has lost its only reason to exist.
@@ -110,6 +114,6 @@ the persuasive structure method and the decision card (`executive-communication`
 model/diagram-structure antipatterns (`modelling-conventions`, `architecture`).
 
 **Related:** `meaningfy-voice`, `technical-writing`, `explanatory-writing`, `executive-communication`,
-`proposal-writing`, `decision-package`, `architecture`, `semantic-consulting-coach`.
+`architecture`.
 
 Answers `CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).

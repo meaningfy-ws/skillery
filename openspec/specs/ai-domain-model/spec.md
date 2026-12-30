@@ -72,8 +72,8 @@ Any document under `docs/modules/ROOT/pages/practice/ai-consulting/methods/` tha
 
 #### Scenario: An owned method is not mis-stated as an extension point
 - **WHEN** a reader opens `docs/modules/ROOT/pages/practice/ai-consulting/methods/gap-analysis.adoc`
-- **THEN** the document states that gap analysis is owned by `decision-package`'s discovery flow and
-  links to it, rather than repeating the "no skill owns this" language used for the genuinely unowned
+- **THEN** the document states that gap analysis is owned by the discovery flow of `decision-package`
+  (plugin `meaningfy-consulting`, marketplace `vaultsmith`), rather than repeating the "no skill owns this" language used for the genuinely unowned
   techniques
 
 ### Requirement: The consulting DoD names its own unknowns rather than inventing done-ness criteria
@@ -91,5 +91,5 @@ criteria not yet decided anywhere in this repository.
 #### Scenario: The consulting DoD names a fallback for today's engagements
 - **WHEN** an engagement needs a done-ness check today, before a real consulting DoD exists
 - **THEN** `docs/modules/ROOT/pages/practice/ai-consulting/consulting-dod.adoc` points to the Decision Package's own five-part
-  completeness check (`decision-package` skill) as the fallback, rather than leaving the reader with
+  completeness check (`decision-package`, plugin `meaningfy-consulting`) as the fallback, rather than leaving the reader with
   no check at all

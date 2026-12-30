@@ -43,7 +43,7 @@ xref:development/hook-bindings.adoc[binding reference].
 | writing / quality
 | 6
 | git · ci
-| technical-writing, proposal-writing, executive-communication
+| technical-writing, executive-communication
 
 | architecture / cosmic-python
 | 4

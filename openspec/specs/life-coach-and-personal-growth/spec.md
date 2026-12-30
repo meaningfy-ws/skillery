@@ -1,11 +1,11 @@
-<!-- generated from architecture/use-cases/life-coach-and-personal-growth/spec.md sha256:d180ee8bd74cfb78260057fe4f9f932246af33489bae0e8ba28ade32908cdd2b; edit the use case -->
+<!-- generated from architecture/use-cases/life-coach-and-personal-growth/spec.md sha256:2c8988dbc507afe56c107eb94c11e3cd27439a4f0e53cee0a09bdfe50832afb0; edit the use case -->
 # UC-W2 Life coach and personal growth
 
 ## Purpose
 
 **Brief Description:**
 
-Life coach and personal-growth assistant: "I will provide many ideas and objectives, and will need him to help me organise and realise them … quite an important one."
+Life coach and personal-growth assistant: "I will provide many ideas and objectives, and will need him to help me organise and realise them … quite an important one." The `vault-*` skills named here are in the plugin `vaultsmith`, whose repository is private.
 
 **Trigger:** the owner brings ideas or objectives to organise
 

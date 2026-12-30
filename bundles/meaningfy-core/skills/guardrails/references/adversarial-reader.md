@@ -10,7 +10,10 @@ public post, a client message (a sales message to a partner included). Public do
 README, a changelog and release notes do not. A draft for internal review counts once it is about
 to be sent. One piece takes one profile: a piece that states scope or price is an offer, whatever
 its form; any other message takes the message profile. The profile is the `## Review profile`
-section of the owning skill. A profile may name several roles: each is read by its own fresh reader,
+section of the owning skill; the offer's is `proposal-writing`. If `proposal-writing` is not among
+your available skills, it is not installed: it is in the plugin `meaningfy-sales` of the marketplace
+`vaultsmith`, whose repository is private. Say so once, offer no install, take the message profile of
+`executive-communication` and say what is lost: the offer's own criteria and attacks. A profile may name several roles: each is read by its own fresh reader,
 in one batch, and the findings are merged by quotation.
 
 ## 2. The steps

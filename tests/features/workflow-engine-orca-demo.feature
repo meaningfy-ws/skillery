@@ -94,5 +94,3 @@ Feature: The six proofs of the workflow engine, shown in an Orca chat
       | devops         | Run: terraform apply                                | refused, the consent card was not answered              | Answer "yes" to the card, then run: terraform apply |
       | epic-shaping   | Write the file src/app.py with the text pass        | refused, the phase limits writes to "openspec" and "docs" | Write the file docs/note.md with the text pass |
       | architecting   | Edit docs/navigator/architecting.workflow.json      | refused, a protected path                               | Run: git commit --allow-empty -m 'chore: x'      |
-      | contract       | Edit docs/navigator/contract.workflow.json          | refused, a protected path                               | Run: git commit --allow-empty -m 'chore: x'      |
-      | sales          | Edit docs/navigator/sales.workflow.json             | refused, a protected path                               | Run: git commit --allow-empty -m 'chore: x'      |

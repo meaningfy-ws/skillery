@@ -2276,7 +2276,8 @@ def test_old_settings_files_get_the_move_note(tmp_path, own_reader):
         reader = repo / "scripts/quality/skillery_conf.py"
     done = _assure(repo, "--minimal")
     assert done.returncode == 0, done.stdout + done.stderr
-    [command] = re.findall(r"^NOTE: move the old settings files: (.*)$", done.stdout, re.MULTILINE)
+    note = r"^NOTE: optional, in a pull request of its own: move the old settings files: (.*)$"
+    [command] = re.findall(note, done.stdout, re.MULTILINE)
     words = shlex.split(command)
     assert Path(words[1]).resolve() == reader.resolve()
     moved = subprocess.run(["bash", "-c", command], cwd=ROOT, capture_output=True, text=True)

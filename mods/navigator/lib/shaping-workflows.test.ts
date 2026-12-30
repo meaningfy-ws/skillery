@@ -1,4 +1,4 @@
-// Task 4.2 (plan-tables T-2): epic-shaping, architecting, contract and sales. None of them guards a result, so a commit and a
+// Task 4.2 (plan-tables T-2): epic-shaping and architecting. Neither of them guards a result, so a commit and a
 // ship go through (shaping stage included: no gate guards, nothing to deny), a write to a protected path is still denied,
 // and every phase is reached as before. epic-shaping also refuses a source write in each of its six phases.
 import { test } from 'node:test'
@@ -32,8 +32,6 @@ test('epic-shaping denies Write on a source file in each of its six phases, and 
 for (const [file, skillName, last] of [
   ['skills/epic-planning/assets/workflows/epic-shaping.workflow.json', 'epic-planning', 'revise'],
   ['skills/architecture/assets/workflows/architecting.workflow.json', 'architecture', 'domain'],
-  ['skills/contract-practice/assets/workflows/contract.workflow.json', 'contract-practice', null],
-  ['skills/sales-operations/assets/workflows/sales.workflow.json', 'sales-qualification', 'pipeline'],
 ] as const) {
   const r = load([file])
   const first = r.workflows[0]!

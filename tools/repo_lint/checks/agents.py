@@ -116,20 +116,13 @@ def agent_frontmatter(repo: Path) -> CheckResult:
     return result
 
 
-SAFETY_ALLOWLISTS = {
-    "lawyer": "read-only Overleaf allowlist; ToolSearch would fetch the write tools",
-}
-
-
 def agent_mcp_deferred(repo: Path) -> CheckResult:
-    """BU-5 (agent-contract D-6): an agent listing an MCP tool lists `ToolSearch`, or is a safety allowlist."""
+    """BU-5 (agent-contract D-6): an agent listing an MCP tool lists `ToolSearch`."""
     result = CheckResult()
     agents_dir = repo / "agents"
     if not agents_dir.exists():
         return result
     for p in sorted(agents_dir.glob("*.md")):
-        if p.stem in SAFETY_ALLOWLISTS:
-            continue
         rel = f"agents/{p.name}"
         try:
             fm, _body = bundle_gen.agent_frontmatter(repo, p.stem)

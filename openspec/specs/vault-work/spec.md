@@ -1,11 +1,12 @@
-<!-- generated from architecture/use-cases/vault-work/spec.md sha256:0c6a60395a0f332c92203665261d1066c34e39d2f3f6bbf99c33746e9519b601; edit the use case -->
+<!-- generated from architecture/use-cases/vault-work/spec.md sha256:03a3b10a9dd6356f9211316102fe2fcab21235df8335369537d7bac0808df66d; edit the use case -->
 # UC-W1 Vault work
 
 ## Purpose
 
 **Brief Description:**
 
-Vault work with a renamed structure ("not projects but works/tasks"); colleagues' local variations anchored in one shared spine.
+Vault work with a renamed structure ("not projects but works/tasks"); colleagues' local variations anchored in one shared spine. The `vault-*` skills named here are in the
+plugin `vaultsmith`, whose repository is private. The rule skills of skillery also work in a vault; they serve UC-W18.
 
 **Trigger:** the colleague opens a work session in the vault
 
@@ -27,42 +28,26 @@ ingestion pipeline that carries opted-in notes into the company memory.
   standing files; read by the colleague and by the next `vault-resume`.
 - Meeting notes (`kind: meeting`) in the folder's `artefacts/`; shared with the company only when the
   colleague sets `memory: common`.
-- Staged notes and `kind: skill-change` notes in `00 Inbox/proposed/`; read by the colleague, and by
-  the skillery maintainers when a person opens the pull request.
+- Staged notes and `kind: skill-change` notes in `00 Inbox/proposed/`; read by the colleague.
 - The vault's `AGENTS.md` and per-CLI permission settings; read by every vault skill at run time.
-- Planned: the colleague's local variation file over the shared spine (`add-vault-local-config`).
 
 **Evidence:**
 
-- `tests/trigger_probes.yaml`: a positive probe for each of the nine `vault-*` skills and near-miss
-  probes between `vault-promote`, `vault-tidy` and `vault-conventions`.
-- The final check of `vault-setup` reports each prerequisite as present or missing.
-- Planned: an outcome suite under `tests/evals/vault-assistant/` (`evaluate-catalogue`).
+- Kept in `vaultsmith`.
 
 **Feedback Loop:**
 
-Friction the colleague meets becomes a `kind: skill-change` note in `00 Inbox/proposed/`; a person
-turns it into a Defect issue or a skillery pull request against the owning `vault-*` skill. A miss in
-triggering becomes a probe row in `tests/trigger_probes.yaml`.
+A fault of a `vault-*` skill is fixed in `vaultsmith`.
 
 **Slices:**
 
-1. The shared spine: setup, conventions, the work lifecycle, resume, capture, promote and tidy:
-   released (the nine `vault-*` skills in `vault-assistant`).
-2. The renamed structure, works and tasks instead of projects: planned (`add-vault-local-config`, to
-   confirm).
-3. Colleagues' local variations anchored in the shared spine: planned (`add-vault-local-config`).
+1. The shared spine (setup, conventions, the work lifecycle, resume, capture, promote and tidy), its
+   structure and its local variations: served by `vaultsmith`, not by skillery.
 
 **Open Points:**
 
-**Confidence:** medium. Slice 1 restates the released skills; slices 2 and 3 extrapolate from one
-line of the brief, and the skills still use "projects" throughout.
-
-- Does "works and tasks, not projects" rename `01 Projects/` and the project files for every vault,
-  or is it one colleague's local name for the same shape?
-- What may a colleague vary locally (folder names, kinds, templates, write rules), and what is fixed by
-  the spine?
-- Is the rename part of `add-vault-local-config`, or a change of its own?
+**Confidence:** medium. The steps restate the vault skills as skillery last shipped them (5.6.0); folder
+names and note kinds are `vaultsmith`'s to change.
 
 ## Requirements
 

@@ -18,11 +18,10 @@ the catalogue or appear in the `skills:` list of a `dependencies.yaml` entry, ch
 - **THEN** `make validate` fails, naming the file and the unknown name
 
 ### Requirement: Default workflow files live in their host skills
-The nine default workflow files SHALL live in one host skill each, among them: epic-shaping in
+The seven default workflow files SHALL live in one host skill each, among them: epic-shaping in
 `epic-planning`, epic-delivery (with the brownfield variant) in `epic-delivery`, architecting in `architecture`, modelling in
 `conceptual-modelling`, release in `meaningfy-release`, DevOps (with interactive intervention,
-incident, check-up and unattended variants) in `infrastructure-operations`, sales in
-`sales-operations`.
+incident, check-up and unattended variants) in `infrastructure-operations`.
 
 #### Scenario: Looking up the DevOps workflow
 - **WHEN** a contributor looks for the DevOps phases the navigator uses
@@ -37,19 +36,13 @@ incident, check-up and unattended variants) in `infrastructure-operations`, sale
 - **THEN** `conceptual-modelling` points to its workflow file, and `architecture`'s file no longer holds them
 
 ### Requirement: Host skills point to their workflow files
-The nine default workflow files SHALL live in one host skill each, also: documentation in `technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9), and
-contract in `contract-practice` (named-workers-and-legal D-10). Each host skill SHALL point to its
-file. A skill that hosts a workflow is an activity skill; any other skill is a know-how skill
+The seven default workflow files SHALL live in one host skill each, also: documentation in
+`technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9). Each host skill SHALL point to its file. A skill that hosts a workflow is an activity skill; any other skill is a know-how skill
 (named-workers-and-legal DEC-3).
 
 #### Scenario: Looking up the documentation workflow
 - **WHEN** a contributor looks for the docs-stage phases the navigator uses
 - **THEN** `technical-writing` points to its workflow file, whose phases are inventory, write, verify, cold-read and publish
-
-#### Scenario: Looking up the contract workflow
-- **WHEN** a contributor looks for the contract phases the navigator uses
-- **THEN** `contract-practice` points to its workflow file, whose phases are intake, draft, align,
-  review, negotiate, sign and harvest, and which declares no gates
 
 ### Requirement: Repo workflow files override
 A repository SHALL be able to add or override workflows with files in its own docs. A repo file with
@@ -149,10 +142,10 @@ on failure (named-workers-and-legal DEC-11, D-3, D-4).
 - **WHEN** two `lead` agents have the same workflow-hosting primary skill
 - **THEN** `make validate` fails, naming the file and both agents
 
-#### Scenario: A scheduled agent leads sales
-- **WHEN** the validator reads `sales.workflow.json`
-- **THEN** `sales-agent` (scheduled, offers a human session, primary `sales-operations`) is its lead
-  worker and no error is reported
+#### Scenario: A scheduled agent leads a workflow
+- **WHEN** the validator reads a workflow file whose owner is the primary skill of a `scheduled` agent
+  that offers a human session, and of no `lead` agent
+- **THEN** that agent is its lead worker and no error is reported
 
 #### Scenario: A lead with a know-how primary skill
 - **WHEN** a `lead` agent's primary skill hosts no workflow
@@ -458,8 +451,8 @@ bundle that bundle requires, or be an external of `dependencies.yaml` whose `bun
 one of those, so installing the bundle installs what its phases load (SK-4, DEC-19).
 
 #### Scenario: A phase loads a skill of a bundle not required
-- **WHEN** a phase of `sales.workflow.json` loads `cosmic-python` (`meaningfy-building`) and
-  `meaningfy-sales` does not require `meaningfy-building`
+- **WHEN** a phase of `devops.workflow.json` loads `cosmic-python` (`meaningfy-building`) and
+  `meaningfy-devops` does not require `meaningfy-building`
 - **THEN** the lint reports the file, the phase, the skill, its bundle and `SK-4`
 
 ### Requirement: Repository overrides need not carry the phase contract

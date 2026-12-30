@@ -1,7 +1,7 @@
 area: business
-status: covered
+status: partial
+change: sales-and-consulting-in-vaultsmith
 served_by:
   agents: []
   skills:
   - skill-orchestration
-  - sales-conversations

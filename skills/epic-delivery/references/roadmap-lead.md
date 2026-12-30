@@ -15,6 +15,8 @@ One session runs on each trigger (a merge, or the hourly tick). It does one item
    A started EPIC goes before stage 1 of another, the one whose hand-over merged last first; another EPIC
    moves only while that one is in flight or waits on the owner.
    An EPIC's tasks and note are read from its pushed `feature/<id>` where that is ahead of the base.
+   Once the day's starts are used (three, unless you pass the owner's `--max-per-day`), it prints only the
+   item of the last counted start, while that is free, so that start's session finds its work.
    It reads and never claims; the session claims. (D-4)
 2. **Worktree and claim.** Create the EPIC's worktree and branch when they are missing, where
    and as `meaningfy-git-workflow` says. Take the claim there before the first write, `take <kind> --task

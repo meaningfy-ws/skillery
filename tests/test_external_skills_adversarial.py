@@ -212,6 +212,7 @@ def test_real_install_commands_carry_pin_skills_and_agent():
 
 def test_real_bundle_entries_name_distinct_bundles_that_exist():
     names = {b["name"] for b in yaml.safe_load((REPO / "bundles.yaml").read_text())["bundles"]}
+    names |= {"meaningfy-sales", "meaningfy-consulting"}  # plugins of ours in another marketplace
     bundled = [d["bundle"] for d in _real() if "bundle" in d]
     assert set(bundled) <= names
     assert len(bundled) == len(set(bundled))
