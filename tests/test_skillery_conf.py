@@ -584,6 +584,69 @@ def test_move_refuses_an_older_check_script(tmp_path, script):
     assert move(root).returncode == 0
 
 
+STYLES_FILE = ROOT / "skills/development-style/assets/styles.tsv"
+
+
+def init(root: Path, *more: str, styles: Path = STYLES_FILE, **given: str):
+    """Run `init` with the defaults of a product, but for the `given` values."""
+    values = {"style": "engineered", "tier": "standard", "archetype": "product"} | given
+    options = [part for key, value in values.items() for part in (f"--{key}", value)]
+    options += ["--date", "2026-12-30", "--styles", str(styles), *more]
+    command = [sys.executable, str(SCRIPT), "init", str(root), *options]
+    return subprocess.run(command, capture_output=True, text=True)
+
+
+SETUP_LOW_CODE = '[[gate]]\noutcome = "setup"\nto = "low-code"\ndate = "2026-12-30"\n'
+
+
+@pytest.mark.parametrize(
+    ("given", "more", "keys"),
+    [
+        ({}, (), None),
+        ({"style": "low-code", "tier": "script"}, (), f'style = "low-code"\n\n{SETUP_LOW_CODE}'),
+        (
+            {"style": "low-code", "tier": "critical"},
+            ("--decision", "DEC-4"),
+            f'style = "low-code"\ntier = "critical"\n\n{SETUP_LOW_CODE}decision = "DEC-4"\n',
+        ),
+        (
+            {"tier": "critical", "archetype": "library"},
+            (),
+            'tier = "critical"\narchetype = "library"\n',
+        ),
+    ],
+    ids=["defaults", "low-code", "low-code-critical", "critical-library"],
+)
+def test_init_writes_only_what_differs_from_the_default(conf, tmp_path, given, more, keys):
+    done = init(tmp_path, *more, **given)
+    printed = f"written: {NEW}\n" if keys else ""
+    assert (done.returncode, done.stdout, done.stderr) == (0, printed, "")
+    files = {name: text.decode() for name, text in settings_files(tmp_path).items()}
+    assert files == ({NEW: conf.HEAD + keys} if keys else {})
+
+
+@pytest.mark.parametrize("name", [NEW, OLD_STYLE, OLD_PROFILE])
+def test_init_refuses_an_existing_settings_file(tmp_path, name):  # INV-1
+    (tmp_path / name).write_text("", encoding="utf-8")
+    assert_stopped(init(tmp_path, tier="critical"), f"{name}: exists")
+    assert settings_files(tmp_path) == {name: b""}
+
+
+@pytest.mark.parametrize(
+    ("given", "more", "word"),
+    [
+        ({"style": "waterfall"}, (), "unknown style 'waterfall'"),
+        ({"tier": 'x"\ny'}, (), "--tier: not a name"),
+        ({"style": "low-code"}, ("--decision", 'x"'), "--decision: not a name"),
+        ({"styles": Path("absent.tsv")}, (), "absent.tsv: no such style table"),
+    ],
+    ids=["unknown-style", "tier", "decision", "no-style-table"],
+)
+def test_init_refuses_a_value_it_cannot_write(tmp_path, given, more, word):
+    assert_stopped(init(tmp_path, *more, **given), word)
+    assert settings_files(tmp_path) == {}
+
+
 def test_a_python_without_tomllib_is_refused(tmp_path):
     code = (
         "import runpy, sys; sys.modules['tomllib'] = None; "

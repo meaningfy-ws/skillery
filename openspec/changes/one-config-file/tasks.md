@@ -75,7 +75,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
 
 ## 2. Stage 2: write only what differs, and say so
 
-- [ ] 2.1 Add `init` to the reader · D-7 · DEC-2 · DEC-3 · small 30
+- [x] 2.1 Add `init` to the reader · D-7 · DEC-2 · DEC-3 · small 30
   Files: `Q/skillery_conf.py`, `T/test_skillery_conf.py`
   Steps: write failing tests that all defaults write no file, that `low-code` writes `style` and one `setup` entry, that a Critical library writes `tier` and `archetype`, and that an existing file is refused; implement `init` on `compose`.
   Reuses: `compose`, `tier_of`. Impact: additions to a file of this change. Keep: `move`. Done when: `pytest tests/test_skillery_conf.py` passes.
