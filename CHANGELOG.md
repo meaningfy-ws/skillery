@@ -19,6 +19,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   Code. If you added the marketplace without a branch, your next update moves you to `main`; at `#develop` you stay
   until you add it again: [Setup, *Update*](docs/modules/ROOT/pages/environment/setup.adoc#4-update).
 
+### Fixed
+
+- The description of `meaningfy-core` is at most 500 characters again, the limit Claude warned about when it synced
+  the marketplace. The plugin holds the same skills and agents as before. `make lint` now fails when a plugin
+  description is longer than that.
+
 ## [6.0.0] - 2026-12-30
 
 This release removes four bundles, for sales, consulting, contracts and a personal vault. The other five stay, with
