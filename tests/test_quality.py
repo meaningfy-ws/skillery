@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import tarfile
+import zipfile
 from configparser import ConfigParser
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -1138,6 +1139,46 @@ def test_check_semgrep_still_gates(tmp_path, files, variables, named):
     assert named in output, output
 
 
+def run_installed_semgrep(root, files, in_git, semgrep):
+    """Run check-semgrep with `semgrep` at the place of the installed one, in or outside git."""
+    command = semgrep_project(root, files)
+    if not in_git:
+        shutil.rmtree(root / ".git")
+    (root / ".quality/venv/bin").mkdir(parents=True)
+    (root / ".quality/venv/bin/semgrep").symlink_to(semgrep)
+    result = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=300)
+    return result.returncode, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("in_git", [True, False])
+def test_semgrep_gets_the_project_root_only_outside_git(tmp_path, in_git):
+    """Outside git Semgrep takes each scanned folder as the root, and no path rule sees `tests/`;
+    in git the option would make it scan the git-ignored files."""
+    code, output = run_installed_semgrep(tmp_path, {}, in_git, shutil.which("echo"))
+    scans = [line for line in output.splitlines() if line.startswith("scan ")]
+    assert code == 0, output
+    assert len(scans) == 3, output
+    assert all(("--project-root ." in line) is not in_git for line in scans), output
+
+
+@needs_semgrep
+@pytest.mark.parametrize("in_git", [True, False])
+def test_the_exception_rule_spares_the_scaffolded_tests_and_gates_the_package(tmp_path, in_git):
+    files = {
+        f"tests/{name}": (TEMPLATES / "tests" / name).read_text(encoding="utf-8")
+        for name in ("changed.py", "mutate_changed.py")
+    }
+    semgrep = shutil.which("semgrep")
+    (tmp_path / "good").mkdir()
+    code, output = run_installed_semgrep(tmp_path / "good", files, in_git, semgrep)
+    assert code == 0, output
+    files["pkg/store.py"] = "class BadError(Exception):\n    pass\n"
+    (tmp_path / "bad").mkdir()
+    code, output = run_installed_semgrep(tmp_path / "bad", files, in_git, semgrep)
+    assert code != 0, output
+    assert "pkg/store.py" in output and "changed.py" not in output, output
+
+
 # --- TC-09 external_sources.py (the template, loaded by path) ----------------------------------
 
 
@@ -1420,6 +1461,10 @@ class _ToolProject:
         return self.root / ".quality"
 
     @property
+    def lock(self):
+        return self.root / "scripts/quality/semgrep.lock"
+
+    @property
     def downloads(self):
         log = self.root / "curl.log"
         return log.read_text().splitlines() if log.exists() else []
@@ -1438,6 +1483,9 @@ class _ToolProject:
             "CURL_LOG": str(self.root / "curl.log"),
             "CURL_BODY": str(self.root / "body"),
             "CURL_EXIT": str(code),
+            "PIP_CONFIG_FILE": "/dev/null",
+            "PIP_NO_INDEX": "1",
+            "PIP_FIND_LINKS": str(self.root / "wheels"),
         }
         done = subprocess.run(
             ["make", target, "QUALITY_OS=linux", "QUALITY_ARCH=amd64", *variables],
@@ -1474,7 +1522,67 @@ def tool_project(tmp_path):
     (tmp_path / "scripts/quality/tools.sha256").write_text(
         "".join(f"{digest}  {made.tool(name).name}\n" for name in TOOLS)
     )
+    for lock in (made.lock, made.quality / "venv/semgrep.lock"):
+        lock.write_text(_lock(made.version("SEMGREP_VERSION"), "0" * 64))
     return made
+
+
+def _lock(version, digest):
+    return f"semgrep=={version} \\\n    --hash=sha256:{digest}\n"
+
+
+def _semgrep_wheel(folder, version):
+    """A wheel whose `semgrep` prints `version`, for an installation without the network; its digest."""
+    folder.mkdir()
+    wheel = folder / f"semgrep-{version}-py3-none-any.whl"
+    info = f"semgrep-{version}.dist-info"
+    files = {
+        f"semgrep-{version}.data/scripts/semgrep": f"#!python\nprint('{version}')\n",
+        f"{info}/METADATA": f"Metadata-Version: 2.1\nName: semgrep\nVersion: {version}\n",
+        f"{info}/WHEEL": "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
+    }
+    files[f"{info}/RECORD"] = "".join(f"{name},,\n" for name in (*files, f"{info}/RECORD"))
+    with zipfile.ZipFile(wheel, "w") as made:
+        for name, text in files.items():
+            made.writestr(name, text)
+    return hashlib.sha256(wheel.read_bytes()).hexdigest()
+
+
+def test_semgrep_is_installed_again_when_its_lock_changes(tool_project):
+    """#1097: an installation made without this lock, or with an older one, does not stay."""
+    version = tool_project.version("SEMGREP_VERSION")
+    digest = _semgrep_wheel(tool_project.root / "wheels", version)
+    tool_project.lock.write_text(_lock(version, digest))
+    code, output = tool_project.make("quality-tools", body=GOOD_TOOL.encode())
+    assert code == 0, output
+    assert (tool_project.quality / "venv/pyvenv.cfg").is_file()
+    installed = (tool_project.quality / "venv/semgrep.lock").read_text()
+    assert installed == tool_project.lock.read_text()
+
+
+def test_a_wrong_semgrep_hash_stops_the_installation(tool_project):
+    """#1097: and the next run does not take the half-made environment for a good one."""
+    version = tool_project.version("SEMGREP_VERSION")
+    _semgrep_wheel(tool_project.root / "wheels", version)
+    tool_project.lock.write_text(_lock(version, "1" * 64))
+    for _ in range(2):
+        code, output = tool_project.make("quality-tools", body=GOOD_TOOL.encode())
+        assert code != 0, output
+        assert "DO NOT MATCH THE HASHES" in output
+    assert not (tool_project.quality / "venv/bin/semgrep").exists()
+
+
+def test_semgrep_is_installed_from_wheels_with_hashes_only():
+    """#1097: a source package runs build tools that no hash covers."""
+    recipe = MAKEFILE_TMPL.read_text(encoding="utf-8")
+    assert "install --quiet --require-hashes --only-binary :all: -r scripts/quality/" in recipe
+
+
+def test_a_semgrep_version_that_the_lock_does_not_hold_is_named(tool_project):
+    """#1097"""
+    code, output = tool_project.make("quality-tools", "SEMGREP_VERSION=9.9.9")
+    assert code != 0, output
+    assert "scripts/quality/semgrep.lock does not hold semgrep 9.9.9" in output
 
 
 def test_the_tools_are_downloaded_once(tool_project):
@@ -1583,6 +1691,10 @@ def test_each_tool_version_agrees_across_files():
     versions = {  # tool -> every version the files name
         "semgrep": {
             _one(r"^SEMGREP_VERSION\s*=\s*(\S+)", make),
+            _one(
+                r"^semgrep==(\S+)",
+                (TEMPLATES / "quality/semgrep.lock").read_text(encoding="utf-8"),
+            ),
             _one(r"^semgrep==(\S+)", requirements),
         },
         "ls-lint": {

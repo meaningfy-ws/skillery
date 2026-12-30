@@ -38,6 +38,32 @@ Feature: A weakened test, scenario, contract or gate fails without a decision
     When the tier changes from standard to critical
     Then the guard reports no profile finding
 
+  # Proved by: T::test_settings_of_both_sides_are_compared
+  # Proved by: T::test_deleted_profile_is_a_finding
+  Scenario: A settings file deleted
+    When a branch deletes a skillery-conf.toml that says tier = "critical"
+    Then each row whose level falls from Critical to Standard is a finding and the guard exits 1
+
+  # Proved by: T::test_settings_of_both_sides_are_compared
+  Scenario: A settings file added
+    When a branch adds a skillery-conf.toml with tier = "script" to a repository that had none
+    Then each row whose level falls from Standard to Script is a finding and the guard exits 1
+
+  # Proved by: T::test_settings_of_both_sides_are_compared
+  Scenario: The old files moved
+    When a branch replaces the two old files by the file that skillery_conf.py move wrote
+    Then the guard reports no profile finding
+
+  # Proved by: T::test_settings_of_both_sides_are_compared
+  Scenario: A default repository moved
+    When a branch deletes the two old files of an engineered Standard repository with no override and adds no file
+    Then the guard reports no profile finding
+
+  # Proved by: T::test_a_first_scaffold_lowers_nothing
+  Scenario: A first scaffold
+    When the merge base has no scripts/quality/assurance-tiers.tsv
+    Then the guard reports no profile finding
+
   # Proved by: T::test_suppressions_are_counted_last_with_exit_unchanged
   Scenario: Two noqa comments added
     When a change adds two "# noqa" comments and nothing else

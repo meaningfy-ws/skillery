@@ -66,13 +66,13 @@ Feature: team-lead delivers a gated PLAN with a lean agent team
     And after the merge it ends the session and the turn, leaving the next stage to a fresh session
 
   # lead-economy DEC-2, DEC-4, DEC-5; D-1, D-3. Spec subagent-dispatch: The lead's model follows the appetite.
-  Scenario Outline: The lead on sonnet hands a hard call up and names the next model
-    Given the team-lead runs on sonnet for a <appetite> EPIC
+  Scenario Outline: The lead hands a hard call up and names the role whose model comes next
+    Given the team-lead runs on its role's model for a <appetite> EPIC
     When <event>
     Then it <does>
 
     Examples:
-      | appetite | event                                                          | does                                                                                          |
-      | SMALL    | a decision comes up that the PLAN gives no recommendation for  | spawns one opus subagent with a fresh brief for that judgement, then records the `D-n` itself |
-      | MEDIUM   | `impact` returns HIGH on a task's symbol                       | spawns one opus subagent for the split decision and does not switch its own model             |
-      | SMALL    | it writes the stage's hand-over note                           | starts the Prompt with `Start on sonnet (guardrails §5).`                                      |
+      | appetite | event                                                         | does                                                                                                                         |
+      | SMALL    | a decision comes up that the PLAN gives no recommendation for | spawns one subagent on the model of run `hard-call`, with a fresh brief for that judgement, then records the `D-n` itself |
+      | MEDIUM   | `impact` returns HIGH on a task's symbol                      | spawns one subagent on the model of run `hard-call` for the split decision and does not switch its own model              |
+      | SMALL    | it writes the stage's hand-over note                          | starts the Prompt with `Start on the model of role lead (guardrails §5).`                                                  |

@@ -272,23 +272,9 @@ An *agent* is an LLM given specific instructions plus access to data and tools, 
 guardrails*. Meaningfy agents are _thin wrappers_: role + model tier + scoped tools + a skill
 list; the knowledge lives in skills.
 
-Model tiers (cost/capability matched to the task):
-
-|===
-| Tier | Use for
-
-| *Fable*
-| shaping and planning
-
-| *Opus*
-| analysis, review (high-judgement work)
-
-| *Sonnet*
-| implementation, BDD authoring
-
-| *Haiku*
-| docs, summaries (cheap, mechanical)
-|===
+The model tier matches cost and capability to the role: a larger model for shaping, planning, leading,
+reviewing and other high-judgement work, a smaller one for implementation and lookups. The model of each role is in
+xref:development/agent-roles.adoc[`agent-roles.adoc`].
 
 '''
 
@@ -344,7 +330,7 @@ tripwire) and the command→skill map in xref:development/workflows.adoc#command
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-release/SKILL.md[`meaningfy-release`]
 |===
 
-*CI vs CD do not overlap:* CI (build, test, validate, coverage, architecture checks) is owned by
+*CI vs CD do not overlap:* CI, with what a private repository may run there, is owned by
 `project-setup`; CD/deploy is owned by `ci-cd-delivery`; the release lifecycle (versioning, changelog,
 publish) is owned by `meaningfy-release`.
 
@@ -370,11 +356,11 @@ notation over the same requirements. We keep one normative home, not two.
 
 The surviving thin wrappers live in link:https://github.com/meaningfy-ws/skillery/tree/develop/agents[`agents/`]:
 
-* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/epic-planner.md[`epic-planner`]: drives EPIC/PLAN authoring with the developer (Fable; type `lead`).
-* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/team-lead.md[`team-lead`]: runs the epic session and its stages (Sonnet; type `lead`).
-* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/release-manager.md[`release-manager`]: cuts and publishes a release (Sonnet; type `lead`).
-* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/implementer.md[`implementer`]: drives TDD implementation (Sonnet; type `delegated`).
-* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/code-reviewer.md[`code-reviewer`]: drives pre-PR review (Opus; type `delegated`).
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/epic-planner.md[`epic-planner`]: drives EPIC/PLAN authoring with the developer (type `lead`).
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/team-lead.md[`team-lead`]: runs the epic session and its stages (type `lead`).
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/release-manager.md[`release-manager`]: cuts and publishes a release (type `lead`).
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/implementer.md[`implementer`]: drives TDD implementation (type `delegated`).
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/code-reviewer.md[`code-reviewer`]: drives pre-PR review (type `delegated`).
 
 Two agents from an earlier iteration of this catalogue are retired and no longer exist: their work is
 now the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`] and

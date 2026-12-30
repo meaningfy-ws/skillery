@@ -46,13 +46,11 @@ def test_assets_exist_and_examples_are_the_spikes():
         """The text without what the formatter moves: whitespace, commas and round brackets."""
         return re.sub(r"[\s,()]", "", text)
 
-    spike = unwrapped(SPIKE.read_text(encoding="utf-8"))
-    examples = (SKILL / "assets" / "examples.md").read_text(encoding="utf-8")
-    code = [
-        ln.strip()
-        for block in re.findall(r"```python\n(.*?)```", examples, re.S)
-        for ln in block.splitlines()
-        if ln.strip()
-    ]
-    assert code
-    assert [ln for ln in code if unwrapped(ln) not in spike] == []
+    def blocks(path: Path) -> list[str]:
+        """The Python blocks of a page, unwrapped."""
+        text = path.read_text(encoding="utf-8")
+        return [unwrapped(block) for block in re.findall(r"```python\n(.*?)```", text, re.S)]
+
+    spike, examples = blocks(SPIKE), blocks(SKILL / "assets" / "examples.md")
+    assert examples
+    assert [block for block in examples if not any(block in held for held in spike)] == []

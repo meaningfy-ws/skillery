@@ -498,9 +498,21 @@ def test_a_path_beside_the_makefile_and_the_tests_folder(
         ("@pytest.mark.skipif(True)  # which", [(2, "skip without issue link")]),
         ("@pytest.mark.skipif(which ('git') is None)", [(2, "skip without issue link")]),
         ("@pytest.mark.skip  # which(", [(2, "skip without issue link")]),
+        ("@pytest.mark.xfail  # skipif which(", [(2, "skip without issue link")]),
+        ("@pytest.mark.skipif(True)  # which('git')", [(2, "skip without issue link")]),
+        ("@pytest.mark.skip  # skipif(which('git'))", [(2, "skip without issue link")]),
         ("@pytest.mark.Skipif(which('git'))", []),
     ],
-    ids=["skipif-which", "no-call", "space", "skip-alone", "capital"],
+    ids=[
+        "skipif-which",
+        "no-call",
+        "space",
+        "skip-alone",
+        "xfail-comment",
+        "skipif-comment",
+        "call-in-comment",
+        "capital",
+    ],
 )
 def test_an_added_skip_line_beside_skipif_and_the_which_call(
     line: str, expected: list[tuple[int, str]]
@@ -654,6 +666,7 @@ def test_the_bindings_of_a_file_count_stores_imports_uses_and_call_arguments() -
         ("", "@pytest.mark.parametrize('a', [], argvalues=[1])", {"test_a": False}),
         ("", "@pytest.mark.parametrize('a', argvalue=[])", {"test_a": False}),
         ("", "@pytest.mark.parametrized('a', [])", {"test_a": False}),
+        ("CASES = []\n", "@parametrize('a', CASES)", {"test_a": True}),
         ("pytestmark = pytest.mark.parametrize('a', [])\n", "", {"test_a": True}),
         ("pytestmark = [pytest.mark.parametrize('a', ())]\n", "", {"test_a": True}),
         ("pytestmarks = pytest.mark.parametrize('a', [])\n", "", {"test_a": False}),
@@ -668,6 +681,7 @@ def test_the_bindings_of_a_file_count_stores_imports_uses_and_call_arguments() -
         "argvalues-wins-filled",
         "argvalue",
         "parametrized",
+        "bare-name",
         "pytestmark",
         "pytestmark-list",
         "pytestmarks",

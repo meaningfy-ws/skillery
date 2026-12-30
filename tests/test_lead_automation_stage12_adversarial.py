@@ -270,7 +270,7 @@ def test_the_orca_form_gives_each_hostile_value_back_as_one_word(
 def test_the_cron_form_gives_each_hostile_value_back_as_one_word(
     folders, github, roadmap_cmd, path, harness
 ):
-    """The saved path holds no line break here: that one is the finding pinned further down."""
+    """The saved path holds no line break here: that one is refused, further down."""
     repo, scripts, saved = folders
     argv = [f"--repo-path={repo}", f"--github={github}", "--form=cron", f"--harness-cmd={harness}"]
     argv += [f"--scripts-dir={scripts}", f"--save-as={saved}"]
@@ -469,24 +469,13 @@ def test_the_orca_precheck_run_by_a_shell_starts_the_precheck_and_nothing_else(f
 
 
 @posix_only
-def test_a_line_break_in_the_saved_path_leaves_the_comment_present_behaviour():
-    """Finding, the same at the base: `# Save as <path>` and the cron line hold the path as given,
-
-    so what follows a line break in `--save-as` is a command of the printed script.
-    """
+def test_a_line_break_in_the_saved_path_is_refused():
+    """`# Save as <path>` and the cron line hold the path as given, so what follows a line break
+    would be a command of the printed script."""
     argv = ["--repo-path=/work", "--form=cron", "--harness-cmd=:", "--scripts-dir=/plugins"]
     code, out, err = run_main([*argv, "--save-as=/tmp/lead.sh\ntouch pwned #"])
-    assert (code, err) == (0, "")
-    assert out.split("\n")[:7] == [
-        "#!/bin/sh",
-        "# Save as /tmp/lead.sh",
-        f"touch pwned #{SAVE_LINE}",
-        "# 0 * * * * /bin/sh '/tmp/lead.sh",
-        "touch pwned #' >>'/tmp/lead.sh",
-        "touch pwned #.log' 2>&1",
-        f"PATH={SYSTEM_PATH}; export PATH",
-    ]
-    assert parses(out)
+    assert (code, out) == (2, "")
+    assert err == "lead-automation: --save-as must not hold a line break\n"
 
 
 @posix_only
@@ -610,7 +599,7 @@ def shipped_command_line() -> CommandLine:
     parser.add_argument(
         "--repo-path",
         required=True,
-        help="absolute path of the skillery checkout the precheck reads",
+        help="absolute path of the checkout of the repository the lead delivers",
     )
     parser.add_argument("--bot", default="skillery-lead")
     parser.add_argument("--model", default="claude-sonnet-5-5")

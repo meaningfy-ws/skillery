@@ -184,7 +184,7 @@ is written in).
 
 Each script exits 0 when clean, 1 on findings and 2 on a setup error; `make` reports either failure
 as its own (`Error 1` or `Error 2`). At the Standard and Critical tiers the check is enforced, so it
-is part of `make check-all`. At the Script tier it is off. In product and library projects, the CI
+is part of `make check-all`. At the Script tier it is off. In public product and library projects, the CI
 job `artefacts` also runs it on pull requests.
 
 === Record a reading of the page
@@ -379,7 +379,7 @@ them that you lack, and these:
 Where you already have `check-records`, `check-architecture` or `records-flip`, replace it with
 the template's: an older copy skips the page reading or the `.importlinter` derivation.
 Write your project's slug (its kebab-case repository name) for `+<<PROJECT_SLUG>>+`.
-. Product and library projects: copy the job `artefacts` of
+. Public product and library projects: copy the job `artefacts` of
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/ci/ci.yaml.tmpl[`ci.yaml.tmpl`] into
 `.github/workflows/ci.yaml`, with your Python version for `+<<PYTHON_VERSION>>+`.
 . Add `+** xref:architecture:artefacts.adoc[Artefacts]+` to `docs/modules/ROOT/nav.adoc`, and delete

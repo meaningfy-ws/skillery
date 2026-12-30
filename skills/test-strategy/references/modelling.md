@@ -9,7 +9,7 @@ Checks on conceptual models, LinkML schemas and rule sets, with the V-model row 
 | VAL | CHK-72 Domain-expert review | `conceptual-modelling` | `evidence/model-validation.md` | model changes; shaping | the domain expert | exists |
 | VAL | CHK-77 Rules-from-text test per obligation | `formal-reasoning` | a test per obligation | deriving rules from a text | the developer | exists |
 | VER | CHK-73 Engine-checked rule sets | `formal-reasoning` | clingo, SWI-Prolog, `tests.toml` | rule authoring; every model change | the verifier | exists |
-| VER | CHK-74 LinkML quality gates | `linkml-engineering` | schema lint, codegen freshness, round trip | every commit; CI | the verifier | exists |
+| VER | CHK-74 LinkML quality gates | `linkml-engineering` | schema lint, codegen freshness, round trip | the project's full gates | the verifier | exists |
 | VER | CHK-75 Modelling anti-pattern review and per-edit checklist | `modelling-conventions` | the per-edit checklist | each model edit | the verifier | exists |
 | VER | CHK-76 Paraphrase-back and runner refusals | `formal-reasoning` | `run_rules.py` | rule authoring | the verifier | exists |
 | ADQ | CHK-70 Model validation, example instances | `conceptual-modelling` | real-case instances | model changes | the checker | exists |

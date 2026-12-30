@@ -123,7 +123,7 @@ variable of the Makefile template, and the version-sync gate SHALL cover it
 
 ### Requirement: Projects run the shared checks through make
 A scaffolded project's `make check-quality` SHALL run, besides Ruff, mypy and import-linter, the
-Meaningfy Semgrep rules, ls-lint and checkmake from the fetched folder, and its CI SHALL run the
+Meaningfy Semgrep rules, ls-lint and checkmake from the fetched folder, and `make check-all` SHALL run the
 same targets. A finding of a gating rule SHALL fail the target; a finding of a report-only rule
 SHALL be printed and SHALL NOT fail it. A suppression comment without a reason SHALL fail the
 target, whether it is a `nosemgrep` or a `noqa` comment, file-wide or not, in any letter case.

@@ -30,7 +30,8 @@ def test_manifest_keys_and_exclusions() -> None:
     for key, paths in data["files"].items():
         assert paths == sorted(paths)
         assert "Makefile" in paths
-        assert ("quality-profile.toml" in paths) == (key != "doc-only")
+        settings = {"skillery-conf.toml", "development-style.toml", "quality-profile.toml"}
+        assert not settings & set(paths), key
         assert not [p for p in paths if p.split("/")[0] in ("pkg", "tests")]
     assert data["scripts"]
     assert all(p.startswith("scripts/quality/") for p in data["scripts"])

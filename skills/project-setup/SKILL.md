@@ -55,7 +55,7 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 
 ## Rules
 
-**Archetypes.** Each fixes its gates. CI runs the light ones and, for product or library (never
+**Archetypes.** Each fixes its gates. CI runs the light ones and, for a public product or library (never
 doc-only), the job `artefacts`; `make check-all` runs the rest, except the
 doc-only docs build and link check (`make build-docs`):
 
@@ -70,6 +70,8 @@ doc-only docs build and link check (`make build-docs`):
   chosen with the user); otherwise no LinkML gates.
 - Release seam: a library gets a `release.yml` stub and
   `SECURITY.md`; a product gets `SECURITY.md` and `ci-cd-delivery`'s image path; doc-only, neither.
+- **Hard rule: no tests on the CI of a private repository.** Pass `--public` only for a public one.
+  Read `references/ci-and-infra.md` when you write or change a workflow: it adds what may run there.
 - `clarity-gate` is never a CI step.
 
 **Decisions.** Deviate only with a stated reason; ✱ marks the non-negotiables.

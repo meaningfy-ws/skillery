@@ -29,8 +29,12 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 - **Consultants** — advisory work: semantic-tech coaching, decision packages, executive communication.
 - **Sales people** — proposals, estimates and the sales pipeline.
 - **Operators** — servers and stacks as code, daily checks and incidents.
-- **Legal** — contracts in your own contract repository.
-- **Vault keepers** — a personal Obsidian vault.
+- **Legal** — contracts in your own contract repository. The bundle `meaningfy-legal` is deprecated: its skill and its
+  agent live in the contract repository `meaningfy-ws/legal-agreements`, which is private, and the bundle leaves in the
+  next major version: [what to do](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc).
+- **Vault keepers** — a personal Obsidian vault. The bundle `vault-assistant` is deprecated, but keep using
+  it: the plugin `vaultsmith`, whose repository is private, is to replace it and cannot do so yet. The bundle leaves
+  in a major version, once the switch works: [what to do](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc).
 
 ## What's inside
 
@@ -45,11 +49,11 @@ the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) 
 | [**meaningfy-core**](docs/modules/ROOT/pages/bundles/meaningfy-core/index.adoc) | `technical-writing` *(workflow)* · `explanatory-writing` · `writing-antipatterns` · `meaningfy-voice` · `live-conversation` · `meaningfy-git-workflow` · `guardrails` · `skillery-feedback` · `rulebook` · `rule-learner` · `rule-steward` · `corpus-repository` · `test-strategy` · `test-driven-development` · `systematic-debugging` · `verification-before-completion` · `skill-orchestration` · `executive-communication` | Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration). | — |
 | [**meaningfy-consulting**](docs/modules/ROOT/pages/bundles/meaningfy-consulting/index.adoc) | `semantic-consulting-coach` · `decision-package` | The advisory role: semantic-technologies coaching and the Decision Package. | `meaningfy-core` |
 | [**meaningfy-sales**](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc) | `proposal-writing` · `estimation` · `sales-pipeline-custody` · `sales-accounts` · `sales-qualification` · `sales-conversations` · `sales-operations` *(workflow)* | The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent. | `meaningfy-core`, `meaningfy-consulting` |
-| [**meaningfy-architecture**](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc) | `architecture` *(workflow)* · `conceptual-modelling` *(workflow)* · `modelling-conventions` · `linkml-engineering` · `formal-reasoning` · `living-specification` | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL). | `meaningfy-core`; optional: `meaningfy-building`, to keep decision records |
+| [**meaningfy-architecture**](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc) | `architecture` *(workflow)* · `conceptual-modelling` *(workflow)* · `modelling-conventions` · `linkml-engineering` · `formal-reasoning` · `concept-classification` · `living-specification` | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL). | `meaningfy-core`; optional: `meaningfy-building`, to keep decision records |
 | [**meaningfy-building**](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc) | `product-discovery` · `development-style` · `platform-realisation` · `epic-planning` *(workflow)* · `epic-delivery` *(workflow)* · `epic-portfolio-review` · `session-retrospective` · `spec-stewardship` · `clarity-gate` · `bdd-gherkin` · `meaningfy-code-review` · `stage-check` · `cosmic-python` · `design-by-contract` · `test-suite-care` · `ui-testing` · `project-setup` · `assurance-profile` · `ci-cd-delivery` · `meaningfy-release` *(workflow)* | The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release). | `meaningfy-core`, `meaningfy-architecture` |
 | [**meaningfy-devops**](docs/modules/ROOT/pages/bundles/meaningfy-devops/index.adoc) | `infrastructure-operations` *(workflow)* · `stack-operations` · `service-reliability` · `infrastructure-security` | The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer. | `meaningfy-core` |
-| [**meaningfy-legal**](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc) | `contract-practice` *(workflow)* | The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. | `meaningfy-core` |
-| [**vault-assistant**](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc) | `vault-setup` · `vault-conventions` · `vault-project` · `vault-resume` · `vault-capture` · `vault-promote` · `vault-tidy` · `vault-planning` · `vault-daily` | The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. | `meaningfy-core` |
+| [**meaningfy-legal**](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc) | `contract-practice` *(workflow)* | The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. Deprecated: its skill and its agent live in the contract repository meaningfy-ws/legal-agreements, which is private, and this bundle leaves skillery in the next major version. | `meaningfy-core` |
+| [**vault-assistant**](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc) | `vault-setup` · `vault-conventions` · `vault-project` · `vault-resume` · `vault-capture` · `vault-promote` · `vault-tidy` · `vault-planning` · `vault-daily` | The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. Deprecated, but keep using it: the plugin vaultsmith, whose repository is private, is to replace it and cannot do so yet; this bundle leaves skillery in a major version, once the switch works. | `meaningfy-core` |
 | [**meaningfy-navigator**](docs/modules/ROOT/pages/bundles/meaningfy-navigator/index.adoc) | the `navigator` mod | Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop). | `meaningfy-core` |
 <!-- /GENERATED -->
 
@@ -149,6 +153,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 | Model a domain | `conceptual-modelling` (the living model + source decision) · `modelling-conventions` (shared craft) |
 | Author LinkML / generate typed artefacts | `linkml-engineering` (LinkML → Pydantic/OWL/SHACL, custom templates, gates) |
 | Design a system | `architecture` (C4, ADRs, contracts) |
+| Find out what kind of thing each class of a LinkML model is | `concept-classification` (suggests a category under D3, UFO/OntoUML, gist, REA or OntoClean, with a mark of how far to trust it; you decide): [what you need and what it costs](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc#classifying-the-classes-of-a-model-for-concept-classification-optional) |
 
 *Consultants*
 
@@ -235,6 +240,7 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 | Understand how the workflow engine works, and why we do not use LangGraph | [`workflow-engine.adoc`](docs/modules/ROOT/pages/development/workflow-engine.adoc) |
 | Have your EPICs delivered unattended from cron, without Orca | [`lead-without-orca.adoc`](docs/modules/ROOT/pages/development/lead-without-orca.adoc) |
 | With Orca (optional), have the bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`orca-bot-guide.adoc`](docs/modules/ROOT/pages/development/orca-bot-guide.adoc) |
+| With Orca (optional), put any installed agent to work as a standing bot, on a schedule and with limits | [`standing-bot.adoc`](docs/modules/ROOT/pages/development/standing-bot.adoc) |
 | With Orca (optional), install the bot: its soul, hooks and automations; or set one up for another project | [`orca-bot.adoc`](docs/modules/ROOT/pages/development/orca-bot.adoc) · [`orca-bot-new-project.adoc`](docs/modules/ROOT/pages/development/orca-bot-new-project.adoc) |
 
 > The `docs/` pages are also published per release at <https://meaningfy-ws.github.io/skillery/>
@@ -266,8 +272,8 @@ Run `make validate` before opening a PR; the local run is the gate. The governan
 
 ## Licensing
 
-Apache 2.0 (see [LICENSE](LICENSE)); individual skills may carry their own `LICENSE.txt`. External
-dependencies are attributed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Apache 2.0 (see [LICENSE](LICENSE)), except a skill that carries its own `LICENSE.txt`: that licence governs
+the skill. External dependencies are attributed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Support
 

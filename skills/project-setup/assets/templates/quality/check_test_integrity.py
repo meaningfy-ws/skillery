@@ -9,7 +9,10 @@ Compares the working tree (untracked files included) with the merge base of HEAD
 (default origin/develop, else develop). Prints `file:line: what: reason` per finding; a finding is
 lifted when a commit message since the merge base, an open change's design.md or evidence/decisions-log.md, or one of
 those files of a change the branch archived holds a line with a decision id (DEC-n, D-n or ADR-n)
-and the finding's path. A file replaced by a link counts as deleted.
+and the finding's path. A file that is a link or stands under a linked folder lifts nothing.
+A file replaced by a link counts as deleted.
+The settings (skillery-conf.toml, else the two older files) are compared by the level they give each
+row of assurance-tiers.tsv; an override's own decision lifts its row.
 Every file under architecture/, and each file a present row of a records table names, is a source file:
 `source changed` lifts only from the branch's own lines, the ones it added or archived.
 A present row rewritten in a records table, or the page of a present ADR, lifts only by an own line
@@ -39,6 +42,7 @@ K4_GLOBS = ("*.feature", "openspec/specs/*")
 K6_NAMES = (
     "mypy.ini",
     "ruff.toml",
+    ".ruff.toml",
     ".coveragerc",
     ".importlinter",
     "pytest.ini",
@@ -53,7 +57,14 @@ INI_TOOL = re.compile(r"(?:tool:)?(pytest$|ruff$|coverage(?=:|$)|mypy(?=-|$))")
 SKIP = re.compile(r"\b(skip|skipif|xfail|quarantine)\b")
 LINK = re.compile(r"/issues/\d+|#\d+")
 RANK = {"off": 0, "advisory": 1, "enforced": 2}
+CONF = "skillery-conf.toml"
+OLD_STYLE = "development-style.toml"
 PROFILE = "quality-profile.toml"
+STYLES = "scripts/quality/development-styles.tsv"
+STYLE_FIELDS = 3
+OVERRIDE = re.compile(r"\s*\[\[\s*override\s*\]\]")
+LINK_TEXT = "a link"  # no TOML: a comparison that needs a linked settings file stops
+ODD_SHAPE = (ValueError, LookupError, AttributeError, TypeError)
 ARCHIVE = "openspec/changes/archive"
 SOURCE = "architecture/"
 TABLES = "architecture/modules/architecture/examples"
@@ -82,8 +93,7 @@ PLANNED = "planned"
 DRAFT = "draft"
 MAKEFILE = "Makefile"
 TESTS_FOLDER = "tests"
-SKIPIF = "skipif"
-WHICH_CALL = "which("
+SKIPIF_WHICH = re.compile(r"^[^#]*\bskipif\([^#]*\bwhich\(")  # the calls, not words in a comment
 PARAMETRIZE = "parametrize"
 ARGVALUES = "argvalues"
 TEST_FLAG = "__test__"
@@ -226,38 +236,97 @@ def makefile_findings(old, new):
     return sorted(found)
 
 
-def profile_findings(old, new, registry):
-    """K7: a registry row whose effective level falls; an override's decision lifts its row."""
-    if old is None:
-        return []
-    if new is None:
-        return [(1, "level lowered: profile deleted")]
-    if registry is None:
-        raise Unreadable(f"MISSING: {REGISTRY}")
+def toml_of(text, path):
+    """The TOML table of a settings file's text, empty for an absent file."""
     try:
         import tomllib
 
-        rows = [r.split("\t") for r in registry.splitlines() if r.strip() and not r.startswith("#")]
-        levels = []
-        for text in (old, new):
-            profile = tomllib.loads(text)
-            col = {"script": 3, "standard": 4, "critical": 5}[profile["tier"]]
-            over = {o["check"]: o for o in profile.get("override", [])}
-            levels.append(
-                ({r[0]: over[r[0]]["level"] if r[0] in over else r[col] for r in rows}, over)
+        return tomllib.loads(text or "")
+    except (ImportError, ValueError, RecursionError) as error:
+        raise Unreadable(f"{path}: cannot parse") from error
+
+
+def settings_of(new, old_style, old_profile, styles):
+    """(tier, overrides) of the settings files' texts, None for an absent one; styles is the style
+    table's text. The rule is skillery_conf.py's, copied because the guard runs alone: tests hold the
+    two equal. Where both generations exist, the new file is read."""
+    if new is not None:
+        style = profile = toml_of(new, CONF)
+    else:
+        style, profile = toml_of(old_style, OLD_STYLE), toml_of(old_profile, PROFILE)
+    tier = profile.get("tier")
+    if tier is None:
+        if styles is None:
+            raise Unreadable(
+                f"MISSING: {STYLES}, and no tier is written: re-run the scaffold with --skip-existing"
             )
-        (before, _), (after, over) = levels
-        return [
-            (
-                line_of(new, rf'"{row}"') if row in over else line_of(new, "^tier"),
-                f"level lowered: {row} {before[row]} -> {after[row]}",
-                (DECISION.search(str(over.get(row, {}).get("decision", ""))) or [None])[0],
-            )
-            for row in before
-            if RANK[after[row]] < RANK[before[row]]
-        ]
-    except (ImportError, ValueError, LookupError, AttributeError, TypeError) as error:
+        rows = [line.split("\t") for line in styles.splitlines()]
+        defaults = {row[0]: row[2] for row in rows if len(row) == STYLE_FIELDS}
+        tier = defaults[style.get("style", "engineered")]
+    return tier, profile.get("override", [])
+
+
+def lowered_rows(before, after, registry, line):
+    """K7: a finding for each registry row whose effective level falls between two (tier, overrides);
+    an override's decision lifts its row. line(row, overrides) gives the line of a finding."""
+    rows = [r.split("\t") for r in registry.splitlines() if r.strip() and not r.startswith("#")]
+    sides = []
+    for tier, overrides in (before, after):
+        col = {"script": 3, "standard": 4, "critical": 5}[tier]
+        over = {o["check"]: o for o in overrides}
+        sides.append(({r[0]: over[r[0]]["level"] if r[0] in over else r[col] for r in rows}, over))
+    (was, _), (now, over) = sides
+    return [
+        (
+            line(row, over),
+            f"level lowered: {row} {was[row]} -> {now[row]}",
+            (DECISION.search(str(over.get(row, {}).get("decision", ""))) or [None])[0],
+        )
+        for row in was
+        if RANK[now[row]] < RANK[was[row]]
+    ]
+
+
+def tier_written(*texts):
+    """Whether each of these quality-profile.toml texts has a tier line."""
+    return all(toml_of(text, PROFILE).get("tier") is not None for text in texts)
+
+
+def profile_findings(old, new, registry):
+    """An edited quality-profile.toml; settings_findings has one that is added or deleted, or has no
+    tier on a side."""
+    if old is None or new is None:
+        return []
+    if registry is None:
+        raise Unreadable(f"MISSING: {REGISTRY}")
+    if not tier_written(old, new):
+        return []
+
+    def line(row, over):
+        return line_of(new, rf'"{row}"' if row in over else "^tier")
+
+    try:
+        before, after = (
+            (table["tier"], table.get("override", []))
+            for table in (toml_of(text, PROFILE) for text in (old, new))
+        )
+        return lowered_rows(before, after, registry, line)
+    except ODD_SHAPE as error:
         raise Unreadable(f"{PROFILE}: cannot parse") from error
+
+
+def settings_findings(path, before, after, registry, styles):
+    """What the settings of the tree lower; before and after are the three texts settings_of takes. A
+    finding is on the row's [[override]] header in the tree's text of path, else on line 1."""
+    text = {CONF: after[0], PROFILE: after[2]}.get(path) or ""
+    headers = [n for n, row in enumerate(text.splitlines(), 1) if OVERRIDE.match(row)]
+    try:
+        was, now = (settings_of(*texts, styles=styles) for texts in (before, after))
+        checks = [override["check"] for override in now[1]]
+        lines = dict(zip(checks, headers, strict=False))
+        return sorted(lowered_rows(was, now, registry, lambda row, _over: lines.get(row, 1)))
+    except ODD_SHAPE as error:
+        raise Unreadable(f"{path}: cannot parse") from error
 
 
 def tool_tables(path, text):
@@ -478,9 +547,7 @@ def findings(path, old, new, registry=None, named=()):
             + [
                 (n, "skip without issue link")
                 for n, text in added(old, new)
-                if SKIP.search(text)
-                and not LINK.search(text)
-                and not (SKIPIF in text and WHICH_CALL in text)
+                if SKIP.search(text) and not LINK.search(text) and not SKIPIF_WHICH.search(text)
             ]
         )
     elif path.endswith(".py"):
@@ -581,10 +648,15 @@ def assigned(node):
     return {}
 
 
+def is_parametrize(call):
+    """True for a call of `parametrize`, by its full path or as a name of its own."""
+    return PARAMETRIZE in (getattr(call.func, "attr", ""), getattr(call.func, "id", ""))
+
+
 def without_cases(marks, values):
     """True when a parametrize among the marks has an empty list of cases, literal or by a name in values."""
     for mark in marks:
-        if isinstance(mark, ast.Call) and getattr(mark.func, "attr", "") == PARAMETRIZE:
+        if isinstance(mark, ast.Call) and is_parametrize(mark):
             cases = next((word.value for word in mark.keywords if word.arg == ARGVALUES), None) or (
                 mark.args[1] if len(mark.args) > 1 else None
             )
@@ -612,7 +684,7 @@ def _bindings(tree):
             bindings.update(assigned(node).keys())
         elif isinstance(node, (ast.Attribute, ast.Subscript)):
             bindings[getattr(node.value, "id", None)] += 2
-        elif isinstance(node, ast.Call) and getattr(node.func, "attr", "") != PARAMETRIZE:
+        elif isinstance(node, ast.Call) and not is_parametrize(node):
             bindings.update({getattr(arg, "id", None): 2 for arg in node.args})
     return bindings
 
@@ -814,6 +886,11 @@ def base_tables(mb):
     return tables
 
 
+def plain_file(top, path):
+    """True for a file that is no link and stands under no linked folder of the repository."""
+    return path.is_file() and path.resolve() == top.resolve() / path.relative_to(top)
+
+
 def decision_lines(top, mb, changes=None):
     """Return (own, all) lines that can lift. Own: the commit messages since the merge base, the lines
     the branch added to an open change's files, and both files of each change it archived. All: own
@@ -828,7 +905,7 @@ def decision_lines(top, mb, changes=None):
     for name in ("design.md", "evidence/decisions-log.md"):
         for p in sorted(top.glob(f"openspec/changes/*/{name}")):
             path = p.relative_to(top).as_posix()
-            if ARCHIVE_FOLDER in p.relative_to(top).parts:
+            if ARCHIVE_FOLDER in p.relative_to(top).parts or not plain_file(top, p):
                 continue
             text = p.read_text(encoding="utf-8", errors="replace")
             shown = git("show", f"{mb}:{path}", check=False)
@@ -836,9 +913,55 @@ def decision_lines(top, mb, changes=None):
                 opened += text.splitlines()
             own += [line for _n, line in added(shown.stdout.decode(errors="replace"), text)]
         for p in sorted(top.glob(f"{ARCHIVE}/*/{name}")):
-            if f"{ARCHIVE}/{p.relative_to(top).parts[3]}" not in old_archive:
+            archived_before = f"{ARCHIVE}/{p.relative_to(top).parts[3]}" in old_archive
+            if not archived_before and plain_file(top, p):
                 own += p.read_text(encoding="utf-8", errors="replace").splitlines()
     return own, own + opened
+
+
+def base_text(mb, path):
+    """The text of a file at the merge base, None when absent; read as the tree's texts are."""
+    shown = git("show", f"{mb}:{path}", check=False)
+    return None if shown.returncode else shown.stdout.decode("utf-8", "replace")
+
+
+def tree_text(top, path):
+    """The text of a file of the tree, None when absent. A link is not followed: its target can
+    change later on a path no rule watches."""
+    if (top / path).is_symlink():
+        return LINK_TEXT
+    try:
+        is_file = (top / path).is_file()
+        return (top / path).read_text(encoding="utf-8", errors="replace") if is_file else None
+    except OSError as error:
+        raise Unreadable(f"cannot read: {path}: {error}") from error
+
+
+def compared_settings(top, mb, paths, registry):
+    """{path: findings} of the settings of both sides, on one path so that no row is found twice: the
+    new file when the branch changes it, else an old profile it adds or deletes, else the old style
+    file; profile_findings has an edited old profile with a tier on both sides. Empty when no tier
+    applied at the merge base, which held neither a registry nor a profile the branch edits; a
+    registry the branch deletes is a finding of its own."""
+    names = (CONF, OLD_STYLE, PROFILE)
+    if not set(names) & set(paths) or registry is None:
+        return {}
+    before = [base_text(mb, name) for name in names]
+    after = [tree_text(top, name) for name in names]
+    edited = before[2] != after[2] and before[2] is not None and after[2] not in (None, LINK_TEXT)
+    if base_text(mb, REGISTRY) is None and not edited:
+        return {}
+    if CONF in paths and before[0] != after[0]:
+        path = CONF
+    elif PROFILE in paths and before[2] != after[2]:
+        if edited and tier_written(before[2], after[2]):
+            return {}
+        path = PROFILE
+    elif OLD_STYLE in paths:
+        path = OLD_STYLE
+    else:
+        return {}
+    return {path: settings_findings(path, before, after, registry, tree_text(top, STYLES))}
 
 
 def read(base, settings=False):
@@ -857,7 +980,7 @@ def read(base, settings=False):
     names = (
         git("diff", "--name-only", "--no-renames", "-z", mb).stdout
         + b"\0"
-        + git("ls-files", "--others", "--exclude-standard", "-z").stdout
+        + git("-C", str(top), "ls-files", "--others", "--exclude-standard", "-z").stdout
     )
     found, count = [], 0
     tiers = top / REGISTRY
@@ -876,6 +999,7 @@ def read(base, settings=False):
             if len(parts) > CHANGE_DEPTH and parts[:2] == ("openspec", "changes")
         }
         paths = [path for path in paths if PurePosixPath(path).name in SETTINGS]
+    compared = compared_settings(top, mb, paths, registry)
     for path in paths:
         shown = git("show", f"{mb}:{path}", check=False)
         old = None if shown.returncode else decode(shown.stdout)
@@ -896,7 +1020,7 @@ def read(base, settings=False):
         except (RecursionError, MemoryError) as error:
             raise Unreadable(f"{path}: cannot parse") from error
         shown_path = path.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
-        found += [(shown_path, *item) for item in on_path]
+        found += [(shown_path, *item) for item in on_path + compared.get(path, [])]
         count += suppressions(old, new)
     return (found, *decision_lines(top, mb, changes), count)
 

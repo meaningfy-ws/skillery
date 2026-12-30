@@ -1,6 +1,6 @@
 ---
 name: assurance-profile
-description: "Use to choose or change a project's assurance tier (Script, Standard, Critical) and its quality-profile.toml: which checks block, report or are off. Not scaffolding (project-setup)."
+description: "Use to choose or change a project's assurance tier (Script, Standard, Critical) and its overrides in skillery-conf.toml: which checks block, report or are off. Not scaffolding (project-setup)."
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -21,7 +21,11 @@ doc-only), which decides the file layout.
 
 - Levels per tier and per check: `assets/tiers.tsv`, one row per concept. Nowhere else.
 - The five questions and the tier they give: `assets/questions.tsv`.
-- The profile format: the `quality-profile.toml` template of `project-setup`.
+- The profile: the `tier`, `archetype` and `[[override]]` keys of `skillery-conf.toml` at the
+  repository root (`quality-profile.toml` in a repository not yet moved). An absent key means its
+  default; write `tier` only when it differs from the style's, `archetype` only for `library`. An
+  override has `check` (an id of `scripts/quality/assurance-tiers.tsv`), `level`, `reason` and, when
+  it lowers, `decision`.
 
 Never copy a level or a question into another file; point here.
 
@@ -41,13 +45,13 @@ Levels: `off < advisory < enforced`. Tiers: `script < standard < critical`. The 
 
 ## Effective level
 
-A check's level is its override's `level` in `quality-profile.toml`, else the tier's column in
+A check's level is its override's `level` in `skillery-conf.toml`, else the tier's column in
 `tiers.tsv`.
 
 ## Changing a level
 
-Edit the override in `quality-profile.toml` (with `reason`, and `decision` when it lowers), then move
-the target between `CHECKS` and `ADVISORY` in the `Makefile` by hand; `check-profile` catches
+Edit the override in `skillery-conf.toml`, or in `quality-profile.toml` in a repository not yet moved
+(with `reason`, and `decision` when it lowers), then move the target between `CHECKS` and `ADVISORY` in the `Makefile` by hand; `check-profile` catches
 drift between the two.
 
 ## Adding a check
@@ -72,7 +76,7 @@ Two targets in a scaffolded project read this skill's data; neither restates a r
 
 - Lowering a level without a decision id.
 - Copying levels into prose, a template or a test, instead of reading `tiers.tsv`.
-- Taking `--minimal` for the Script tier: it is a different thing and writes no profile.
+- Taking `--minimal` for the Script tier: it is a different thing and gets no tier.
 
 ## Boundary & Related Skills
 

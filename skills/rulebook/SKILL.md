@@ -125,8 +125,10 @@ script and its exit codes, and the use protocol (load, check, cite).
 **Delegates:** drafting candidates from the owner's words and the approval card → `rule-learner`;
 usage monitoring, grooming and forgetting → `rule-steward`.
 
-**Related:** `rule-learner`, `rule-steward`, and, when the vault-assistant bundle is installed,
-`vault-conventions` (where a note goes, the required properties of every kind, the move procedure)
-and `vault-setup`.
+**Related:** `rule-learner`, `rule-steward`, `vault-conventions` and `vault-setup`.
+
+If the work needs `vault-conventions` and it is not among your available skills, it is not installed: it ships in the bundle
+`vault-assistant`. Offer its install (`/plugin install vault-assistant@meaningfy-skillery`); if the
+person declines, go on without it and say what is lost: the vault's conventions for where a note goes.
 
 Answers `VER, CLR` in `test-strategy`'s matrix (`references/cross-cutting.md`).

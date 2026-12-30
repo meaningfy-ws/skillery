@@ -5,7 +5,7 @@ description: >
   test. Use when someone opens a session to document or explain a module, project or change. Not for
   delegation; not for changing code or specs.
 type: lead
-model: sonnet
+model: opus
 color: pink
 tools: [Read, Grep, Glob, Edit, Write, Skill, Agent]
 skills:

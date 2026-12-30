@@ -2,7 +2,7 @@
 """Print the "Roadmap lead" automations for the owner to install (roadmap-lead D-7).
 
 Usage: lead-automation.py --repo-path <abs checkout> [--bot skillery-lead]
-                          [--model claude-sonnet-5-5] [--github meaningfy-ws/skillery]
+                          [--model <id>] [--github meaningfy-ws/skillery]
                           [--max-per-day 3] [--max-live 2] [--roadmap-cmd <cmd>]
                           [--form cron --harness-cmd <cmd> --scripts-dir <abs folder> --save-as <abs path>]
 
@@ -48,6 +48,7 @@ _WINDOWS_FALLBACK = (
 _NT = "nt"  # `os.name` on Windows
 _CRON = "cron"  # the value of `--form` that needs no Orca
 _HARNESS_CMD = "--harness-cmd"  # the one cron flag that is no path
+_LINE_BREAK = "\n"
 
 
 class Usage(argparse.ArgumentParser):
@@ -145,10 +146,10 @@ def main(argv=None) -> int:
     p.add_argument(
         "--repo-path",
         required=True,
-        help="absolute path of the skillery checkout the precheck reads",
+        help="absolute path of the checkout of the repository the lead delivers",
     )
     p.add_argument("--bot", default="skillery-lead")
-    p.add_argument("--model", default="claude-sonnet-5-5")
+    p.add_argument("--model", default="claude-opus-5-6")
     p.add_argument("--github", default="meaningfy-ws/skillery")
     p.add_argument("--max-per-day", type=positive, default=3)
     p.add_argument("--max-live", type=positive, default=2)
@@ -190,6 +191,8 @@ def main(argv=None) -> int:
                 p.error(f"--form cron needs {flag}")
             if flag != _HARNESS_CMD and not Path(value).is_absolute():
                 p.error(f"{flag} must be an absolute path")
+        if _LINE_BREAK in args.save_as:  # it is printed in a comment of the script
+            p.error("--save-as must not hold a line break")
     sys.stdout.write(render_cron(args) if args.form == _CRON else render(args))
     return 0
 

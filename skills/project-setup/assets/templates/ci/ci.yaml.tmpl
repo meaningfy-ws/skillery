@@ -1,16 +1,19 @@
 # CI workflow for <<PROJECT_NAME>>
 # ============================================================================
-# CI is a light lint (about one minute) and, on pull requests, the artefact checks.
-# The job `lint` runs the spec check and the linters. The job `artefacts` installs
-# the lint and dev groups (`make install-checks`) and runs the checks of `CHECKS`
-# that the artefact registry cites (`make check-artefacts`); it names none here.
-# The other heavy checks (types, layout, tests, coverage, builds) run locally:
+# CI is a light lint (about one minute): the job `lint` runs the spec check and
+# the linters.
+# <<PUBLIC>>
+# On pull requests, the job `artefacts` installs the lint and dev groups
+# (`make install-checks`) and runs the checks of `CHECKS` that the artefact
+# registry cites (`make check-artefacts`); it names none here.
+# <</PUBLIC>>
+# The other checks (types, layout, tests, coverage, builds) run locally:
 # `make check-all` runs them in parallel, and the pull request body carries its
 # result line. See the project-setup skill, references/ci-and-infra.md.
 #
 # Thin workflow (decision D12): every step calls a `make` target, never an
 # inline tool command. In the job `lint`, do not add a full install; add no test
-# run or build to either job.
+# run or build to any job.
 #
 # Runs on push to <<DEFAULT_BRANCH>> and on PRs targeting <<DEFAULT_BRANCH>>.
 
@@ -78,6 +81,7 @@ jobs:
 
       - name: Style check
         run: make check-style
+# <<PUBLIC>>
 
   artefacts:
     name: Artefact checks
@@ -105,3 +109,4 @@ jobs:
 
       - name: Artefact checks
         run: make check-artefacts
+# <</PUBLIC>>

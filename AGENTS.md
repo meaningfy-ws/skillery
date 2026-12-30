@@ -33,6 +33,7 @@ The method is [`development/index.adoc`](docs/modules/ROOT/pages/development/ind
 - **Bundle:** each skill and agent sits in one bundle; run `make bundles`. **Never hand-write `bundles/` or generated files.**
 - **Mod:** declared under `mods:`; `make mods`. **Hooks:** intent in [`hooks.yaml`](hooks.yaml) ([doc](docs/modules/ROOT/pages/development/hooks.adoc)).
 - **Versioning:** [`VERSION`](VERSION) is the one source.
+- **Repository setting:** one key of `skillery-conf.toml`, read through `skillery_conf.py`; absent means its default.
 - **Validate:** `make lint` while editing; `make validate` before every PR, plus `make validate-spine` when `openspec/` changes (the CI workflow `validate` is off).
 
 ## Working conventions

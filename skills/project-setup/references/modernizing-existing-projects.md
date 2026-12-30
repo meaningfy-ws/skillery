@@ -35,8 +35,26 @@ finding reads as a constraint.
 ## 3. Apply
 
 `--dry-run` before every apply. The default mode prompts per collision, `--skip-existing` only
-adds, `--force` only for files you chose to regenerate. Migrations are deliberate edits, one
+adds, `--force` only for files you chose to regenerate (with `--public` for a public repository, or `ci.yaml`
+loses its job `artefacts`). Migrations are deliberate edits, one
 concern per commit (`meaningfy-git-workflow`).
+
+## CI of a private repository
+
+The rule is `ci-and-infra.md`'s; `--skip-existing` keeps the old workflows, so apply it by hand, in
+one pull request:
+
+1. Sort every job in `.github/workflows/`, on every trigger: keep deployments and quick lint, remove
+   the rest. A test only CI ran becomes a target of `make check-all` first.
+2. Keep deployments working: drop a removed job from each `needs:`, and give a deployment triggered
+   by a removed workflow (`workflow_run`) its own trigger. Keep the build or publish step it needs,
+   and move there any artifact or output it took from a removed job.
+3. A required check that no longer runs blocks every merge. List them for the default branch with
+   `gh api repos/<org>/<repo>/rules/branches/<branch>` and
+   `gh api repos/<org>/<repo>/branches/<branch>/protection/required_status_checks`; the owner removes
+   the ones that go, before the merge.
+4. Write the rule in `AGENTS.md`: copy the line *CI of a private repository* from
+   `assets/templates/agentic/AGENTS.md.tmpl`.
 
 ## Adopting the shared checks
 
@@ -60,6 +78,44 @@ To upgrade, raise `QUALITY_VERSION` and copy the newer `scripts/quality/` templa
 `check-setup` reports a model in a root `model` folder: move it to `architecture/model/`, or set
 `MODEL_DIR=model` in the `Makefile`. It compares no target, so copy three `Makefile` edits from the
 template: add `check-fit` and `records-flip`, and pass `openspec/changes` to `check-records`.
+
+## Moving to `skillery-conf.toml`
+
+`skillery-conf.toml` replaces `development-style.toml` and `quality-profile.toml`, which are read
+through every 5.x release and no longer from 6.0.0. Two pull requests, in this order:
+
+1. Bring in the newer scripts:
+   - Replace each `*.py` file in `scripts/quality/` with the one of the same name in this skill's
+     `assets/templates/quality/`.
+   - From the project root, run this skill's `scripts/scaffold.sh` with
+     `-p <package> -n "<project name>"`, which it requires, and `--skip-existing`, which adds the
+     files the repository lacks. A library recorded in the settings stays one; for a library whose
+     settings have no `archetype` line, first add `archetype = "library"` at the top of
+     `quality-profile.toml`. Give `-a doc-only` for a documentation-only repository, which no
+     settings file records. Otherwise the run adds a product's files. Repeat the flags the
+     repository was scaffolded with, such as `--no-docs`, `--no-infra` or `--no-ci`, or the run adds
+     what they left out.
+   - Replace `scripts/quality/setup-rubric.tsv` with the one of the skill `assurance-profile`
+     (`assets/setup-rubric.tsv`), and set `QUALITY_VERSION` in the `Makefile` to the release of
+     skillery that the new files come from, for example `v5.6.0`.
+   - `check-integrity` reports "gate config changed" for each new or changed file under
+     `scripts/quality/`, until a commit message of the branch holds one line per file with a decision
+     id (`DEC-n`, `D-n` or `ADR-n`) and the file's whole path, for example
+     `DEC-4: scripts/quality/check_style.py`. The id is that of the decision to make this move,
+     recorded where the project keeps its decisions.
+   - Where the tier is not the style's default and `AGENTS.md` has no `- **Assurance tier:** <tier>`
+     line, add it; where the style is not `engineered` and there is no
+     `- **Development style:** <style>` line, add that one. The new checks report a missing line.
+2. Once the first is merged, run `python3 scripts/quality/skillery_conf.py move` and correct each line
+   of `AGENTS.md` it names. It also names each comment it leaves out: copy those worth keeping.
+   In an existing `Makefile` the help texts (after `##`) of `check-port-contracts`, `check-profile`,
+   `check-style` and `check-all` can still name the old files, and neither the move nor a check
+   reports them: write `skillery-conf.toml` there instead. A `Makefile` from before 5.2.0 has no
+   `check-style` target, and the scaffold keeps it so: copy the target from
+   `assets/templates/root/Makefile.tmpl` and make `check-all` depend on it.
+
+Do not join the two in one pull request: the skill `stage-check`, the check of a finished delivery
+stage, would fail there, because the older guard of the base branch reports the profile as deleted.
 
 ## 4. Verify
 

@@ -10,8 +10,8 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | VER | CHK-3 Test tiers, markers and the marker-injection hook | `project-setup` | `--strict-markers`, marker hook | each test | the verifier | exists |
 | VER | CHK-6 One-minute code structure check | `cosmic-python` | reading | per function or class | the verifier | exists |
 | VER | CHK-7 Code review against standards | `meaningfy-code-review` | reading | before PR approval | the verifier | exists |
-| VER | CHK-8 Import-linter architecture guardrails | `project-setup` | `make check-architecture` | commit; CI | the verifier | exists |
-| VER | CHK-9 Quality pyramid and Makefile gates | `project-setup` | `make` targets | commit; CI; after scaffolding | the verifier | exists |
+| VER | CHK-8 Import-linter architecture guardrails | `project-setup` | `make check-architecture` | commit; `make check-all` | the verifier | exists |
+| VER | CHK-9 Quality pyramid and Makefile gates | `project-setup` | `make` targets | commit; `make check-all`; after scaffolding | the verifier | exists |
 | VER | CHK-10 Traceability check | `bdd-gherkin` | scenario-to-test comparison | before each PR | the verifier | exists |
 | VER | CHK-11 Gherkin quality checks and use-case traceability | `bdd-gherkin` | checklist | after writing features | the verifier | exists |
 | VER | CHK-13 Review lens `correctness`, spec correctness and tests, spec conformance and docs agree | `meaningfy-code-review` | reviewer subagent | per stage, on the PR | the verifier | exists |
@@ -31,11 +31,11 @@ Checks on code, tests, projects and their delivery. Manual acceptance checks, su
 | VER | CHK-30 Scaffold Definition of Done | `project-setup` | checklist, `make check-all` | after scaffolding | the verifier | exists |
 | VER | CHK-31 Modernisation gap assessment | `project-setup` | `scaffold.sh --dry-run`, rubric | modernising a repository | the verifier | exists |
 | VER | CHK-150 Wider Ruff selection | `cosmic-python` | Ruff; "Checked by" column | each push, in the project's CI | the verifier | exists |
-| VER | CHK-151 Meaningfy Semgrep rules | `cosmic-python` | Semgrep; "Checked by" column | each push, in the project's CI | the verifier | exists |
-| VER | CHK-152 ls-lint and checkmake checks | `project-setup` | ls-lint, checkmake | each push, in the project's CI | the verifier | exists |
+| VER | CHK-151 Meaningfy Semgrep rules | `cosmic-python` | Semgrep; "Checked by" column | `make check-all` | the verifier | exists |
+| VER | CHK-152 ls-lint and checkmake checks | `project-setup` | ls-lint, checkmake | `make check-all` | the verifier | exists |
 | VER | CHK-158 Import-contract check | `project-setup` | `make check-architecture` (import-linter `layers` contract with `exhaustive = true`, `scripts/quality/check_contracts.py`) | every PR | the verifier | exists |
 | ADQ | CHK-2 Testing checklist (rules 1-22) | `cosmic-python` | pytest | writing and reviewing tests; the developer's lanes (`make test-fast`, `make test-changed`) | the checker | exists |
-| ADQ | CHK-4 Coverage gate | `project-setup` | `fail_under = 80` | CI | the checker | exists |
+| ADQ | CHK-4 Coverage gate | `project-setup` | `fail_under = 80` | `make check-all` | the checker | exists |
 | ADQ | CHK-11 Gherkin quality checks and use-case traceability | `bdd-gherkin` | checklist | after writing features | the checker | exists |
 | ADQ | CHK-13 Review lens `correctness`, spec correctness and tests, testing contract | `meaningfy-code-review` | reviewer subagent | per stage, on the PR | the checker | exists |
 | ADQ | CHK-18 Checker brief (four-eyes pass) | `epic-delivery` | fresh checker subagent | once per stage, after fixes | the checker | exists |

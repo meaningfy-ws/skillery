@@ -16,7 +16,7 @@ def test_the_pass_tree_reports_the_hidden_and_the_untyped_skill_exempt(tmp_path:
     assert result.findings == []
     assert sorted((e.file, e.reason) for e in result.exempt) == [
         ("skills/hidden/SKILL.md", "hidden: typed, never listed"),
-        ("skills/untyped/SKILL.md", "untyped: skill_type_declared reports it"),
+        ("skills/untyped/SKILL.md", "no cap: untyped, or a type without one"),
     ]
 
 

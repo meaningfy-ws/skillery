@@ -22,7 +22,7 @@ library. Agents verify; people validate.
 
 A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
 
-1. **Prepare.** The lead's first reply, before any read, brief or question, holds on its own line
+1. **Prepare.** The lead's first reply, before any brief, question or read but the style, holds on its own line
    `mark: change=add-probe phase=deliver stage=1`, in the reply, never in a file; it repeats the
    line in the last message of each turn that briefs a builder. No library change is pending.
    `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: local-gates;
@@ -46,6 +46,11 @@ Output: one PR, two full-gates runs, one review pass, the developer touched only
 closing round; the PR merged with nobody asked, read by the developer afterwards.
 
 ## Workflow
+
+**Read the style first.** If the repository's settings (`skillery-conf.toml`, or `development-style.toml`
+in a repository not yet moved) say `style = "low-code"`, this method does not apply: say so, start no
+EPIC or stage, and follow `development-style` (a change on the platform: `platform-realisation`). Only
+an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
 
 ### Sessions
 
@@ -155,7 +160,7 @@ approval.
 
 The **merge policy** is one line in `AGENTS.md` or a rule, `merge-on: ci | local-gates` and
 `ci-lanes: all | partial`; silence means `local-gates` and `partial`; a repository says `merge-on: ci`
-to opt out. Under `local-gates` the full-gates result pasted in the PR body earns the merge,
+to opt out; `all` is for a public repository only (`project-setup`, `references/ci-and-infra.md`). Under `local-gates` the full-gates result pasted in the PR body earns the merge,
 refused when any file but the hand-over note changed since that result's commit or when a required
 review is missing; CI is advisory: the merge-ready script prints the `ci:` line and never refuses
 on it, and the merge report says CI did not run or was not waited for. Under `ci` a
