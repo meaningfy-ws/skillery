@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/commercial-structure-and-offer/spec.md sha256:5a174ddb583694ddee66c06497cc4b4649dfcc1bd1e2c7ff75574337ef2aa95d; edit the use case -->
+<!-- generated from architecture/use-cases/commercial-structure-and-offer/spec.md sha256:b0f8cfdf85ad440d53ca436acc2405d30143eb4f4550b41e154fe9b04389426f; edit the use case -->
 # UC-W12 Commercial structure and offer
 
 ## Purpose
@@ -25,14 +25,15 @@ project).
 
 **Artefacts:**
 
-- Planned: the commercial structure (form and home open), read by the salesperson and by the agents
-  of UC-W8, UC-W9, UC-W10 and UC-W13.
-- Planned: the proposition text built on it.
-- Planned: the `offer-designer` agent and the offer-design skill (`add-commercial-chain`).
+None is built, and none is planned in skillery:
+
+- The commercial structure (form and home open), read by the salesperson and by the agents of UC-W8,
+  UC-W9, UC-W10 and UC-W13.
+- The proposition text built on it.
+- The `offer-designer` agent and the offer-design skill.
 
 **Evidence:**
 
-- Planned: Gherkin scenarios and an outcome suite (`add-commercial-chain`).
 - Each reading use case finds its answer in the structure: Fit for UC-W9, readiness stages for
   UC-W10, a price for UC-W8, limits for UC-W13 (checked by reading).
 
@@ -44,8 +45,8 @@ owner.
 
 **Slices:**
 
-1. The commercial structure for one target market: planned (`add-commercial-chain`).
-2. The proposition built on it: planned (`add-commercial-chain`).
+1. The commercial structure for one target market: not planned in skillery; it belongs to `vaultsmith`.
+2. The proposition built on it: not planned in skillery; it belongs to `vaultsmith`.
 
 **Open Points:**
 

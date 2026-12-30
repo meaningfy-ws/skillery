@@ -21,16 +21,14 @@ handbook, and personal messages to one employee.
 
 **Artefacts:**
 
-- Planned: the briefing and message drafts, and the channel they are sent through
-  (`add-business-partners`).
+- Not built, and not planned in skillery: the briefing and message drafts, and the channel they are
+  sent through.
 - Planned: the internal-message channel profile, today a placeholder at
   `skills/meaningfy-voice/references/channels/internal-message.md` (`add-content-creation`).
 
 **Evidence:**
 
 - `tests/trigger_probes.yaml`: the `executive-communication` probes.
-- Planned: `tests/features/agents/internal-comms.feature` (`add-business-partners`).
-
 **Feedback Loop:**
 
 The owner's edits to each draft are the signal: a repeated edit becomes a Defect issue and ends as a
@@ -38,10 +36,11 @@ rule in the internal-message profile or the agent's procedure.
 
 **Slices:**
 
-1. Structure and voice for a message the owner writes: released (`executive-communication` in
-   `meaningfy-consulting`, `meaningfy-voice` in `meaningfy-core`).
+1. Structure and voice for a message the owner writes: released (`executive-communication` and
+   `meaningfy-voice` in `meaningfy-core`).
 2. The internal-message voice profile: planned (`add-content-creation`).
-3. Gathering from Odoo and the handbook, and scheduled drafts: planned (`add-business-partners`).
+3. Gathering from Odoo and the handbook, and scheduled drafts: not planned in skillery; it belongs to
+   `vaultsmith`.
 
 **Open Points:**
 

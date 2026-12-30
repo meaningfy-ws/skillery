@@ -92,7 +92,7 @@ Advising clients.
 | a Meaningfy consultant
 | `partial`
 | `executive-communication`
-| `add-advisory-agent`
+| `sales-and-consulting-in-vaultsmith`
 | medium
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/client-delivery-and-project-management/spec.md[UC-W23] Client delivery and project management
@@ -121,35 +121,35 @@ Winning and pricing work.
 | a Meaningfy salesperson or consultant
 | `missing`
 | —
-| `add-commercial-chain`
+| `sales-and-consulting-in-vaultsmith`
 | high / medium
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-leads-and-partnerships/spec.md[UC-W9] Qualify leads and partnerships
 | a Meaningfy salesperson
 | `missing`
 | —
-| `add-commercial-chain`
+| `sales-and-consulting-in-vaultsmith`
 | medium
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md[UC-W10] Qualify a prospect in a sales conversation
 | a Meaningfy salesperson
 | `missing`
 | —
-| `add-commercial-chain`
+| `sales-and-consulting-in-vaultsmith`
 | medium
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/market-research/spec.md[UC-W11] Market research
 | the owner
 | `missing`
 | —
-| `add-commercial-chain`
+| `sales-and-consulting-in-vaultsmith`
 | low
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/commercial-structure-and-offer/spec.md[UC-W12] Commercial structure and offer
 | the owner
 | `missing`
 | —
-| `add-commercial-chain`
+| `sales-and-consulting-in-vaultsmith`
 | low
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/demo-builder/spec.md[UC-W21] Demo builder
@@ -236,14 +236,14 @@ Running and growing the company, negotiation and internal communication.
 | the owner
 | `missing`
 | —
-| `add-business-partners`
+| `sales-and-consulting-in-vaultsmith`
 | medium
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/internal-communication/spec.md[UC-W15] Internal communication
 | the owner
 | `missing`
 | —
-| `add-business-partners`
+| `sales-and-consulting-in-vaultsmith`
 | low
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/content-creation-for-linkedin-and-blogs/spec.md[UC-W24] Content creation for LinkedIn and blogs
@@ -325,7 +325,7 @@ How sure each use case's text is (its Open Points) and the first question only t
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-leads-and-partnerships/spec.md[UC-W9]
 | medium
-| Does the five-P skill from the sales package own qualification for UC-W7, UC-W9 and UC-W10 (one method, three variants), or does `add-commercial-chain` own it?
+| Does the five-P skill from the sales package own qualification for UC-W7, UC-W9 and UC-W10 (one method, three variants)?
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md[UC-W10]
 | medium
