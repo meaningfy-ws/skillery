@@ -62,6 +62,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - The bundle `vault-assistant`: its nine skills move to the plugin `vaultsmith`, whose repository is private, and the
   bundle leaves in a major release, not before vaultsmith 0.2.0. Until then there is nothing to do
   ([what to do at the removal](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc)).
+- The bundle `meaningfy-legal`: its skill `contract-practice` and its agent `lawyer` live in the contract repository
+  `meaningfy-ws/legal-agreements`, which is private, and the bundle leaves in the next major version. Until then it
+  goes on working as it is. If you work on contracts in that repository, you need nothing from the bundle and
+  can switch it off; everybody else has nothing to do until the major version
+  ([details](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc)).
 
 ### Fixed
 
