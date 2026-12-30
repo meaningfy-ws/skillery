@@ -30,12 +30,22 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 ### Fixed
 
 - `epic-planning`, `clarity-gate`: in a project with architecture tables, a plan now names each component and
-  interface the change adds, changes or removes, with its row in `components.csv` or `contracts.csv` or what writes that
-  row, and the clarity gate looks for one left out. In a `development` change an architecture change writes the row,
-  because `make check-fit` keeps the tables out of it. Before, planning never read that rule, and a system could be approved with empty tables.
+  interface the change adds, changes or removes, with its row in `components.csv` or `contracts.csv` or what writes
+  that row, and the clarity gate looks for one left out. Before, planning was not told to, and a system could be
+  approved with empty tables. In a `development` change the plan names an architecture change that writes the rows,
+  because `make check-fit` keeps the tables out of it; you open that change.
+- `spec-stewardship`: closing a change no longer brings back older wording of a rule. When two open changes edit
+  the same requirement, OpenSpec archives the second one without a word and undoes the first. Now the closing stops
+  before the archive and names the requirement; update the change to the new wording, then close it. The check, a
+  script of `epic-delivery`, reads the Git history, needs nothing new in a project, and can also stop a change that replaces the newer
+  wording on purpose: you confirm that one.
 - `project-setup`: in `make check-integrity`, the shell no longer reads the value of `BASE`. `BASE='"--settings"'`, with quotes inside the value, compared only `ruff.toml` and `mypy.ini`, and passed on a
   branch that had removed tests. An existing project gets this when it copies the `check-integrity` target from the
   new `Makefile`.
+- `epic-delivery`: the last start of the day of the roadmap lead now does its work. Before, its session was told that
+  the limit was reached and stopped, so with the default limit of three, or a higher one, only two starts a day did
+  work, and with a limit of one none when the session was told that limit. Two starts at the same moment can no longer pass the limit together. Nothing to set up again: the installed automations and start
+  scripts use the new version after the plugin update.
 
 ### Removed
 

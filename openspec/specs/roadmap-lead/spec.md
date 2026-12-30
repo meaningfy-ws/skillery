@@ -119,6 +119,27 @@ counts, whatever happens to the session afterwards (DEC-12, D-4, RISK-5).
 - **WHEN** an attempt was printed and its session died before `take`
 - **THEN** the attempt still counts toward the cap
 
+#### Scenario: Two starts take the last place at once
+- **WHEN** a merge event and a tick both read two lines dated today with `--max-per-day 3`
+- **THEN** one line is logged and printed, and the other precheck exits 1
+
+### Requirement: The session of a counted start finds its item
+With the daily cap reached, `--peek` SHALL print no other item than the last line logged that day, and
+that one while it may start, also when another item now goes first: the session of the last start was
+counted when that line was printed. Every close step of an EPIC has the same line.
+
+#### Scenario: The last start of the day
+- **WHEN** the precheck printed `demo 2 2.1 next` as the only start of `--max-per-day 1`
+- **THEN** its session's `--peek` prints `demo 2 2.1 next`
+
+#### Scenario: Another item goes first before the session looks
+- **WHEN** the last start printed `b 1 1.1 ready` and `a`, listed before `b`, is free again
+- **THEN** its session's `--peek` prints `b 1 1.1 ready`
+
+#### Scenario: A session that was not counted
+- **WHEN** the cap is reached, `demo 2 2.1 next` was logged last and the item to start is now `demo 3 3.1 next`
+- **THEN** `--peek` exits 1 and prints nothing
+
 ### Requirement: A live EPIC is not started
 An EPIC SHALL be live when an open PR body names `openspec/changes/<id>`, its `feature/<id>` worktree
 is dirty, a live claim is held there, `## Open` of its note, as read above, is not `none`, or its position

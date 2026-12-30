@@ -77,6 +77,9 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/spec-stewardsh
 * `/openspec-sync-specs` merges delta specs into the main specs without archiving;
 * `/openspec-archive-change` validates the deltas (`+openspec validate --strict+`), merges them into
 `+openspec/specs/<cap>/spec.md+`, and moves the change to `openspec/changes/archive/`.
+* Before either, `spec-stewardship` checks that no requirement of the change changed in the main specs
+after the change was written: OpenSpec would put the older wording back without a word. If one did, the
+closing stops and names it; update the delta to the new wording, then close.
 * Archive is *deterministic*, kept out of the LLM-generation path. Seed inputs survive with the
 archived change.
 

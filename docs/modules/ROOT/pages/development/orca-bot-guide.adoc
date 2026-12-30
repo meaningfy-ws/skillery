@@ -141,5 +141,6 @@ c=$(ls -d $P/meaningfy-core/*/ | sort -V | tail -n 1)
 ----
 
 Exit 0 prints the item. Exit 1 means nothing may start (`base head is red` when CI is why; otherwise
-an item is busy, missing or over a cap). Exit 2 names the tool that failed. Past runs, skipped ones
+an item is busy, missing or over a cap). After the day's last start it prints only the item of that
+start, while that item is free; add `--max-per-day <n>` if your limit is not three. Exit 2 names the tool that failed. Past runs, skipped ones
 included: `orca automations list`, then `+orca automations runs --id <id>+`.
