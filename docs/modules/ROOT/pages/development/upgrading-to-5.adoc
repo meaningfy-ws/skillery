@@ -13,7 +13,7 @@ end state are for product and library repositories; a doc-only repository follow
 <<doc-only-repositories,its own steps>>.
 
 The skillery repository itself adopts the architecture and its checks, not the Standard tier, because
-the other checks were written for product code. It therefore has no `quality-profile.toml`, no
+the other checks were written for product code. It therefore has no tier, no
 `+QUALITY_VERSION+` pin and no layering or Semgrep check, and it has not moved to `+uv_build+`.
 
 == Before you start
@@ -307,7 +307,7 @@ Passed when `make validate-spine` succeeds.
 
 == Doc-only repositories
 
-A doc-only repository has no tier and no `quality-profile.toml`. On a pull request it checks the
+A doc-only repository has no tier. On a pull request it checks the
 specifications and the instruction files, and runs no `artefacts` job.
 
 . From the project root, run `+scaffold.sh -p <package> -n "<project name>" -a doc-only --dry-run+`,
@@ -352,7 +352,7 @@ As a project scaffolded by 5.0.0 has it. *Value* is what the element does for th
 | Are the instructions in one place and within their size limit?
 | `make check-bindings`
 
-| Quality profile (`quality-profile.toml`)
+| Quality profile (`quality-profile.toml`; a later 5.x release records it in `skillery-conf.toml`, only where it differs from the default)
 | necessary
 | the chosen tier says which checks block, which only report and which are off
 | Is the project really enforcing what its tier promises?

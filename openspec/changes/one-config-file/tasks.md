@@ -110,7 +110,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   Files: `AGENTS.md`, `CHANGELOG.md`, `skills/project-setup/references/modernizing-existing-projects.md`
   Steps: add under Maintain the bullet "**Repository setting:** one key of `skillery-conf.toml`, read through `skillery_conf.py`; absent means its default"; add the changelog entry with the 6.0.0 end of the old files and RISK-3; add the upgrade steps: in a first pull request copy the newer `scripts/quality/` and re-run the scaffold with `--skip-existing`, adding the tier line or the style line to `AGENTS.md` if RISK-3 applies; once it is merged, run the move in a second (RISK-7).
   Reuses: the present sections. Keep: the GitNexus block of `AGENTS.md`. Done when: `make lint` passes.
-- [ ] 2.8 Correct the two documentation pages · DEC-5 · small 0
+- [x] 2.8 Correct the two documentation pages · DEC-5 · small 0
   Files: `docs/modules/ROOT/pages/development/upgrading-to-5.adoc`, `docs/modules/ROOT/pages/bundles/meaningfy-building/conformance-and-drift.adoc`
   Steps: name the new file in each; where a page says a repository "has no `quality-profile.toml`", say it has no tier.
   Reuses: the pages. Keep: their other text. Done when: `make build-docs` and `make lint` pass.
