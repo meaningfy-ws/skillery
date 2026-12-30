@@ -296,6 +296,7 @@ def test_vocabularies_are_two_constants():
         (lambda d: d["bundles"][0]["agents"].append("Bad_Agent"), "Bad_Agent"),
         (lambda d: d["bundles"][0].pop("audience"), "audience"),
         (lambda d: d["bundles"][0].update(audience="operations"), "audience 'operations'"),
+        (lambda d: d["bundles"][0].update(description="x" * 501), "501 characters.*500"),
     ],
 )
 def test_tc07_load_rejects(tmp_path, mutate, needle):
@@ -306,6 +307,12 @@ def test_tc07_load_rejects(tmp_path, mutate, needle):
         gen.load(repo)
     if needle != "extra":
         assert "bundle" in str(exc.value)
+
+
+def test_load_accepts_a_description_at_the_marketplace_limit(tmp_path):
+    doc = _doc()
+    doc["bundles"][0]["description"] = "x" * 500
+    assert gen.load(_repo(tmp_path, doc)) == doc
 
 
 def test_tc07b_load_shape(tmp_path):
