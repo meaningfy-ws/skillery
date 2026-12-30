@@ -10,7 +10,7 @@ under `Q`, to `scaffold.sh` or to `tools/setup_manifest.py`, run `make bundles`,
 
 ## 1. Stage 1: every reader accepts both generations
 
-- [ ] 1.1 Write the reader's `parse`, `read`, `tier_of` and `show` · D-2 · D-3 · DEC-2 to DEC-5 · small 110
+- [x] 1.1 Write the reader's `parse`, `read`, `tier_of` and `show` · D-2 · D-3 · DEC-2 to DEC-5 · small 110
   Files: `Q/skillery_conf.py`, `T/test_skillery_conf.py`, `T/features/repository-settings.feature`
   Steps:
   1. Write the feature from the scenarios of `specs/repository-settings/spec.md`, each with its `# Proved by:` line.
