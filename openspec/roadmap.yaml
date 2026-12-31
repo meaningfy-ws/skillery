@@ -203,6 +203,27 @@ initiatives:
       - id: one-config-file
         summary: "A repository's skillery settings in one file, `skillery-conf.toml`, written only when a setting differs from its default; one reader, the old files still read, one command to move them."
         starts_after: []
+  - id: skill-improvement
+    title: Evaluate and improve every skill
+    group: normal
+    notes:
+      - "2026-12-31 (owner): the evaluation of the whole catalogue returns to the roadmap, with a methodology for self-improvement that applies to all skills; `epic-planning` is only the first example (issue 1228). It takes up `evaluate-catalogue`, dropped on 2026-12-17, whose spec and measured unit costs can be reused. None of these EPICs is shaped yet; the order below is proposed."
+    epics:
+      - id: catalogue-baseline
+        summary: "The methodology, one page with the level and route of every skill, and the first two questions for the catalogue: does a skill fire, and does it help (issue 1228)."
+        starts_after: []
+      - id: session-mining
+        summary: "Candidate test cases for every skill, found in past and new sessions, and a ranking of which skill to improve next (issue 1224)."
+        starts_after: []
+      - id: skill-quality-measures
+        summary: "How quality is measured for each kind of skill, with a judge checked against the owner's labels (issue 1225)."
+        starts_after: [session-mining]
+      - id: skill-test-sets
+        summary: "A trusted test set per skill, with held-out cases, and a comparison that tells a gain from a lucky run (issue 1226)."
+        starts_after: [skill-quality-measures]
+      - id: skill-improvement-loop
+        summary: "A loop that proposes one edit to any skill, proves it and opens a pull request for the owner (issue 1227)."
+        starts_after: [skill-test-sets]
   - id: catalogue-features
     title: Features the catalogue will add
     group: deferred-epics
